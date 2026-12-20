@@ -222,6 +222,7 @@ const LoginPage = () => {
         setCanResend(false);
 
         setLoading(false);
+        setOtp('');
         setStep('OTP');
       }
       else if (authToken) {
@@ -291,6 +292,7 @@ const LoginPage = () => {
       const response = await resendOtp({ email });
 
       if (response.success) {
+        setOtp('');
         alert("OTP Resent successfully!");
         setTimer(90);
         setCanResend(false);
@@ -498,10 +500,13 @@ const LoginPage = () => {
                   label="One Time Password"
                   placeholder="• • • • • •"
                   value={otp}
-                  onChange={(e) => setOtp(e.target.value)}
+                  onChange={(e) => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
                   sx={loginStyles.inputField}
-                  type="password"
-                  inputProps={{ style: { letterSpacing: 8, textAlign: 'center', fontWeight: 'bold', fontSize: '1.2rem' } }}
+                  type="text"
+                  name="one-time-code"
+                  autoComplete="one-time-code"
+                  autoFocus
+                  inputProps={{ inputMode: 'numeric', style: { letterSpacing: 8, textAlign: 'center', fontWeight: 'bold', fontSize: '1.2rem' } }}
                   InputProps={{
                     startAdornment: <InputAdornment position="start"><VpnKeyIcon color="primary" /></InputAdornment>,
                   }}

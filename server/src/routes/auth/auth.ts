@@ -92,7 +92,7 @@ router.post('/resendOtp', resolveTenant, async (req: TenantRequest, res): Promis
 
 router.post('/verifyOtp', resolveTenant, async (req: TenantRequest, res): Promise<any> => {
     try {
-        const result = await verifyOtp(String(req.body?.email ?? ''), String(req.body?.otp ?? ''), req.organizationId as string);
+        const result = await verifyOtp(String(req.body?.email ?? ''), String(req.body?.otp ?? '').replace(/\D/g, ''), req.organizationId as string);
 
         if (!result.success) {
             return res.status(400).json({
