@@ -112,6 +112,12 @@ ${emailBrandFooter}
   `;
 };
 
+const nameInUse = (name: string, exceptId?: string) =>
+  Organization.exists({
+    $or: [{ slug: name }, { username: name }],
+    ...(exceptId ? { _id: { $ne: exceptId } } : {}),
+  });
+
 export const checkSlugAvailability = async (req: Request, res: Response) => {
   try {
     const rawSlug = req.query.slug;
@@ -129,7 +135,7 @@ export const checkSlugAvailability = async (req: Request, res: Response) => {
       return res.status(200).json({ success: true, available: false });
     }
 
-    const existing = await Organization.findOne({ slug }).select('_id');
+    const existing = await nameInUse(slug);
     return res.status(200).json({ success: true, available: !existing });
 
   } catch (error) {
@@ -156,12 +162,8 @@ export const checkUsernameAvailability = async (req: Request, res: Response) => 
       return res.status(200).json({ success: true, available: false });
     }
 
-    const filter: Record<string, any> = { username };
-    if (typeof excludeId === 'string' && mongoose.Types.ObjectId.isValid(excludeId)) {
-      filter._id = { $ne: excludeId };
-    }
-
-    const existing = await Organization.findOne(filter).select('_id');
+    const exceptId = typeof excludeId === 'string' && mongoose.Types.ObjectId.isValid(excludeId) ? excludeId : undefined;
+    const existing = await nameInUse(username, exceptId);
     return res.status(200).json({ success: true, available: !existing });
 
   } catch (error) {
@@ -243,7 +245,7 @@ export const createOrganization = async (req: Request, res: Response) => {
       return res.status(400).json({ success: false, message: 'Slug is reserved' });
     }
 
-    const existingOrg = await Organization.findOne({ slug });
+    const existingOrg = await nameInUse(slug);
     if (existingOrg) {
       return res.status(409).json({ success: false, message: 'Slug already taken' });
     }
@@ -254,7 +256,7 @@ export const createOrganization = async (req: Request, res: Response) => {
       return res.status(400).json({ success: false, message: USERNAME_FORMAT_MESSAGE });
     }
 
-    const existingUsername = await Organization.findOne({ username }).select('_id');
+    const existingUsername = await nameInUse(username);
     if (existingUsername) {
       return res.status(409).json({ success: false, message: 'Institute code already taken' });
     }
@@ -425,7 +427,7 @@ export const updateOrganizationUsername = async (req: Request, res: Response) =>
       return res.status(400).json({ success: false, message: USERNAME_FORMAT_MESSAGE });
     }
 
-    const existing = await Organization.findOne({ username, _id: { $ne: id } }).select('_id');
+    const existing = await nameInUse(username, id);
     if (existing) {
       return res.status(409).json({ success: false, message: 'Institute code already taken' });
     }

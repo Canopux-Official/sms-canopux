@@ -23,10 +23,10 @@ const FindInstitutePage = () => {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
-  const open = async (value: string) => {
+  const open = async (value: string, by: 'code' | 'address' = 'code') => {
     setError('');
     setLoading(true);
-    const result = await findInstitute(value);
+    const result = await findInstitute(value, by);
     setLoading(false);
     if (!result.success || !result.data) {
       setError(result.message || 'Could not check the code. Please try again.');
@@ -50,7 +50,7 @@ const FindInstitutePage = () => {
       });
       if (!ScanResult) return;
       const scanned = codeFromQr(ScanResult);
-      if (scanned) await open(scanned);
+      if (scanned) await open(scanned, 'address');
       else setError('This is not a Vidyorbit institute QR code.');
     } catch (scanError) {
       if (/permission|access/i.test(String((scanError as Error)?.message))) {

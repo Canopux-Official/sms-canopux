@@ -720,8 +720,8 @@ const publicRequest = async <T>(method: 'get' | 'post', path: string, pick: (bod
   }
 };
 
-export const findInstitute = (code: string) =>
-  publicRequest<SavedInstitute>('get', `/institute/${encodeURIComponent(code)}`, (body) => body.institute);
+export const findInstitute = (code: string, by: 'code' | 'address' = 'code') =>
+  publicRequest<SavedInstitute>('get', `/institute/${encodeURIComponent(code)}?by=${by}`, (body) => body.institute);
 
 export const bookDemo = (form: { name: string; institute: string; phone: string; city: string }) =>
   publicRequest<null>('post', '/demo-requests', () => null, form);

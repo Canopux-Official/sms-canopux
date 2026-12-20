@@ -14,8 +14,9 @@ export const findInstitute = async (req: Request, res: Response) => {
   try {
     const code = String(req.params.code ?? '').trim().toLowerCase();
     const valid = /^[a-z0-9][a-z0-9_-]{0,31}$/.test(code);
+    const byAddress = req.query.by === 'address';
     const organization = valid
-      ? await Organization.findOne({ username: code }).select('name slug status branding.logoUrl').lean()
+      ? (byAddress ? null : await Organization.findOne({ username: code }).select('name slug status branding.logoUrl').lean())
         ?? await Organization.findOne({ slug: code }).select('name slug status branding.logoUrl').lean()
       : null;
 
