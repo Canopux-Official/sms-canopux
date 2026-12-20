@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-import nodemailer from "nodemailer";
+import { mailFrom, sendMail } from "../config/mailer";
 import { authenticator } from "otplib";
 import bcrypt from "bcryptjs";
 import Otp from "../models/Otp";
@@ -24,14 +24,6 @@ import { sendEmailJob } from '../queues/emailQueue';
 //   connectionTimeout: 20000,
 //   greetingTimeout: 20000,
 // });
-
-const fallbackTransporter = nodemailer.createTransport({
-  service: "gmail",
-  auth: {
-    user: process.env.MAIL_USER,
-    pass: process.env.MAIL_PASS,
-  },
-});
 
 authenticator.options = { digits: 6, step: 300 };
 
@@ -130,7 +122,7 @@ export const sendOtp = async (
     const orgName = org ? org.name : "Secure Portal";
 
     const mailOptions = {
-      from: `"${orgName} Auth" <${process.env.MAIL_USER}>`,
+      from: mailFrom(orgName),
       to: email,
       subject: "Your Login Verification Code",
       html: getEmailTemplate(otp, false, 0, orgName),
@@ -139,7 +131,7 @@ export const sendOtp = async (
     const queued = await sendEmailJob(mailOptions);
     if (!queued) {
       console.log('[OTP] Sending email directly (Redis bypassed)');
-      await fallbackTransporter.sendMail(mailOptions);
+      await sendMail(mailOptions);
     }
 
     return { success: true, message: "OTP sent successfully" };
@@ -247,7 +239,7 @@ export const resendOtp = async (email: string, organizationId: string) => {
     const orgName = org ? org.name : "Secure Portal";
 
     const mailOptions = {
-      from: `"${orgName} Auth" <${process.env.MAIL_USER}>`,
+      from: mailFrom(orgName),
       to: email,
       subject: "Your New Verification Code",
       html: getEmailTemplate(otp, true, existingOtp.attempts, orgName),
@@ -256,7 +248,7 @@ export const resendOtp = async (email: string, organizationId: string) => {
     const queued = await sendEmailJob(mailOptions);
     if (!queued) {
       console.log('[OTP] Sending email directly (Redis bypassed)');
-      await fallbackTransporter.sendMail(mailOptions);
+      await sendMail(mailOptions);
     }
 
     return { success: true, message: "OTP resent successfully" };

@@ -12,16 +12,18 @@ import {
   SupportAgentOutlined as SupportIcon,
   ChevronRight as ChevronIcon,
 } from '@mui/icons-material';
-import { getStudentNotices, getStudent } from '../../../api/apiFunctions';
+import { getLandingPage, getStudentNotices, getStudent } from '../../../api/apiFunctions';
 import MaterialStatsCard from '../Material/stats/MaterialStatsCard';
 import RecentlyAddedMaterials from '../Material/stats/RecentlyAddedMaterials';
 
 interface StudentData { name?: string; targetExams?: { name?: string }[] }
+interface ContactData { phones?: string[]; email?: string }
 interface NoticeData { _id: string; title?: string; heading?: string; createdAt?: string }
 
 const StudentDashboard: React.FC = () => {
   const [student, setStudent] = useState<StudentData | null>(null);
   const [notices, setNotices] = useState<NoticeData[]>([]);
+  const [contact, setContact] = useState<ContactData | null>(null);
   const navigate = useNavigate();
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('md'));
@@ -39,7 +41,21 @@ const StudentDashboard: React.FC = () => {
     })();
   }, []);
 
-  // console.log(student)
+  // The institute's own contact details, as set in its landing page editor
+  useEffect(() => {
+    (async () => {
+      const res = await getLandingPage();
+      const footer = (res.data as { data?: { footer?: ContactData } } | undefined)?.data?.footer;
+      setContact(footer ?? {});
+    })();
+  }, []);
+
+  const phones = (contact?.phones ?? []).map(p => p.trim()).filter(Boolean);
+  const email = contact?.email?.trim();
+  const helpLinks = [
+    ...(email ? [{ label: email, href: `mailto:${email}`, color: 'primary.main' }] : []),
+    ...phones.map(p => ({ label: p, href: `tel:${p.replace(/[^+\d]/g, '')}`, color: 'text.primary' })),
+  ];
 
   const firstName = student?.name?.split(' ')[0] || 'Student';
   const targets = student?.targetExams?.map(t => t.name).filter(Boolean).join(', ') || '';
@@ -246,10 +262,12 @@ const StudentDashboard: React.FC = () => {
               </Stack>
 
               <Stack spacing={1}>
-                {[
-                  { label: 'support@example.com', href: 'mailto:support@example.com', color: 'primary.main' },
-                  { label: '+91 98765 43210', href: 'tel:+919876543210', color: 'text.primary' },
-                ].map(item => (
+                {contact && helpLinks.length === 0 && (
+                  <Typography variant="body2" color="text.secondary">
+                    Please contact your institute's office.
+                  </Typography>
+                )}
+                {helpLinks.map(item => (
                   <Box
                     key={item.href}
                     component="a"
@@ -265,7 +283,7 @@ const StudentDashboard: React.FC = () => {
                       '&:hover': { borderColor: 'primary.light' },
                     }}
                   >
-                    <Typography variant="caption" sx={{ fontWeight: 500, color: 'inherit' }}>
+                    <Typography variant="caption" sx={{ fontWeight: 500, color: 'inherit', overflowWrap: 'anywhere' }}>
                       {item.label}
                     </Typography>
                     <ChevronIcon sx={{ fontSize: 16, opacity: 0.45 }} />

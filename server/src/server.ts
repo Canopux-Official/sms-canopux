@@ -72,7 +72,8 @@ app.use(cors({
       callback(new Error('Not allowed by CORS'));
     }
   },
-  credentials: true
+  credentials: true,
+  maxAge: 7200 // browsers ask again before every request without this
 }));
 
 app.use(cookieParser());

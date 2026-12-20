@@ -1,17 +1,9 @@
 import { Worker, Job } from 'bullmq';
-import nodemailer from 'nodemailer';
+import { sendMail } from '../config/mailer';
 
 const redisUrl = process.env.REDIS_URL;
 
 const connection = redisUrl ? { url: redisUrl } : undefined;
-
-const transporter = nodemailer.createTransport({
-  service: "gmail",
-  auth: {
-    user: process.env.MAIL_USER,
-    pass: process.env.MAIL_PASS,
-  },
-});
 
 export const emailWorker = connection ? new Worker(
   'email-queue',
@@ -21,7 +13,7 @@ export const emailWorker = connection ? new Worker(
     console.log(`[EmailWorker] Sending email to ${to}...`);
     
     try {
-      const info = await transporter.sendMail({
+      const info = await sendMail({
         from,
         to,
         subject,

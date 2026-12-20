@@ -1,14 +1,14 @@
 
 import React, { useState, useEffect } from 'react';
-import { Box, Typography, CircularProgress, Alert, Paper, Divider } from '@mui/material';
+import { Box, Typography, Skeleton, Alert, Paper, Divider } from '@mui/material';
 import { fetchMaterialStats } from '../services/DashboardRecentMaterial';
 
 interface MaterialStats { today: number; thisWeek: number; total: number }
 
-const STATS = (s: MaterialStats) => [
-  { label: 'Added Today', value: s.today, sub: 'New materials' },
-  { label: 'This Week', value: s.thisWeek, sub: 'Last 7 days' },
-  { label: 'Total Materials', value: s.total, sub: 'All time' },
+const STATS = (s: MaterialStats | null) => [
+  { label: 'Added Today', value: s?.today, sub: 'New materials' },
+  { label: 'This Week', value: s?.thisWeek, sub: 'Last 7 days' },
+  { label: 'Total Materials', value: s?.total, sub: 'All time' },
 ];
 
 const MaterialStatsCard: React.FC = () => {
@@ -19,24 +19,18 @@ const MaterialStatsCard: React.FC = () => {
   useEffect(() => {
     (async () => {
       try { setStats(await fetchMaterialStats()); }
-      catch (e: any) { setError(e.message || 'Failed to load statistics'); }
+      catch (e) { setError(e instanceof Error ? e.message : 'Failed to load statistics'); }
       finally { setLoading(false); }
     })();
   }, []);
 
-  if (loading) return (
-    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, py: 2.5, color: 'text.secondary' }}>
-      <CircularProgress size={16} thickness={4} color="inherit" />
-      <Typography variant="body2" color="text.secondary">Loading statistics…</Typography>
-    </Box>
-  );
-
   if (error) return <Alert severity="error" sx={{ borderRadius: 2 }}>{error}</Alert>;
-  if (!stats) return null;
+  if (!stats && !loading) return null;
 
   return (
     <Paper
       elevation={0}
+      aria-busy={loading}
       sx={{
         border: '1px solid', borderColor: 'grey.200',
         borderRadius: 3, overflow: 'hidden',
@@ -49,7 +43,7 @@ const MaterialStatsCard: React.FC = () => {
             <Typography
               sx={{ fontSize: 32, fontWeight: 700, color: 'text.primary', letterSpacing: '-1px', lineHeight: 1 }}
             >
-              {value}
+              {value ?? <Skeleton width={36} />}
             </Typography>
             <Typography variant="body2" sx={{ fontWeight: 600, color: 'text.primary' }}>
               {label}

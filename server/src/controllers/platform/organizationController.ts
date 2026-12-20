@@ -4,7 +4,7 @@ import mongoose from 'mongoose';
 import crypto from 'crypto';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
-import nodemailer from 'nodemailer';
+import { mailFrom, sendMail } from '../../config/mailer';
 import Organization from '../../models/Organization';
 import Admin from '../../models/Admin';
 import LandingPage from '../../models/LandingPage';
@@ -72,14 +72,6 @@ const USERNAME_FORMAT_MESSAGE =
 // ---------------------------------------------------------------------------
 // Credentials email (best-effort — org creation still succeeds if this fails)
 // ---------------------------------------------------------------------------
-const transporter = nodemailer.createTransport({
-  service: 'gmail',
-  auth: {
-    user: process.env.MAIL_USER,
-    pass: process.env.MAIL_PASS,
-  },
-});
-
 const generateTempPassword = (): string => {
   // Random base64 chunk (letters + digits) plus a guaranteed digit+symbol suffix, so the
   // generated password always has mixed case, a digit and a symbol without needing a
@@ -368,8 +360,8 @@ export const createOrganization = async (req: Request, res: Response) => {
 
     let adminCredentialsEmailed = false;
     try {
-      await transporter.sendMail({
-        from: `"Vidyorbit by Canopux" <${process.env.MAIL_USER}>`,
+      await sendMail({
+        from: mailFrom('Vidyorbit by Canopux'),
         to: contactEmail,
         subject: `Your Vidyorbit account for ${createdOrganization.name} is ready`,
         html: buildCredentialsEmailHtml(createdOrganization.name, createdOrganization.slug, createdOrganization.username, contactPhone, tempPassword)

@@ -124,9 +124,13 @@ export interface AuthRequest extends Request {
 export const getAccessBlock = async (
   user: NonNullable<AuthRequest["user"]>
 ): Promise<{ status: number; message: string } | null> => {
-  const organization = user.organizationId
-    ? await Organization.findById(user.organizationId).select("status")
-    : null;
+  const isStudent = user.role === "student";
+  // Looked up together: this runs before every request, so one wait instead of two
+  const [organization, student, adminStillValid] = await Promise.all([
+    user.organizationId ? Organization.findById(user.organizationId).select("status") : null,
+    isStudent ? Student.findById(user.id).select("isActive") : null,
+    user.role === "student" ? null : Admin.exists({ _id: user.id, role: user.role, organizationId: user.organizationId }),
+  ]);
 
   if (!organization) {
     return { status: 401, message: "Session expired. This institute no longer exists." };
@@ -137,8 +141,7 @@ export const getAccessBlock = async (
     return { status: 403, message: "This institute's access has been suspended. Contact Canopux support." };
   }
 
-  if (user.role === "student") {
-    const student = await Student.findById(user.id).select("isActive");
+  if (isStudent) {
     if (!student) {
       return { status: 401, message: "Session expired. Please login again." };
     }
@@ -148,9 +151,6 @@ export const getAccessBlock = async (
     return null;
   }
 
-  const adminStillValid = await Admin.exists({
-    _id: user.id, role: user.role, organizationId: user.organizationId
-  });
   return adminStillValid ? null : { status: 401, message: "Session expired. Please login again." };
 };
 
