@@ -125,3 +125,10 @@
 .float-card.fc2{bottom:2rem;left:-2.5rem;animation:floatCard2 5s ease-in-out infinite .5s;}
 .float-card.fc3{top:2rem;right:-2rem;animation:floatCard1 4.5s ease-in-out infinite 1s;}
 .float-card.fc4{bottom:-.5rem;right:-1.5rem;animation:floatCard2 3.5s ease-in-out infinite .25s;}
+
+@media (max-width: 960px) {
+  .lp-hero { padding: 110px 0 4rem; }
+  .hero-inner { grid-template-columns: minmax(0, 1fr); gap: 3rem; }
+  .float-card.fc1, .float-card.fc2 { left: -0.5rem; }
+  .float-card.fc3, .float-card.fc4 { right: -0.5rem; }
+}

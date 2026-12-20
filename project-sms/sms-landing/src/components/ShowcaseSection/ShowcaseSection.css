@@ -1,22 +1,68 @@
-.lp-showcase { padding:7rem 0; background:#fff; }
-.showcase-header { text-align:center; margin-bottom:4rem; }
-.showcase-items { display:flex;flex-direction:column;gap:7rem; }
-.showcase-item { display:grid;grid-template-columns:1fr 1.15fr;gap:5rem;align-items:center; }
-.showcase-item.rev { direction:rtl; }
-.showcase-item.rev>* { direction:ltr; }
-.showcase-info h3 { font-family:'Manrope',sans-serif;font-size:2rem;font-weight:800;color:var(--dark);letter-spacing:-.02em;margin-bottom:1rem; line-height: 1.2; }
-.showcase-info p { font-size:1.1rem;color:var(--slate);line-height:1.75;margin-bottom:1.5rem; }
-.showcase-tags { display:flex;flex-wrap:wrap;gap:0.75rem; }
-.sc-tag { font-size:0.8rem;font-weight:700;color:var(--primary);background:rgba(37,99,235,.08);padding:.35rem 1rem;border-radius:100px; }
+.lp-showcase { padding: 7rem 0; background: #f8fafc; overflow: hidden; }
+.showcase-header { text-align: center; margin-bottom: 4rem; }
+.showcase-items { display: flex; flex-direction: column; gap: 7rem; }
+.showcase-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr);
+  gap: 4rem;
+  align-items: center;
+}
+.showcase-item.rev { grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); }
+.showcase-item.rev .showcase-info { order: 2; }
+.showcase-info h3 {
+  margin-bottom: 0.9rem;
+  font: 800 1.9rem/1.2 'Manrope', sans-serif;
+  letter-spacing: -0.02em;
+  color: var(--dark);
+  text-wrap: balance;
+}
+.showcase-info > p { font-size: 1.05rem; line-height: 1.7; color: #475569; }
 
-.showcase-video-wrapper {
+.sc-steps { display: grid; gap: 0.5rem; margin-top: 1.75rem; list-style: none; }
+.sc-steps button {
   position: relative;
+  display: grid;
   width: 100%;
-  filter: drop-shadow(0 20px 40px rgba(15, 23, 42, 0.12));
+  padding: 0.8rem 1rem 0.95rem;
+  border: 0;
+  border-radius: 10px;
+  overflow: hidden;
+  background: transparent;
+  color: #475569;
+  font: 400 0.95rem/1.45 'Inter', sans-serif;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+.sc-steps strong { font-weight: 600; color: var(--dark); }
+.sc-steps button:hover { background: rgba(255, 255, 255, 0.7); }
+.sc-steps button.active { background: #fff; box-shadow: 0 6px 20px -8px rgba(15, 23, 42, 0.18); }
+.sc-steps button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.sc-steps i { position: absolute; inset: auto 0 0 0; height: 3px; }
+.sc-steps i span {
+  display: block;
+  height: 100%;
+  background: var(--primary);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.28s linear;
 }
 
-@media (max-width: 900px) {
-  .showcase-item { grid-template-columns: 1fr; gap: 3rem; }
-  .showcase-item.rev { direction: ltr; }
-  .showcase-item.rev>* { direction: ltr; }
+/* Two windows share one box; only transform and opacity change, so the swap stays on the GPU. */
+.sc-stage.is-pair { display: grid; grid-template-columns: minmax(0, 1fr); padding: 0 9% 9% 0; }
+.sc-stage.is-pair .sc-window {
+  grid-area: 1 / 1;
+  transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.5s ease;
+}
+.sc-stage.is-pair .is-front { z-index: 2; }
+.sc-stage.is-pair .is-back { z-index: 1; opacity: 0.6; cursor: pointer; transform: translate(14%, 17%) scale(0.86); }
+.sc-stage.is-pair .is-back:hover { opacity: 0.85; }
+
+@media (max-width: 960px) {
+  .lp-showcase { padding: 5rem 0; }
+  .showcase-items { gap: 4.5rem; }
+  .showcase-item,
+  .showcase-item.rev { grid-template-columns: minmax(0, 1fr); gap: 1.75rem; }
+  .showcase-item.rev .showcase-info { order: 0; }
+  .showcase-info h3 { font-size: 1.6rem; }
 }

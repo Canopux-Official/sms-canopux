@@ -16,3 +16,7 @@
 .auto-feat-icon { font-size:1.125rem;margin-bottom:.5rem; }
 .auto-feat-title { font-size:.8rem;font-weight:700;color:var(--dark);margin-bottom:.2rem; }
 .auto-feat-desc { font-size:.725rem;color:var(--slate);line-height:1.6; }
+
+@media (max-width: 960px) {
+  .automation-grid { grid-template-columns: minmax(0, 1fr); gap: 2.5rem; }
+}

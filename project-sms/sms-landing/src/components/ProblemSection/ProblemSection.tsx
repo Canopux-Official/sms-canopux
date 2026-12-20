@@ -3,7 +3,7 @@ import './ProblemSection.css';
 export default function ProblemSection() {
 
   return (
-    <section className="lp-problem" id="features">
+    <section className="lp-problem">
       <div className="lp-container">
         <div className="section-tag">The Problem</div>
         <h2 className="section-headline">Education shouldn't run on spreadsheets.</h2>

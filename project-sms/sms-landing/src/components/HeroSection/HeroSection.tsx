@@ -1,11 +1,11 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import './HeroSection.css';
-import { VideoModal } from '../common/VideoModal/VideoModal';
-import { VIDEO_REGISTRY } from '../../data/videoManifest';
+
+const loadTour = () => import('../common/ProductTour/ProductTour');
+const ProductTour = lazy(loadTour);
 
 export default function HeroSection() {
   const [isDemoOpen, setIsDemoOpen] = useState(false);
-  const walkthroughVideo = VIDEO_REGISTRY.platform_walkthrough;
 
   return (
     <>
@@ -21,14 +21,15 @@ export default function HeroSection() {
                 From admissions and attendance to academics, fees, communication, and analytics — manage every student, faculty member, and process in one place.
               </p>
               <div className="hero-cta">
-                <a href="#solutions" className="btn-primary">Explore Platform →</a>
+                <a href="#features" className="btn-primary">Explore Platform →</a>
                 <button 
                   type="button" 
                   className="btn-outline"
                   onClick={() => setIsDemoOpen(true)}
+                  onPointerEnter={loadTour}
                   style={{ cursor: 'pointer' }}
                 >
-                  ▶ Watch 2-Min Demo
+                  ▶ Take the Product Tour
                 </button>
               </div>
               <p className="hero-micro">Built for schools, colleges, universities & coaching institutes</p>
@@ -46,7 +47,7 @@ export default function HeroSection() {
               <div 
                 className="dashboard-mockup" 
                 onClick={() => setIsDemoOpen(true)}
-                title="Click to watch live platform walkthrough"
+                title="Open the product tour"
                 style={{ cursor: 'pointer' }}
               >
                 <div className="dash-header">
@@ -106,14 +107,10 @@ export default function HeroSection() {
         </div>
       </section>
 
-      {/* Live Walkthrough Video Modal */}
-      {walkthroughVideo && (
-        <VideoModal
-          isOpen={isDemoOpen}
-          onClose={() => setIsDemoOpen(false)}
-          videoUrl={walkthroughVideo.videoUrl}
-          title="Canopux SMS — Full Platform Experience"
-        />
+      {isDemoOpen && (
+        <Suspense fallback={null}>
+          <ProductTour onClose={() => setIsDemoOpen(false)} />
+        </Suspense>
       )}
     </>
   );

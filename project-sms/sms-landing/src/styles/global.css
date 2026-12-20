@@ -1,6 +1,4 @@
 /* Canopux SMS — Landing Page Global CSS */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Manrope:wght@400;500;600;700;800&display=swap');
-
 :root {
   --navy: #0B1220;
   --navy-800: #111827;
@@ -26,6 +24,14 @@
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 html { scroll-behavior: smooth; }
+
+/* Set by useOffscreenPause: decorative loops stop while their section is out of view. */
+[data-offscreen] * { animation-play-state: paused !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
 
 body {
   font-family: 'Inter', -apple-system, sans-serif;

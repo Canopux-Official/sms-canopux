@@ -1,5 +1,7 @@
 import { Helmet } from 'react-helmet-async';
+import { useRef } from 'react';
 import '../../styles/global.css';
+import { useOffscreenPause } from '../../hooks/useOffscreenPause';
 import Navbar from '../../components/Navbar/Navbar';
 import HeroSection from '../../components/HeroSection/HeroSection';
 import BrandMarquee from '../../components/BrandMarquee/BrandMarquee';
@@ -20,6 +22,9 @@ import FinalCTA from '../../components/FinalCTA/FinalCTA';
 import Footer from '../../components/Footer/Footer';
 
 export default function LandingPage() {
+  const mainRef = useRef<HTMLElement>(null);
+  useOffscreenPause(mainRef);
+
   const schemaOrgJSONLD = {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
@@ -70,7 +75,7 @@ export default function LandingPage() {
       </Helmet>
       
       <Navbar />
-      <main>
+      <main ref={mainRef}>
         <HeroSection />
         <BrandMarquee />
         <StatsSection />

@@ -1,0 +1,104 @@
+.demo {
+  width: 100%;
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--navy);
+  border: 1px solid rgba(15, 23, 42, 0.14);
+  box-shadow: 0 24px 60px -20px rgba(15, 23, 42, 0.35);
+}
+
+.demo-bar {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  height: 34px;
+  padding: 0 0.9rem;
+}
+.demo-dots { display: flex; gap: 6px; }
+.demo-dots i { width: 9px; height: 9px; border-radius: 50%; background: rgba(255, 255, 255, 0.2); }
+.demo-url {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+  font-size: 0.75rem;
+  color: var(--slate-400);
+}
+.demo-url svg { flex-shrink: 0; }
+.demo-url span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.demo-screen { position: relative; background: #fdfcf8; overflow: hidden; }
+.demo-screen img,
+.demo-screen video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+/* The poster is the first frame, so the swap to video is invisible. */
+.demo-screen video { opacity: 0; }
+.demo-screen video.is-started { opacity: 1; }
+
+.demo-toggle {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.demo-toggle span {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: #fff;
+  background: rgba(11, 18, 32, 0.82);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+.demo-toggle:hover span,
+.demo-toggle:focus-visible span { opacity: 1; }
+.demo-toggle:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+.demo-toggle.is-stopped span {
+  opacity: 1;
+  right: auto;
+  bottom: auto;
+  top: 50%;
+  left: 50%;
+  width: 64px;
+  height: 64px;
+  transform: translate(-50%, -50%);
+  background: var(--primary);
+}
+
+.demo-buffer {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2.5px solid rgba(37, 99, 235, 0.25);
+  border-top-color: var(--primary);
+  /* Delayed so that a short stall never flashes a spinner. */
+  opacity: 0;
+  animation: demo-spin 0.8s linear infinite, demo-show 0.2s 0.5s forwards;
+}
+@keyframes demo-spin { to { transform: rotate(360deg); } }
+@keyframes demo-show { to { opacity: 1; } }
+
+@media (max-width: 768px) {
+  .demo { border-radius: 10px; }
+  .demo-bar { height: 28px; }
+}
+/* Touch screens have no hover, so the pause control stays visible. */
+@media (hover: none) {
+  .demo-toggle span { opacity: 0.7; width: 44px; height: 44px; right: 8px; bottom: 8px; }
+}

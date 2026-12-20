@@ -77,3 +77,10 @@
 }
 .mobile-nav-links a:hover { background: var(--soft-blue); color: var(--primary); }
 .mobile-actions { display: flex; flex-direction: column; gap: 0.75rem; padding-top: 1.5rem; border-top: 1px solid var(--slate-200); }
+
+.mobile-menu:not(.open) { visibility: hidden; transition: transform 0.3s ease, visibility 0s 0.3s; }
+
+@media (max-width: 960px) {
+  .lp-nav-links, .lp-nav-actions { display: none; }
+  .nav-mobile-btn { display: flex; min-width: 44px; min-height: 44px; }
+}

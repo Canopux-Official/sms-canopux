@@ -9,3 +9,7 @@
 .sec-layer-title { font-size:.775rem;font-weight:700;color:#fff;margin-bottom:.1rem; }
 .sec-layer-desc { font-size:.665rem;color:rgba(255,255,255,.45); }
 .sec-badge { display:inline-flex;align-items:center;gap:.35rem;background:rgba(16,185,129,.15);border:1px solid rgba(16,185,129,.3);color:var(--success);font-size:.68rem;font-weight:700;padding:.28rem .7rem;border-radius:100px;margin-bottom:.875rem; }
+
+@media (max-width: 960px) {
+  .security-grid { grid-template-columns: minmax(0, 1fr); gap: 2.5rem; }
+}

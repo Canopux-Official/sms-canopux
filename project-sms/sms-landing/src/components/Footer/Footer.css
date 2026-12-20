@@ -13,3 +13,8 @@
 .footer-bottom-links { display:flex;gap:1.375rem; }
 .footer-bottom-links a { color:rgba(255,255,255,.3);text-decoration:none;font-size:.72rem;transition:color .2s ease; }
 .footer-bottom-links a:hover { color:rgba(255,255,255,.65); }
+
+@media (max-width: 960px) {
+  .footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .footer-brand { grid-column: 1 / -1; }
+}

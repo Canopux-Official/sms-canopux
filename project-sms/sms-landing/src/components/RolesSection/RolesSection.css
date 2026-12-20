@@ -21,3 +21,8 @@
 .role-mini-item { display:flex;align-items:center;gap:.5rem;font-size:.7rem;color:var(--dark);font-weight:500;padding:.3rem 0;border-bottom:1px solid #F1F5F9; }
 .role-mini-item:last-child{border-bottom:none;}
 .role-mini-icon{font-size:.875rem;}
+
+@media (max-width: 960px) {
+  .role-content { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
+  .role-tab { padding: .7rem 1rem; }
+}

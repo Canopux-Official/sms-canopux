@@ -14,3 +14,7 @@
   -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
 }
 .stat-big-lbl { font-size:.875rem; color:var(--slate); font-weight:500; }
+
+@media (max-width: 960px) {
+  .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

@@ -23,10 +23,14 @@ dist-ssr
 *.sln
 *.sw?
 
-# Video media files (hosted on Cloudinary CDN)
+# Video media files
 *.mp4
 *.webm
 *.mov
 *.avi
 *.mkv
 public/*.mp4
+
+# Optimised landing page videos (raw recordings stay out of git)
+!/public/videos/**/*.mp4
+/public/*.zip

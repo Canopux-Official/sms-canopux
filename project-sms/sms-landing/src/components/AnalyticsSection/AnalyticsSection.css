@@ -18,3 +18,7 @@
 .analytics-metric { font-family:'Manrope',sans-serif;font-size:1.625rem;font-weight:800;color:#fff;margin-bottom:.2rem; }
 .analytics-label { font-size:.72rem;color:rgba(255,255,255,.4);font-weight:500; }
 .analytics-trend { display:inline-flex;align-items:center;gap:.25rem;font-size:.65rem;font-weight:700;color:var(--success);background:rgba(16,185,129,.15);padding:.18rem .45rem;border-radius:4px;margin-top:.4rem; }
+
+@media (max-width: 960px) {
+  .analytics-grid { grid-template-columns: minmax(0, 1fr); }
+}

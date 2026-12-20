@@ -31,3 +31,7 @@
 .btn-plan.filled:hover { box-shadow:0 6px 24px rgba(37,99,235,.45);transform:translateY(-1px); }
 .pricing-note { text-align:center;margin-top:2.25rem;font-size:.825rem;color:var(--slate); }
 .pricing-note a { color:var(--primary);font-weight:600;text-decoration:none; }
+
+@media (max-width: 960px) {
+  .pricing-grid { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
+}

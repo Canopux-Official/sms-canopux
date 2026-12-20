@@ -1,11 +1,20 @@
 import { useState } from 'react';
 import './RolesSection.css';
 import { ROLES } from '../../data/constants';
+import { DEMOS, type DemoVideo } from '../../data/videoManifest';
+import { DemoPlayer } from '../common/DemoPlayer/DemoPlayer';
+
+/** Roles that have a recorded screen; the others keep the illustration. */
+const ROLE_VIDEOS: Partial<Record<keyof typeof ROLES, DemoVideo>> = {
+  Admin: DEMOS.adminAccess,
+  Student: DEMOS.studentDashboard,
+};
 
 export default function RolesSection() {
 
   const [active, setActive] = useState<keyof typeof ROLES>('Admin');
   const role = ROLES[active];
+  const video = ROLE_VIDEOS[active];
   return (
     <section className="lp-roles">
       <div className="lp-container">
@@ -27,27 +36,31 @@ export default function RolesSection() {
               {role.feats.map(f => <li key={f} className="role-feat">{f}</li>)}
             </ul>
           </div>
-          <div className="role-mockup">
-            <div className="role-mock-head">
-              <span className="role-mock-title">{active} Dashboard</span>
-              <span className="role-mock-badge">● Live</span>
+          {video ? (
+            <DemoPlayer key={video.key} video={video} loop sizes="(max-width: 900px) 100vw, 640px" />
+          ) : (
+            <div className="role-mockup">
+              <div className="role-mock-head">
+                <span className="role-mock-title">{active} Dashboard</span>
+                <span className="role-mock-badge">● Live</span>
+              </div>
+              <div className="role-stats-row">
+                {role.stats.map(s => (
+                  <div key={s.lbl} className="role-stat">
+                    <div className="role-stat-val">{s.val}</div>
+                    <div className="role-stat-lbl">{s.lbl}</div>
+                  </div>
+                ))}
+              </div>
+              <ul className="role-mini-list">
+                {role.list.map(l => (
+                  <li key={l.text} className="role-mini-item">
+                    <span className="role-mini-icon">{l.icon}</span> {l.text}
+                  </li>
+                ))}
+              </ul>
             </div>
-            <div className="role-stats-row">
-              {role.stats.map(s => (
-                <div key={s.lbl} className="role-stat">
-                  <div className="role-stat-val">{s.val}</div>
-                  <div className="role-stat-lbl">{s.lbl}</div>
-                </div>
-              ))}
-            </div>
-            <ul className="role-mini-list">
-              {role.list.map(l => (
-                <li key={l.text} className="role-mini-item">
-                  <span className="role-mini-icon">{l.icon}</span> {l.text}
-                </li>
-              ))}
-            </ul>
-          </div>
+          )}
         </div>
       </div>
     </section>

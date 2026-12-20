@@ -46,9 +46,12 @@ yarn.lock
 *.cache
 seedDb.ts
 
-# Large media & video files (hosted on Cloudinary CDN)
+# Large media & video files
 *.mp4
 *.webm
 *.mov
 *.avi
-*.mkv
+*.mkv
+
+# Optimised landing page videos (raw recordings stay out of git)
+!project-sms/sms-landing/public/videos/**/*.mp4
