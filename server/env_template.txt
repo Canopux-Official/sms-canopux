@@ -14,3 +14,6 @@ MAIL_PASS= mail pass generated in google account settings
 # Optional: if unset, the seed script defaults to platform-admin@canopux.org / ChangeMe123!
 PLATFORM_ADMIN_EMAIL=
 PLATFORM_ADMIN_PASSWORD=
+
+# Live server only: lets the server add each institute address to Vercel. Leave empty locally.
+VERCEL_API_TOKEN=

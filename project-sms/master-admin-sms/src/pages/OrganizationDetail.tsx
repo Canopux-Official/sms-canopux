@@ -22,6 +22,7 @@ import {
 } from '../api/platformApiFunctions';
 import { usePlatformAuth } from '../context/PlatformAuthContext';
 import AppShell from '../components/AppShell';
+import InstituteAddress from '../components/InstituteAddress';
 import StatCard from '../components/StatCard';
 import OrgStatusBadge from '../components/OrgStatusBadge';
 import BillingLedger from '../components/BillingLedger';
@@ -223,6 +224,7 @@ export default function OrganizationDetail() {
     >
       <Stack spacing={3}>
         {actionError && <Alert severity="error" onClose={() => setActionError(null)}>{actionError}</Alert>}
+        <InstituteAddress organizationId={organization.id} slug={organization.slug} />
         {!organization.superAdmin && (
           <Alert severity="warning" icon={<WarningAmberIcon />}>
             This organization has no superadmin account, so "Login as Superadmin" is unavailable.

@@ -11,6 +11,8 @@ import {
   getOrganizationDetail,
   deleteOrganization,
   impersonateOrganizationAdmin,
+  getOrganizationAddress,
+  setUpOrganizationAddress,
 } from '../../controllers/platform/organizationController';
 import { assignPlan } from '../../controllers/platform/subscriptionController';
 import { createManualInvoice, listInvoicesForOrganization } from '../../controllers/platform/invoiceController';
@@ -27,6 +29,8 @@ const router = express.Router();
 //   PATCH /platform/organizations/:id/status              suspend / reactivate
 //   PATCH /platform/organizations/:id/username            change the institute's mobile-app username
 //   POST  /platform/organizations/:id/subscription        assign/renew a plan (creates a draft invoice)
+//   GET   /platform/organizations/:id/address             is the institute's web address open yet
+//   POST  /platform/organizations/:id/address             set the web address up (safe to repeat)
 //   GET   /platform/organizations/:id/invoices            invoice list for this org
 //   POST  /platform/organizations/:id/invoices            ad-hoc invoice, not tied to a plan purchase
 //   DELETE /platform/organizations/:id                    permanently delete a SUSPENDED institute and all its data (body: { confirmSlug })
@@ -39,6 +43,8 @@ router.get('/:id', verifyPlatformAuth, getOrganizationDetail);
 router.patch('/:id/status', verifyPlatformAuth, updateOrganizationStatus);
 router.patch('/:id/username', verifyPlatformAuth, updateOrganizationUsername);
 router.post('/:id/subscription', verifyPlatformAuth, assignPlan);
+router.get('/:id/address', verifyPlatformAuth, getOrganizationAddress);
+router.post('/:id/address', verifyPlatformAuth, setUpOrganizationAddress);
 router.get('/:id/invoices', verifyPlatformAuth, listInvoicesForOrganization);
 router.post('/:id/invoices', verifyPlatformAuth, createManualInvoice);
 router.delete('/:id', verifyPlatformAuth, deleteOrganization);

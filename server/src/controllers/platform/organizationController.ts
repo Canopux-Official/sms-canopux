@@ -26,6 +26,13 @@ import StudentFee from '../../models/StudentFee';
 import FeePayment from '../../models/FeePayment';
 import { PlatformAuthRequest } from '../../middlewares/verifyPlatformAuth';
 import { getOrganizationBillingSnapshot, serializePlan } from '../../services/billingService';
+import {
+  INSTITUTE_DOMAIN,
+  addInstituteAddress,
+  getInstituteAddressStatus,
+  removeInstituteAddress,
+  setUpInstituteAddress,
+} from '../../services/instituteAddressService';
 
 // ---------------------------------------------------------------------------
 // Reserved slugs
@@ -36,9 +43,6 @@ import { getOrganizationBillingSnapshot, serializePlan } from '../../services/bi
 // order between the two tracks. If/when server/src/utils/reservedSlugs.ts lands, this local
 // copy can be deleted and replaced with:
 //   import { RESERVED_SLUGS } from '../../utils/reservedSlugs';
-/** Institutes live at <slug>.INSTITUTE_DOMAIN. The client and master admin have their own copy. */
-const INSTITUTE_DOMAIN = 'vidyorbit.canopux.org';
-
 const RESERVED_SLUGS = ['admin', 'www', 'api', 'sms', 'app', 'mail', 'ftp', 'staging', 'vidyorbit', 'canopux', 'platform', 'cdn', 'help', 'support', 'status', 'blog', 'docs', 'demo', 'test', 'dev'];
 
 // ---------------------------------------------------------------------------
@@ -359,6 +363,9 @@ export const createOrganization = async (req: Request, res: Response) => {
     // so this just needs the organizationId.
     await LandingPage.create({ organizationId: createdOrganization._id });
 
+    // The institute exists either way; the master admin shows the address status and can retry.
+    await addInstituteAddress(slug).catch((err) => console.error('Failed to add institute address:', err));
+
     let adminCredentialsEmailed = false;
     try {
       await transporter.sendMail({
@@ -623,6 +630,7 @@ export const deleteOrganization = async (req: Request, res: Response) => {
 
     // Last step: once this succeeds the institute (and its slug) is gone for good.
     await Organization.deleteOne({ _id: orgId });
+    await removeInstituteAddress(organization.slug).catch((err) => console.error('Failed to remove institute address:', err));
 
     return res.status(200).json({ success: true, message: `"${organization.name}" and all its data were permanently deleted.` });
   } catch (error) {
@@ -687,3 +695,26 @@ export default {
   deleteOrganization,
   impersonateOrganizationAdmin,
 };
+
+// ---------------------------------------------------------------------------
+// GET  /platform/organizations/:id/address   does the institute's web address open yet?
+// POST /platform/organizations/:id/address   add it to Vercel and request its certificate
+// ---------------------------------------------------------------------------
+const addressHandler = (action: (slug: string) => Promise<string>) => async (req: Request, res: Response) => {
+  try {
+    const id = String(req.params.id);
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({ success: false, message: 'Invalid organization id' });
+    }
+    const organization = await Organization.findById(id).select('slug');
+    if (!organization) return res.status(404).json({ success: false, message: 'Organization not found' });
+
+    return res.status(200).json({ success: true, status: await action(organization.slug) });
+  } catch (error: any) {
+    console.error('Error with institute address:', error);
+    return res.status(502).json({ success: false, message: error?.message || 'Could not set up the web address' });
+  }
+};
+
+export const getOrganizationAddress = addressHandler(getInstituteAddressStatus);
+export const setUpOrganizationAddress = addressHandler(setUpInstituteAddress);

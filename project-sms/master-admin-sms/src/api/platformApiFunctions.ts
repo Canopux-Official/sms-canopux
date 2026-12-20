@@ -688,6 +688,27 @@ export async function downloadInvoicePdf(id: string, filename: string): Promise<
 }
 
 // ---------------------------------------------------------------------------
+// Institute web address
+// ---------------------------------------------------------------------------
+export type InstituteAddressStatus = 'live' | 'pending' | 'not_configured';
+
+async function instituteAddress(method: 'get' | 'post', id: string): Promise<ApiResponse<{ status: InstituteAddressStatus }>> {
+  try {
+    const response = await axios({
+      method,
+      url: `${BASE_URL}/platform/organizations/${id}/address`,
+      headers: getPlatformAuthHeaders(),
+    });
+    return { success: true, data: response.data, status: response.status };
+  } catch (error) {
+    return { success: false, status: extractStatus(error), message: extractErrorMessage(error, 'Could not check the web address') };
+  }
+}
+
+export const getInstituteAddress = (id: string) => instituteAddress('get', id);
+export const setUpInstituteAddress = (id: string) => instituteAddress('post', id);
+
+// ---------------------------------------------------------------------------
 // Login-as (impersonation)
 // ---------------------------------------------------------------------------
 export interface LoginAsResult {

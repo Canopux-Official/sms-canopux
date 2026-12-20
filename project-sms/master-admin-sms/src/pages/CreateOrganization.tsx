@@ -14,6 +14,7 @@ import {
 import { USERNAME_REGEX, sanitizeUsername } from '../utils/username';
 import { usePlatformAuth } from '../context/PlatformAuthContext';
 import AppShell from '../components/AppShell';
+import InstituteAddress from '../components/InstituteAddress';
 
 function slugify(value: string): string {
   return value
@@ -56,7 +57,7 @@ export default function CreateOrganization() {
 
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
-  const [success, setSuccess] = useState<{ slug: string; username: string; emailed: boolean } | null>(null);
+  const [success, setSuccess] = useState<{ id: string; slug: string; username: string; emailed: boolean } | null>(null);
 
   useEffect(() => {
     if (!slugTouched) {
@@ -149,7 +150,7 @@ export default function CreateOrganization() {
     setSubmitting(false);
 
     if (result.success && result.data) {
-      setSuccess({ slug: result.data.organization.slug, username: result.data.organization.username, emailed: result.data.adminCredentialsEmailed });
+      setSuccess({ id: result.data.organization.id, slug: result.data.organization.slug, username: result.data.organization.username, emailed: result.data.adminCredentialsEmailed });
     } else if (result.status === 401) {
       handleSessionExpired();
     } else {
@@ -165,8 +166,11 @@ export default function CreateOrganization() {
             <CheckCircleIcon color="success" sx={{ fontSize: 56, mb: 2 }} />
             <Typography variant="h5" fontWeight={700} gutterBottom>Organization created</Typography>
             <Typography variant="body1" sx={{ mb: 1 }}>
-              <strong>{success.slug}.{INSTITUTE_DOMAIN}</strong> is ready to go.
+              Web address: <strong>{success.slug}.{INSTITUTE_DOMAIN}</strong>
             </Typography>
+            <Box sx={{ my: 2, textAlign: 'left' }}>
+              <InstituteAddress organizationId={success.id} slug={success.slug} />
+            </Box>
             <Typography variant="body1" sx={{ mb: 1 }}>
               Mobile app username: <strong>{success.username}</strong>
             </Typography>
