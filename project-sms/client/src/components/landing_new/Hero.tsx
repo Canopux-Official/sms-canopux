@@ -2,7 +2,7 @@ import { Box, Container, Typography, Button, Chip } from '@mui/material'
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward'
 import VerifiedIcon from '@mui/icons-material/Verified'
 import { useEffect, useRef, useState } from 'react'
-import img from '../../assets/sms-logo.png'
+import img from '../../assets/brand/vidyorbit-icon.png'
 
 interface Stat { target: number; suffix: string; divisor: number; label: string }
 

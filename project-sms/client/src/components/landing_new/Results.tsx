@@ -343,6 +343,7 @@
 // }
 
 
+import { NO_IMAGE } from '../../utils/noImage';
 import { useEffect, useRef, useState } from 'react'
 import { Box, Container, Typography, Dialog, IconButton } from '@mui/material'
 import CloseIcon from '@mui/icons-material/Close'
@@ -509,7 +510,7 @@ function StudentCard({ student, onSelect }: { student: Student; onSelect: (s: St
           src={student.image}
           alt={student.name}
           onError={(e: React.SyntheticEvent<HTMLImageElement>) => {
-            e.currentTarget.src = 'https://via.placeholder.com/220x270?text=No+Image'
+            e.currentTarget.src = NO_IMAGE
           }}
           style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'top', display: 'block' }}
           animate={{ scale: hovered ? 1.04 : 1 }}
@@ -735,7 +736,7 @@ export default function Results({ data }: { data?: Student[] | unknown[] }) {
                 component="img"
                 src={selectedStudent.image}
                 alt={selectedStudent.name}
-                onError={(e: React.SyntheticEvent<HTMLImageElement, Event>) => { e.currentTarget.src = 'https://via.placeholder.com/400x600?text=No+Image' }}
+                onError={(e: React.SyntheticEvent<HTMLImageElement, Event>) => { e.currentTarget.src = NO_IMAGE }}
                 sx={{
                   width: '100%', height: '100%',
                   objectFit: 'cover', objectPosition: 'top',

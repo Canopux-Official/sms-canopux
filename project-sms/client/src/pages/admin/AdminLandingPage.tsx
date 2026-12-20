@@ -1,3 +1,4 @@
+import { NO_IMAGE } from '../../utils/noImage';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import {
     Container,
@@ -41,6 +42,7 @@ import Faculty from '../../components/landing_new/Faculty';
 import FAQ from '../../components/landing_new/FAQ';
 import Footer from '../../components/landing_new/Footer';
 import { uploadImageToCloudinary } from '../../components/landing_new/service/cloudinary_service';
+import { pageSections } from '../../components/landing_new/pageSections';
 import Gallery from '../../components/landing_new/Gallery';
 import CollectionsIcon from '@mui/icons-material/Collections'
 import BrowseImageModal from './BrowseImageModal';
@@ -724,7 +726,7 @@ const AdminLandingPage: React.FC = () => {
                                                             <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
                                                                 <Box
                                                                     component="img"
-                                                                    src={student.image || 'https://via.placeholder.com/60?text=No+Img'}
+                                                                    src={student.image || NO_IMAGE}
                                                                     sx={{ width: 60, height: 60, objectFit: 'cover', borderRadius: 1, border: '1px solid #ddd' }}
                                                                 />
                                                                 <Button
@@ -957,7 +959,7 @@ const AdminLandingPage: React.FC = () => {
                                                             </Typography>
                                                             <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
                                                                 <Box component="img"
-                                                                    src={student.image || 'https://via.placeholder.com/60?text=No+Img'}
+                                                                    src={student.image || NO_IMAGE}
                                                                     sx={{ width: 60, height: 60, objectFit: 'cover', borderRadius: 1, border: '1px solid #ddd' }}
                                                                 />
                                                                 <Button variant="outlined" component="label" size="small"
@@ -991,7 +993,7 @@ const AdminLandingPage: React.FC = () => {
                                                             <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 2 }}>
                                                                 <Box
                                                                     component="img"
-                                                                    src={student.image || 'https://via.placeholder.com/60?text=No+Img'}
+                                                                    src={student.image || NO_IMAGE}
                                                                     sx={{ width: 60, height: 60, objectFit: 'cover', borderRadius: 1, border: '1px solid #ddd', flexShrink: 0 }}
                                                                 />
                                                                 <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
@@ -1225,7 +1227,7 @@ const AdminLandingPage: React.FC = () => {
                                                             <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
                                                                 <Box
                                                                     component="img"
-                                                                    src={member.image || 'https://via.placeholder.com/60?text=No+Img'}
+                                                                    src={member.image || NO_IMAGE}
                                                                     sx={{ width: 60, height: 60, objectFit: 'cover', borderRadius: '50%', border: '2px solid #e0e0e0' }}
                                                                 />
                                                                 <Button variant="outlined" component="label" size="small" startIcon={<CloudUploadIcon />}>
@@ -1701,7 +1703,7 @@ const AdminLandingPage: React.FC = () => {
                             <CssBaseline />
                             {/* Disabled pointer events on header to prevent navigation away in preview */}
                             <Box sx={{ pointerEvents: 'none', position: 'relative', zIndex: 1000 }}>
-                                <Header orgName={org?.name} logoUrl={org?.branding?.logoUrl} />
+                                <Header sections={pageSections(landingData)} orgName={org?.name} logoUrl={org?.branding?.logoUrl} />
                             </Box>
 
                             <Hero data={landingData?.hero} orgName={org?.name} />
@@ -1709,8 +1711,8 @@ const AdminLandingPage: React.FC = () => {
                             <Courses data={landingData?.courses} />
                             <Faculty data={landingData?.faculty} />
                             <FAQ data={landingData?.faqs} />
-                            <Gallery data={landingData?.gallery} />
-                            <Footer data={landingData?.footer} orgName={org?.name} logoUrl={org?.branding?.logoUrl} />
+                            <Gallery data={landingData?.gallery} orgName={org?.name} />
+                            <Footer sections={pageSections(landingData)} data={landingData?.footer} orgName={org?.name} logoUrl={org?.branding?.logoUrl} />
                         </ThemeProvider>
                     </Box>
                 </Box>

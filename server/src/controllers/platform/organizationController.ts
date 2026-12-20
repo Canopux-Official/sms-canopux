@@ -1,10 +1,12 @@
 // server/src/controllers/platform/organizationController.ts
+import { SUPPORT_EMAIL, SUPPORT_PHONE } from '../../utils/support';
 import { Request, Response } from 'express';
 import mongoose from 'mongoose';
 import crypto from 'crypto';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { mailFrom, sendMail } from '../../config/mailer';
+import { emailBrandFooter } from '../../utils/emailBrand';
 import Organization from '../../models/Organization';
 import Admin from '../../models/Admin';
 import LandingPage from '../../models/LandingPage';
@@ -105,7 +107,7 @@ const buildCredentialsEmailHtml = (
             <td style="padding: 8px 0; font-size: 14px;"><a href="${loginUrl}" style="color: #2E7D32;">${loginUrl}</a></td>
           </tr>
           <tr>
-            <td style="padding: 8px 0; color: #777; font-size: 13px;">Institute Username<br/><span style="font-size: 11px;">(for the mobile app)</span></td>
+            <td style="padding: 8px 0; color: #777; font-size: 13px;">Institute Username<br/><span style="font-size: 11px;">(only if you use our phone app)</span></td>
             <td style="padding: 8px 0; font-size: 16px; font-family: 'Courier New', monospace; letter-spacing: 1px;">${username}</td>
           </tr>
           <tr>
@@ -118,15 +120,16 @@ const buildCredentialsEmailHtml = (
           </tr>
         </table>
         <p style="color: #D32F2F; font-size: 13px;">
-          For security, please log in and change this password immediately from Settings.
+          For security, please log in and change this password from Admin Access Control.
         </p>
         <p style="color: #999999; font-size: 12px; margin-top: 25px;">
-          If you weren't expecting this email, please contact Canopux support.
+          If you weren't expecting this email, please tell us at <a href="mailto:${SUPPORT_EMAIL}" style="color: #2E7D32;">${SUPPORT_EMAIL}</a> or ${SUPPORT_PHONE}.
         </p>
       </div>
       <div style="background-color: #f5f5f5; padding: 15px; text-align: center; border-top: 1px solid #eeeeee;">
         <p style="color: #888888; font-size: 12px; margin: 0;">&copy; ${new Date().getFullYear()} Canopux. All rights reserved.</p>
       </div>
+${emailBrandFooter}
     </div>
   `;
 };

@@ -11,6 +11,7 @@ import Footer from '../../components/landing_new/Footer';
 import theme from '../../components/landing_new/theme/theme';
 import { getLandingPage } from '../../api/apiFunctions';
 import SEO from '../../components/SEO';
+import { pageSections } from '../../components/landing_new/pageSections';
 import Gallery from '../../components/landing_new/Gallery';
 import { landingSeo } from '../../seo/instituteSeo';
 
@@ -87,20 +88,23 @@ const LandingPage = () => {
     );
   }
 
+  // Menus link only to what is on the page: empty sections are not shown.
+  const sections = pageSections(data);
+
   return (
     <ThemeProvider theme={theme}>
       <CssBaseline />
       <SEO seo={landingSeo(org, data)} />
       {/* Inject premium fonts */}
       <style>{`@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,600;0,700;0,800;1,400;1,700&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&display=swap');`}</style>
-      <Header orgName={org.name} logoUrl={org?.branding?.logoUrl} />
+      <Header sections={sections} orgName={org.name} logoUrl={org?.branding?.logoUrl} />
       <Hero data={data?.hero} orgName={org.name} />
       {Boolean(data?.results?.length) && <Results data={data?.results} />}
       {Boolean(data?.courses?.length) && <Courses data={data?.courses} />}
       {Boolean(data?.faculty?.length) && <Faculty data={data?.faculty} stats={data?.facultyStats} />}
       {Boolean(data?.faqs?.length) && <FAQ data={data?.faqs} />}
-      {Boolean(data?.gallery?.length) && <Gallery data={data?.gallery} />}
-      <Footer data={data?.footer} orgName={org?.name} logoUrl={org?.branding?.logoUrl} />
+      {Boolean(data?.gallery?.length) && <Gallery data={data?.gallery} orgName={org.name} />}
+      <Footer sections={sections} data={data?.footer} orgName={org?.name} logoUrl={org?.branding?.logoUrl} />
     </ThemeProvider>
   );
 };

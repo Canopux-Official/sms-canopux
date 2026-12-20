@@ -97,7 +97,7 @@ const FeeStructurePage: React.FC = () => {
 
   const handleSave = async () => {
     if (!formData.targetExam) return alert('Target exam is required');
-    if (!formData.academicSession.trim()) return alert('Academic session is required (e.g. 2025-26)');
+    if (!/^\d{4}-\d{4}$/.test(formData.academicSession.trim())) return alert('Write the academic session as 2026-2027');
     if (needsStream && !formData.stream) return alert('Stream is required for class 11, 12 and droppers');
     if (installments.some(i => !i.label.trim() || !i.dueDate || !i.amount)) {
       return alert('Every installment needs a label, due date and amount');
@@ -212,7 +212,7 @@ const FeeStructurePage: React.FC = () => {
                 {CLASS_TYPES.map(c => <MenuItem key={c} value={c}>{c}</MenuItem>)}
               </TextField>
               <TextField
-                label="Academic Session" fullWidth placeholder="2025-26"
+                label="Academic Session" fullWidth placeholder="2026-2027"
                 value={formData.academicSession}
                 onChange={(e) => setFormData({ ...formData, academicSession: e.target.value })}
               />

@@ -47,7 +47,7 @@ interface IStudentSessionUI {
 const validateSessionString = (session: string): { isValid: boolean; error?: string } => {
   const regex = /^\d{4}-\d{4}$/;
   if (!regex.test(session)) {
-    return { isValid: false, error: "Format must be YYYY-YYYY (e.g. 2024-2025)" };
+    return { isValid: false, error: "Format must be YYYY-YYYY (e.g. 2026-2027)" };
   }
 
   const [start, end] = session.split('-').map(Number);

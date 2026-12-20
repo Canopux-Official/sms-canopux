@@ -225,7 +225,7 @@ const StudentsPage: React.FC = () => {
         name: '', phoneNumber: '', parentPhoneNumber: '',
         email: '', dob: '',
         currentClass: '', stream: '', targetExams: [], enrolledSubjects: [],
-        academicSession: '2024-2025', isActive: true,
+        academicSession: getCurrentAcademicSession(), isActive: true,
         password: '', profilePhoto: ''
       });
     }
@@ -292,6 +292,11 @@ const StudentsPage: React.FC = () => {
       !formData.targetExams || formData.targetExams.length === 0
     ) {
       alert("Please fill in all mandatory fields.");
+      return;
+    }
+
+    if (!/^\d{4}-\d{4}$/.test(formData.academicSession.trim())) {
+      alert("Write the academic session as 2026-2027.");
       return;
     }
 

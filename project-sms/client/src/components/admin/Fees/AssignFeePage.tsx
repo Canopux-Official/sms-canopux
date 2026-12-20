@@ -79,7 +79,7 @@ const AssignFeePage: React.FC = () => {
 
   const handleAssign = async () => {
     if (selected.size === 0) return alert('Select at least one student');
-    if (!academicSession.trim()) return alert('Academic session is required');
+    if (!/^\d{4}-\d{4}$/.test(academicSession.trim())) return alert('Write the academic session as 2026-2027');
     if (mode === 'template' && !feeStructureId) return alert('Pick a fee structure template');
     if (mode === 'custom' && customInstallments.some(i => !i.label.trim() || !i.dueDate || !i.amount)) {
       return alert('Every custom installment needs a label, due date and amount');
@@ -184,7 +184,7 @@ const AssignFeePage: React.FC = () => {
 
           <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
             <TextField
-              label="Academic Session" value={academicSession} placeholder="2025-26"
+              label="Academic Session" value={academicSession} placeholder="2026-2027"
               onChange={(e) => setAcademicSession(e.target.value)} fullWidth
             />
             <TextField

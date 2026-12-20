@@ -1,3 +1,4 @@
+import { NO_IMAGE } from '../../utils/noImage';
 import { useEffect, useState } from 'react'
 import {
   Dialog, Box, Typography, TextField, IconButton,
@@ -198,7 +199,7 @@ export default function BrowseImageModal({ open, onClose, onSelect }: BrowseImag
                     src={entry.image}
                     alt={entry.enrollment_no}
                     onError={(e: React.SyntheticEvent<HTMLImageElement>) => {
-                      e.currentTarget.src = 'https://via.placeholder.com/100?text=No+Img'
+                      e.currentTarget.src = NO_IMAGE
                     }}
                     sx={{ width: '100%', aspectRatio: '1', objectFit: 'cover', display: 'block' }}
                   />

@@ -100,6 +100,7 @@
 
 
 
+import { SUSPENDED_MESSAGE } from '../utils/support';
 import { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
 import Admin from '../models/Admin';
@@ -138,7 +139,7 @@ export const getAccessBlock = async (
 
   // Canopux support can still open a suspended institute through "login as"
   if (organization.status === "suspended" && !user.impersonatedByPlatformAdmin) {
-    return { status: 403, message: "This institute's access has been suspended. Contact Canopux support." };
+    return { status: 403, message: SUSPENDED_MESSAGE };
   }
 
   if (isStudent) {

@@ -7,6 +7,7 @@ import {
 import DomainIcon from '@mui/icons-material/Domain';
 import WorkspacePremiumIcon from '@mui/icons-material/WorkspacePremium';
 import LogoutIcon from '@mui/icons-material/Logout';
+import { CanopuxCredit, VidyorbitLogo } from './BrandLogo';
 import { usePlatformAuth } from '../context/PlatformAuthContext';
 
 const SIDEBAR_WIDTH = 232;
@@ -57,20 +58,10 @@ export default function AppShell({ title, subtitle, actions, children }: AppShel
           height: '100vh',
         }}
       >
-        <Toolbar sx={{ px: 3, gap: 1.25 }}>
-          <Box
-            sx={{
-              width: 32, height: 32, borderRadius: '9px', bgcolor: 'secondary.main',
-              display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, fontSize: 15,
-            }}
-          >
-            V
-          </Box>
-          <Stack spacing={0} sx={{ lineHeight: 1.1 }}>
-            <Typography variant="subtitle1" fontWeight={800} sx={{ lineHeight: 1.1 }}>
-              Vidyorbit
-            </Typography>
-            <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.6)', lineHeight: 1 }}>
+        <Toolbar sx={{ px: 3 }}>
+          <Stack spacing={0.75} sx={{ pt: 2.5, pb: 1 }}>
+            <VidyorbitLogo on="dark" height={32} />
+            <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.7)', lineHeight: 1 }}>
               Platform Admin
             </Typography>
           </Stack>
@@ -121,10 +112,18 @@ export default function AppShell({ title, subtitle, actions, children }: AppShel
             </IconButton>
           </Tooltip>
         </Stack>
+        <Box sx={{ px: 2, pb: 2, display: 'flex', justifyContent: 'center' }}>
+          <CanopuxCredit on="dark" />
+        </Box>
       </Box>
 
       {/* Main content */}
       <Box sx={{ flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
+        {/* Phones have no sidebar, so the logos sit on top */}
+        <Box sx={{ display: { xs: 'flex', sm: 'none' }, alignItems: 'center', justifyContent: 'space-between', px: 2, py: 1.5, bgcolor: 'primary.main' }}>
+          <VidyorbitLogo on="dark" height={24} />
+          <CanopuxCredit on="dark" />
+        </Box>
         <Box
           sx={{
             px: { xs: 2, sm: 4 },

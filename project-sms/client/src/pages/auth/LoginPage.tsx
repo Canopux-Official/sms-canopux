@@ -20,7 +20,8 @@ import VisibilityOff from '@mui/icons-material/VisibilityOff';
 import AccessTimeIcon from '@mui/icons-material/AccessTime';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
-import JIS from '../../assets/sms-logo.png';
+import PoweredBy from '../../components/PoweredBy';
+import defaultLogo from '../../assets/brand/vidyorbit-icon.png';
 
 // Import functions from your API file
 import { getLoggedInUser, verifyOtp, resendOtp, validateToken, getLandingPage } from '../../api/apiFunctions';
@@ -40,8 +41,8 @@ const LoginPage = () => {
   const navigate = useNavigate();
 
   const [org, setOrg] = useState<OrgInfo | null>(null);
-  const orgName = org?.name || 'Coaching Center';
-  const logoSrc = org?.branding?.logoUrl || JIS;
+  const orgName = org?.name || 'Your Institute';
+  const logoSrc = org?.branding?.logoUrl || defaultLogo;
 
   // State Management
   const [step, setStep] = useState<'FORM' | 'OTP'>('FORM');
@@ -250,7 +251,7 @@ const LoginPage = () => {
       }
       else {
         setLoading(false);
-        alert("Unexpected login state. Please contact support.");
+        alert("Something went wrong while logging in. Please try again, or contact your institute.");
       }
 
     } catch (err) {
@@ -345,7 +346,7 @@ const LoginPage = () => {
                 alt={`${orgName} Logo`}
                 onError={(e: React.SyntheticEvent<HTMLImageElement>) => {
                   e.currentTarget.onerror = null;
-                  e.currentTarget.src = JIS;
+                  e.currentTarget.src = defaultLogo;
                 }}
                 sx={{
                   height: { xs: '100px', md: '140px' },
@@ -360,8 +361,8 @@ const LoginPage = () => {
             </Typography>
 
             <Typography variant="h6" sx={loginStyles.subText}>
-              The path to excellence in <br />
-              <span style={{ color: '#FFD700', fontWeight: 'bold' }}>JEE, NEET & Boards.</span>
+              Your classes, marks and fees
+              <br /><span style={{ color: '#FFD700', fontWeight: 'bold' }}>in one place.</span>
             </Typography>
           </Box>
         </motion.div>
@@ -588,6 +589,8 @@ const LoginPage = () => {
           <Box onClick={() => navigate('/')} sx={{ display: 'inline-flex', alignItems: 'center', gap: 1, ...loginStyles.backLink, mt: 4 }}>
             <ArrowBackIcon fontSize="inherit" /> Back to Website
           </Box>
+
+          <PoweredBy on="light" sx={{ display: 'flex', mt: 3 }} />
         </Box>
       </Box>
     </Box>

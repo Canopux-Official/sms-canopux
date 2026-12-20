@@ -6,14 +6,14 @@ import {
 } from '@mui/material'
 import MenuIcon from '@mui/icons-material/Menu'
 import CloseIcon from '@mui/icons-material/Close'
-import LogoImg from '../../assets/sms-logo.png'
+import LogoImg from '../../assets/brand/vidyorbit-icon.png'
 import { useNavigate } from 'react-router-dom'
 
 
 const navItems = [
   { label: 'Home', href: '#hero' },
   { label: 'Courses', href: '#courses' },
-  { label: 'Result', href: '#results' },
+  { label: 'Results', href: '#results' },
   { label: 'Faculty', href: '#faculty' },
   { label: 'Gallery', href: '#gallery' },
   { label: 'Contact', href: '#footer' },
@@ -28,10 +28,13 @@ function smoothScrollTo(href: string) {
 interface HeaderProps {
   orgName?: string
   logoUrl?: string
+  /** Links to the sections this page really has, e.g. ['#hero', '#footer']. */
+  sections: string[]
 }
 
-export default function Header({ orgName, logoUrl }: HeaderProps) {
-  const displayName = orgName || 'Coaching Centre'
+export default function Header({ orgName, logoUrl, sections }: HeaderProps) {
+  const links = navItems.filter((item) => sections.includes(item.href))
+  const displayName = orgName || 'Our Institute'
   const logoSrc = logoUrl || LogoImg
   const [mobileOpen, setMobileOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
@@ -91,7 +94,7 @@ export default function Header({ orgName, logoUrl }: HeaderProps) {
           {/* Desktop Nav */}
           {!isMobile && (
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-              {navItems.map((item) => (
+              {links.map((item) => (
                 <Typography
                   key={item.href}
                   onClick={() => smoothScrollTo(item.href)}
@@ -162,7 +165,7 @@ export default function Header({ orgName, logoUrl }: HeaderProps) {
           </Box>
 
           <List sx={{ px: 1 }}>
-            {navItems.map((item) => (
+            {links.map((item) => (
               <ListItem key={item.href} disablePadding>
                 <ListItemButton
                   onClick={() => { smoothScrollTo(item.href); setMobileOpen(false) }}

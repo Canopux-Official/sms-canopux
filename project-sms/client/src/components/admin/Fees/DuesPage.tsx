@@ -126,7 +126,7 @@ const DuesPage: React.FC = () => {
             <MenuItem value="">All</MenuItem>
             {streams.map(s => <MenuItem key={s._id} value={s._id}>{s.name}</MenuItem>)}
           </TextField>
-          <TextField label="Academic Session" size="small" placeholder="2025-26" value={academicSession} onChange={(e) => setAcademicSession(e.target.value)} sx={{ minWidth: 160 }} />
+          <TextField label="Academic Session" size="small" placeholder="2026-2027" value={academicSession} onChange={(e) => setAcademicSession(e.target.value)} sx={{ minWidth: 160 }} />
           <TextField select label="Status" size="small" value={status} onChange={(e) => setStatus(e.target.value as any)} sx={{ minWidth: 160 }}>
             <MenuItem value="">All</MenuItem>
             <MenuItem value="due">Has Dues</MenuItem>

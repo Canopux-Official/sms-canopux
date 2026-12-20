@@ -12,9 +12,10 @@ interface GalleryImage {
 
 interface GalleryProps {
     data?: GalleryImage[]
+    orgName?: string
 }
 
-export default function Gallery({ data }: GalleryProps) {
+export default function Gallery({ data, orgName }: GalleryProps) {
     const [lightboxIdx, setLightboxIdx] = useState<number | null>(null)
     const [hovered, setHovered] = useState<number | null>(null)
 
@@ -79,7 +80,7 @@ export default function Gallery({ data }: GalleryProps) {
                         lineHeight: 1.1,
                         letterSpacing: '-0.03em',
                     }}>
-                        Life at example coaching
+                        Life at {orgName || 'our institute'}
                     </Typography>
                     <Typography sx={{
                         color: '#6b7280',

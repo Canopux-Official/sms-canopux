@@ -1,3 +1,4 @@
+import { SUSPENDED_MESSAGE } from '../utils/support';
 import { Request, Response, NextFunction } from 'express';
 import Organization from '../models/Organization';
 
@@ -34,7 +35,7 @@ const resolveTenant = async (
         if (organization.status === 'suspended') {
             res.status(403).json({
                 success: false,
-                message: 'This institute\'s access has been suspended. Contact Canopux support.'
+                message: SUSPENDED_MESSAGE
             });
             return;
         }

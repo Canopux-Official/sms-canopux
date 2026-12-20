@@ -183,7 +183,7 @@ export default function Courses({ data }: { data?: (Omit<Course, 'id'> & { cours
             fontSize: { xs: '0.95rem', md: '1.05rem' },
             lineHeight: 1.7, fontFamily: '"DM Sans", sans-serif',
           }}>
-            Comprehensive courses designed to help you conquer competitive exams and achieve academic excellence
+            See what we teach and find the course that fits you.
           </Typography>
         </Box>
 

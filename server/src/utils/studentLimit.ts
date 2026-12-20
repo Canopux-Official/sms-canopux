@@ -2,7 +2,7 @@ import Student from '../models/Student';
 import Subscription from '../models/Subscription';
 
 export const STUDENT_LIMIT_MESSAGE =
-    'Student limit reached for your current plan. Deactivate students who have left, or contact Canopux to upgrade.';
+    'Student limit reached for your current plan. Deactivate students who have left, or contact Canopux at hello@canopux.org to upgrade.';
 
 /**
  * How many more active students this institute may have. Infinity when there is no plan or the

@@ -18,7 +18,8 @@ import PaymentsIcon from '@mui/icons-material/Payments';
 import AssessmentIcon from '@mui/icons-material/Assessment';
 
 import { RootContainer, StyledDrawer, StyledAppBar, MainContent, LogoSection } from './StudentLayout.styles';
-import LogoImg from '../../assets/sms-logo.png';
+import PoweredBy from '../PoweredBy';
+import LogoImg from '../../assets/brand/vidyorbit-icon.png';
 import { logoutUser, validateToken, type OrganizationInfo } from '../../api/apiFunctions';
 import { useOrgBranding } from '../../hooks/useOrgBranding';
 
@@ -29,7 +30,7 @@ const StudentLayout: React.FC = () => {
   const [logoFailed, setLogoFailed] = useState(false);
   const navigate = useNavigate();
 
-  const orgName = org?.name || 'Coaching';
+  const orgName = org?.name || 'Your Institute';
   const logoSrc = org?.logoUrl && !logoFailed ? org.logoUrl : LogoImg;
   const location = useLocation();
 
@@ -106,6 +107,8 @@ const StudentLayout: React.FC = () => {
           );
         })}
       </List>
+
+      <PoweredBy on="dark" sx={{ mt: 'auto', position: 'sticky', bottom: 0, zIndex: 1, px: 1.5, py: 1.5, bgcolor: 'primary.main', borderTop: '1px solid rgba(255,255,255,0.1)' }} />
     </>
   );
 

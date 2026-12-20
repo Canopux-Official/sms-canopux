@@ -46,7 +46,7 @@ const DashboardHome: React.FC = () => {
     const currentYear = now.getFullYear();
     // Assuming session changes in April. If currently Jan-March, session started previous year.
     const startYear = now.getMonth() < 3 ? currentYear - 1 : currentYear;
-    return `${startYear}-${(startYear + 1).toString().slice(-2)}`;
+    return `${startYear}-${startYear + 1}`;
   };
 
   // Defined links for each card

@@ -35,7 +35,7 @@ export interface ReportInstitute {
  * are not available. Pass the real org name / tagline from the caller.
  */
 export const DEFAULT_INSTITUTE: ReportInstitute = {
-  name: 'Student Management System',
+  name: 'Your Institute',
 };
 
 export interface ReportCardData {
@@ -53,6 +53,8 @@ export interface ReportCardAssets {
    * false = `crest` is the legacy assets/logo.jpeg, from which the round crest is cropped (CREST_CROP).
    */
   crestIsFullLogo?: boolean;
+  /** The product logo, drawn small at the very bottom. */
+  signature?: CanvasImageSource | null;
   /** The student's profile photo, or null if unavailable. */
   photo: CanvasImageSource | null;
 }
@@ -838,6 +840,18 @@ export function drawReportCard(ctx: Ctx, data: ReportCardData, assets: ReportCar
   if (ref) f2Parts.push(`Ref. ${ref}`);
   const f2 = fitText(ctx, f2Parts.join('   |   '), CW, 400, 9, FONT_SANS, 7);
   ctx.fillText(f2, cx, footY + 29);
+  if (assets.signature) {
+    const { width, height } = assets.signature as HTMLImageElement;
+    const logoH = 10;
+    const logoW = (width / height) * logoH;
+    const label = 'Powered by';
+    setFont(ctx, 400, 8, FONT_SANS);
+    const labelW = ctx.measureText(label).width;
+    const startX = cx - (labelW + 5 + logoW) / 2;
+    ctx.textAlign = 'left';
+    ctx.fillText(label, startX, footY + 44);
+    ctx.drawImage(assets.signature, startX + labelW + 5, footY + 36, logoW, logoH);
+  }
 
   ctx.restore();
 }

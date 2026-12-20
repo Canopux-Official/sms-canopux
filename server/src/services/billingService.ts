@@ -2,6 +2,7 @@
 //
 // Database-backed billing logic shared by the platform-admin controllers and the institute's
 // own read-only billing endpoints. Pure math lives in utils/billing.ts.
+import { SUPPORT_EMAIL, SUPPORT_PHONE } from '../utils/support';
 import mongoose from 'mongoose';
 import Counter from '../models/Counter';
 import Organization from '../models/Organization';
@@ -43,8 +44,8 @@ export class BillingError extends Error {
 export const getSellerDefaults = () => ({
     name: process.env.INVOICE_SELLER_NAME || 'Canopux',
     address: process.env.INVOICE_SELLER_ADDRESS || '',
-    email: process.env.INVOICE_SELLER_EMAIL || process.env.MAIL_USER || '',
-    phone: process.env.INVOICE_SELLER_PHONE || '',
+    email: process.env.INVOICE_SELLER_EMAIL || SUPPORT_EMAIL,
+    phone: process.env.INVOICE_SELLER_PHONE || SUPPORT_PHONE,
     gstin: process.env.INVOICE_SELLER_GSTIN || '',
     // In a .env file a multi-line value is written with literal \n sequences.
     paymentInstructions: (process.env.INVOICE_PAYMENT_DETAILS || '').replace(/\\n/g, '\n'),

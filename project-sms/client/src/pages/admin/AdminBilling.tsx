@@ -3,6 +3,7 @@
 // The institute's own read-only view of its plan, subscription history, and invoices —
 // mirrors what the platform admin sees for this org, minus anything editable. Superadmin
 // only (gated both here and server-side in billingController.ts).
+import { SUPPORT } from '../../utils/support';
 import { useState, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import {
@@ -145,7 +146,7 @@ export default function AdminBilling() {
               </Typography>
             </Stack>
           ) : (
-            <Typography color="text.secondary" sx={{ mt: 1 }}>No active plan. Contact Canopux support to get set up.</Typography>
+            <Typography color="text.secondary" sx={{ mt: 1 }}>No active plan. Contact Canopux at {SUPPORT.email} or {SUPPORT.phone} to get set up.</Typography>
           )}
         </Paper>
 

@@ -27,7 +27,8 @@ import PaletteIcon from '@mui/icons-material/Palette';
 
 import { validateToken, type OrganizationInfo } from '../../api/apiFunctions';
 import { LogoContainer, drawerPaperStyles } from './AdminSidebar.styles';
-import LogoImg from '../../assets/sms-logo.png';
+import PoweredBy from '../PoweredBy';
+import LogoImg from '../../assets/brand/vidyorbit-icon.png';
 import { useOrgBranding } from '../../hooks/useOrgBranding';
 
 interface AdminSidebarProps {
@@ -74,7 +75,7 @@ const AdminSidebar: React.FC<AdminSidebarProps> = ({ mobileOpen, handleDrawerTog
 
 
   const logoSrc = organization?.logoUrl && !logoFailed ? organization.logoUrl : LogoImg;
-  const orgName = organization?.name || 'Coaching';
+  const orgName = organization?.name || 'Your Institute';
 
   useOrgBranding(organization?.name, organization?.logoUrl, 'Admin');
 
@@ -196,6 +197,8 @@ const AdminSidebar: React.FC<AdminSidebarProps> = ({ mobileOpen, handleDrawerTog
           );
         })}
       </List>
+
+      <PoweredBy on="dark" sx={{ mt: 'auto', position: 'sticky', bottom: 0, zIndex: 1, px: 1.5, py: 1.5, bgcolor: 'primary.main', borderTop: '1px solid rgba(255,255,255,0.1)' }} />
     </>
   );
 

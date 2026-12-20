@@ -5,6 +5,7 @@
 // pdfkit's built-in Helvetica can't draw the rupee glyph, so amounts print as "INR 1,234.00".
 import PDFDocument from 'pdfkit';
 import { formatDateDMY, formatMoney } from './billing';
+import { CANOPUX_PATHS, CANOPUX_WIDTH, VIDYORBIT_ON_DARK } from '../assets/brandLogos';
 
 export interface InvoicePdfData {
     invoiceNumber: string;
@@ -70,10 +71,13 @@ export const renderInvoicePdf = (invoice: InvoicePdfData): Promise<Buffer> =>
             doc.rect(0, 0, pageWidth, 96).fill(COLORS.brand);
             doc.rect(0, 96, pageWidth, 4).fill(COLORS.accent);
 
-            doc.fillColor('#ffffff').font('Helvetica-Bold').fontSize(20)
-                .text(invoice.seller?.name || 'Canopux', PAGE_MARGIN, 34, { width: contentWidth * 0.55, lineBreak: false });
+            const logoWidth = 138;
+            doc.save().translate(PAGE_MARGIN, 26).scale(logoWidth / CANOPUX_WIDTH);
+            CANOPUX_PATHS.forEach((d) => doc.path(d).fill('#ffffff', 'even-odd'));
+            doc.restore();
+            doc.image(VIDYORBIT_ON_DARK, PAGE_MARGIN, 60, { height: 17 });
             doc.font('Helvetica').fontSize(9).fillColor('#b9c8cf')
-                .text('Vidyorbit student management software', PAGE_MARGIN, 60, { width: contentWidth * 0.55, lineBreak: false });
+                .text('Student management software', PAGE_MARGIN + 100, 65, { width: contentWidth * 0.4, lineBreak: false });
 
             doc.fillColor('#ffffff').font('Helvetica-Bold').fontSize(26)
                 .text('INVOICE', PAGE_MARGIN, 28, { width: contentWidth, align: 'right', lineBreak: false });

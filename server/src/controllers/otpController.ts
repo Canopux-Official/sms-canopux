@@ -1,5 +1,6 @@
 import mongoose from "mongoose";
 import { mailFrom, sendMail } from "../config/mailer";
+import { emailBrandFooter } from "../utils/emailBrand";
 import { authenticator } from "otplib";
 import bcrypt from "bcryptjs";
 import Otp from "../models/Otp";
@@ -70,6 +71,7 @@ const getEmailTemplate = (otp: string, isResend: boolean, currentAttempts: numbe
           &copy; ${new Date().getFullYear()} ${orgName}. All rights reserved.
         </p>
       </div>
+${emailBrandFooter}
     </div>
   `;
 };

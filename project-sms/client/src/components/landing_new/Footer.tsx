@@ -11,7 +11,8 @@ import InstagramIcon from '@mui/icons-material/Instagram'
 import LinkedInIcon from '@mui/icons-material/LinkedIn'
 import TwitterIcon from '@mui/icons-material/Twitter'
 // import LogoImg from '../../assets/logo.jpeg';
-import LogoCircular from '../../assets/sms-logo.png'
+import PoweredBy from '../PoweredBy'
+import LogoCircular from '../../assets/brand/vidyorbit-icon.png'
 
 interface FooterData {
   brandDescription?: string;
@@ -32,6 +33,8 @@ interface FooterData {
 }
 
 interface FooterProps {
+  /** Links to the sections this page really has. */
+  sections: string[];
   data?: FooterData;
   orgName?: string;
   logoUrl?: string;
@@ -40,7 +43,7 @@ interface FooterProps {
 // Static company nav links (Courses link points to #courses section)
 const COMPANY_LINKS = [
   { label: 'Courses', href: '#courses' },
-  { label: 'Result', href: '#results' },
+  { label: 'Results', href: '#results' },
   { label: 'Our Faculty', href: '#faculty' },
   { label: 'Contact Us', href: '#footer' },
   { label: 'FAQ', href: '#faq' },
@@ -57,17 +60,16 @@ const handleNavClick = (e: React.MouseEvent, href: string) => {
   }
 }
 
-export default function Footer({ data, orgName, logoUrl }: FooterProps) {
+export default function Footer({ data, orgName, logoUrl, sections }: FooterProps) {
   const [contactOpen, setContactOpen] = useState(false);
-  const displayName = orgName || 'Coaching Centre';
+  const displayName = orgName || 'Our Institute';
   const logoSrc = logoUrl || LogoCircular;
 
   const d = {
     brandDescription: data?.brandDescription || `The official website of ${displayName}.`,
     ctaHeading: data?.ctaHeading || `Study at ${displayName}`,
-    ctaSubtext: data?.ctaSubtext || 'Call, write or visit us to ask about courses and admission.',
+    ctaSubtext: data?.ctaSubtext || '',
     ctaButtonPrimary: data?.ctaButtonPrimary || 'Enroll Now',
-    ctaButtonSecondary: data?.ctaButtonSecondary || 'Schedule a Demo',
     phones: (data?.phones ?? []).filter(Boolean),
     email: data?.email || '',
     address: data?.address || '',
@@ -114,7 +116,7 @@ export default function Footer({ data, orgName, logoUrl }: FooterProps) {
             maxWidth: 520,
             mx: 'auto',
           }}>
-            {d.ctaSubtext}
+            {d.ctaSubtext || (hasContact ? 'Contact us to ask about courses and admission.' : 'Visit our office to ask about courses and admission.')}
           </Typography>
           <Box sx={{ display: 'flex', gap: 2, justifyContent: 'center', flexWrap: 'wrap' }}>
             {hasContact && <Button
@@ -308,10 +310,10 @@ export default function Footer({ data, orgName, logoUrl }: FooterProps) {
                 fontSize: { xs: 11, md: 12 }, color: '#fff',
                 textTransform: 'uppercase', letterSpacing: 1,
               }}>
-                Company
+                Explore
               </Typography>
               <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.6 }}>
-                {COMPANY_LINKS.map((link, i) => (
+                {COMPANY_LINKS.filter((link) => sections.includes(link.href)).map((link, i) => (
                   <Typography
                     key={i}
                     component="a"
@@ -333,7 +335,7 @@ export default function Footer({ data, orgName, logoUrl }: FooterProps) {
             </Box>
 
             {/* Contact */}
-            <Box>
+            {hasContact && <Box>
               <Typography sx={{
                 fontFamily: 'Montserrat', fontWeight: 700, mb: 2.5,
                 fontSize: { xs: 11, md: 12 }, color: '#fff',
@@ -369,7 +371,7 @@ export default function Footer({ data, orgName, logoUrl }: FooterProps) {
                   </Box>
                 )}
               </Box>
-            </Box>
+            </Box>}
           </Box>
 
           <Divider sx={{ borderColor: 'rgba(216,237,224,0.1)', mb: { xs: 3.5, md: 4 } }} />
@@ -377,7 +379,7 @@ export default function Footer({ data, orgName, logoUrl }: FooterProps) {
           {/* Bottom Bar */}
           <Box sx={{
             display: 'flex',
-            justifyContent: 'center',
+            justifyContent: { xs: 'center', md: 'space-between' },
             alignItems: 'center',
             flexWrap: 'wrap',
             gap: 2,
@@ -389,6 +391,7 @@ export default function Footer({ data, orgName, logoUrl }: FooterProps) {
             }}>
               {d.copyrightText}
             </Typography>
+            <PoweredBy on="dark" />
           </Box>
 
         </Container>

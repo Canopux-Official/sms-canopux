@@ -41,14 +41,14 @@ async function run() {
             branding: { primaryColor: '#2f6fed' },
             customDomainStatus: 'none',
             usage: { currentStudentCount: 0 },
-            primaryContact: { name: 'Test Admin', email: 'dummyforwork2898@gmail.com', phone: '9999999999' },
+            primaryContact: { name: 'Test Admin', email: 'test-admin@example.com', phone: '9999999999' },
         });
         console.log('✅ Created test Organization:', org.slug);
     } else {
         console.log('ℹ️  Test Organization already exists');
     }
 
-    const adminEmail = 'dummyforwork2898@gmail.com';
+    const adminEmail = 'test-admin@example.com';
     let admin = await Admin.findOne({ email: adminEmail, organizationId: org._id });
     if (!admin) {
         const hashedPassword = await bcrypt.hash('Test@1234', 10);

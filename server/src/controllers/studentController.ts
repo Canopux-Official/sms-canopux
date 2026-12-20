@@ -415,7 +415,10 @@ export const bulkAddStudents = async (req: AuthRequest, res: Response) => {
                 const rawClass = s.currentClass || s.studentClass || s.class || s.standard;
                 const currentClass = rawClass ? String(rawClass).trim() : "";
 
-                const academicSession = s.academicSession ? String(s.academicSession).trim() : "";
+                // "2026-27" is stored as "2026-2027", the one format sessions and fees are matched on
+                const academicSession = s.academicSession
+                    ? String(s.academicSession).trim().replace(/^(\d{2})(\d{2})-(\d{2})$/, '$1$2-$1$3')
+                    : "";
                 const parentPhoneNumber = s.parentPhoneNumber ? String(s.parentPhoneNumber).trim() : undefined;
 
                 // Raw Inputs for References

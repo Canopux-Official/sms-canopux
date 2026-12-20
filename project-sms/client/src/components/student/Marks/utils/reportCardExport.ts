@@ -1,4 +1,5 @@
-import defaultLogo from '../../../../assets/sms-logo.png';
+import productLogo from '../../../../assets/brand/vidyorbit-on-light.png';
+import defaultLogo from '../../../../assets/brand/vidyorbit-icon.png';
 import { PAGE_H, PAGE_W, drawReportCard } from './reportCardRenderer';
 import type { ReportCardData } from './reportCardRenderer';
 
@@ -54,22 +55,22 @@ export const renderReportCardCanvas = async (data: ReportCardData): Promise<HTML
 
   const orgLogoUrl = data.institute?.logoUrl;
 
-  const [orgCrest, photo] = await Promise.all([
+  const [orgCrest, photo, signature] = await Promise.all([
     // The organization's own logo. crossOrigin is required so the canvas is not
     // tainted (the logo server must send CORS headers, e.g. Cloudinary does).
     loadImageSafe(orgLogoUrl, true, 10000),
 
     // crossOrigin is required so the canvas is not tainted (Cloudinary sends CORS headers).
     loadImageSafe(data.student?.profilePhoto, true, 8000),
+    loadImageSafe(productLogo, false, 8000),
   ]);
 
   if (orgLogoUrl && !orgCrest) {
     console.warn('Organization logo could not be loaded (check URL / CORS), using the default logo:', orgLogoUrl);
   }
 
-  // Fall back to the bundled logo (cropped crest) only if the org logo is missing or failed.
+  // Fall back to the product's logo only if the org logo is missing or failed.
   const crest = orgCrest ?? (await loadImageSafe(defaultLogo, false, 10000));
-  const crestIsFullLogo = !!orgCrest;
 
   const canvas = document.createElement('canvas');
   canvas.width = Math.round(PAGE_W * RENDER_SCALE);
@@ -78,7 +79,7 @@ export const renderReportCardCanvas = async (data: ReportCardData): Promise<HTML
   if (!ctx) throw new Error('Canvas is not supported in this browser.');
 
   ctx.scale(RENDER_SCALE, RENDER_SCALE);
-  drawReportCard(ctx, data, { crest, crestIsFullLogo, photo });
+  drawReportCard(ctx, data, { crest, crestIsFullLogo: true, photo, signature });
   return canvas;
 };
 
