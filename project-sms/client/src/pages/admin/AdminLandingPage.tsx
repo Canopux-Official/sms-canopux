@@ -1695,7 +1695,7 @@ const AdminLandingPage: React.FC = () => {
                     {/* Scale down slightly more when editing to fit more content */}
                     <Box sx={{
                         transform: isEditing ? 'scale(0.85)' : 'scale(1)',
-                        transformOrigin: 'top center',
+                        transformOrigin: 'top left',
                         width: isEditing ? '117.6%' : '100%', // 100 / 0.85 = 117.6%
                         transition: 'all 0.3s ease'
                     }}>
@@ -1706,7 +1706,7 @@ const AdminLandingPage: React.FC = () => {
                                 <Header sections={pageSections(landingData)} orgName={org?.name} logoUrl={org?.branding?.logoUrl} />
                             </Box>
 
-                            <Hero data={landingData?.hero} orgName={org?.name} />
+                            <Hero sections={pageSections(landingData)} data={landingData?.hero} orgName={org?.name} />
                             <Results data={landingData?.results} />
                             <Courses data={landingData?.courses} />
                             <Faculty data={landingData?.faculty} />
@@ -1721,10 +1721,9 @@ const AdminLandingPage: React.FC = () => {
                 {!isEditing && (
                     <Box sx={{
                         position: 'absolute',
-                        top: { xs: 'auto', sm: 24 },
-                        bottom: { xs: 24, sm: 'auto' },
-                        left: { xs: '50%', sm: 24 },
-                        transform: { xs: 'translateX(-50%)', sm: 'none' },
+                        bottom: 24,
+                        left: '50%',
+                        transform: 'translateX(-50%)',
                         zIndex: 100
                     }}>
                         <Button
@@ -1732,9 +1731,9 @@ const AdminLandingPage: React.FC = () => {
                             size="large"
                             onClick={() => setIsEditing(true)}
                             sx={{
-                                bgcolor: '#0b2021',
-                                color: 'white',
-                                borderRadius: 5,
+                                bgcolor: '#FFD700',
+                                color: '#0b2021',
+                                border: '2px solid #0b2021',
                                 px: { xs: 3, sm: 4 },
                                 py: { xs: 1.25, sm: 1.5 },
                                 fontSize: { xs: '1rem', sm: '1.1rem' },
@@ -1742,10 +1741,8 @@ const AdminLandingPage: React.FC = () => {
                                 boxShadow: '0 8px 24px rgba(11, 32, 33, 0.4)',
                                 whiteSpace: 'nowrap',
                                 '&:hover': {
-                                    bgcolor: '#203a43',
-                                    transform: 'translateY(-2px)'
-                                },
-                                transition: 'all 0.2s'
+                                    bgcolor: '#ffe24d'
+                                }
                             }}
                         >
                             Edit Landing Page
@@ -1755,7 +1752,7 @@ const AdminLandingPage: React.FC = () => {
 
                 {isEditing && (
                     <Box sx={{
-                        position: 'absolute', top: 16, right: 16, bgcolor: 'rgba(0,0,0,0.6)', color: 'white', px: 2, py: 0.5, borderRadius: 10, fontSize: '0.8rem', fontWeight: 600, pointerEvents: 'none', zIndex: 2000
+                        position: 'absolute', bottom: 16, right: 16, bgcolor: 'rgba(11,32,33,0.85)', color: 'white', px: 2, py: 0.5, borderRadius: 10, fontSize: '0.8rem', fontWeight: 600, pointerEvents: 'none', zIndex: 2000
                     }}>
                         Live Preview
                     </Box>

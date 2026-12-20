@@ -1,9 +1,10 @@
-import { useState } from 'react'
-import { Box, Container, Typography, IconButton, Dialog, useMediaQuery, useTheme } from '@mui/material'
+import { useRef, useState } from 'react'
+import { Box, ButtonBase, Dialog, IconButton, Typography, useMediaQuery, useTheme } from '@mui/material'
 import CloseIcon from '@mui/icons-material/Close'
-import ZoomInIcon from '@mui/icons-material/ZoomIn'
 import ArrowBackIosNewIcon from '@mui/icons-material/ArrowBackIosNew'
 import ArrowForwardIosIcon from '@mui/icons-material/ArrowForwardIos'
+import Section, { SectionHeading } from './Section'
+import { INK } from './site'
 
 interface GalleryImage {
     url: string
@@ -15,19 +16,30 @@ interface GalleryProps {
     orgName?: string
 }
 
+/**
+ * Size of each photo as [columns, rows], so that any number of photos fills the block with no gaps.
+ * Three columns: one big photo with two beside it, then a row of three, and again.
+ * Two columns (phones): a wide first photo, then pairs.
+ */
+function tileSize(i: number, total: number, columns: 2 | 3): [number, number] {
+    if (columns === 2) return i === 0 || (i === total - 1 && total % 2 === 0) ? [2, 1] : [1, 1]
+    const place = i % 6
+    const left = total - (i - place) // photos in this group of six, counted from its first
+    if (left === 1) return [3, 2]
+    if (left === 2) return place === 0 ? [2, 1] : [1, 1]
+    if (place === 0) return [2, 2]
+    if (left === 4 && place === 3) return [3, 1]
+    if (left === 5 && place === 3) return [2, 1]
+    return [1, 1]
+}
+
 export default function Gallery({ data, orgName }: GalleryProps) {
     const [lightboxIdx, setLightboxIdx] = useState<number | null>(null)
-    const [hovered, setHovered] = useState<number | null>(null)
-
+    const touchStartX = useRef(0)
     const theme = useTheme()
     const isMobile = useMediaQuery(theme.breakpoints.down('sm'))
 
     if (!data || data.length === 0) return null
-
-    // Mobile: 2 columns, Tablet+: 3 columns
-    const colCount = isMobile ? 2 : 3
-    const columns: { img: GalleryImage; realIdx: number }[][] = Array.from({ length: colCount }, () => [])
-    data.forEach((img, i) => columns[i % colCount].push({ img, realIdx: i }))
 
     const handlePrev = () => {
         if (lightboxIdx === null) return
@@ -40,164 +52,41 @@ export default function Gallery({ data, orgName }: GalleryProps) {
     }
 
     // Swipe support for mobile lightbox
-    let touchStartX = 0
     const handleTouchStart = (e: React.TouchEvent) => {
-        touchStartX = e.touches[0].clientX
+        touchStartX.current = e.touches[0].clientX
     }
     const handleTouchEnd = (e: React.TouchEvent) => {
-        const diff = touchStartX - e.changedTouches[0].clientX
+        const diff = touchStartX.current - e.changedTouches[0].clientX
         if (Math.abs(diff) > 50) {
-            diff > 0 ? handleNext() : handlePrev()
+            if (diff > 0) handleNext()
+            else handlePrev()
         }
     }
 
+    const columns = isMobile ? 2 : 3
+
     return (
-        <Box id="gallery" sx={{ py: { xs: 6, md: 14 }, bgcolor: '#ffffff' }}>
-            <Container maxWidth="lg" sx={{ px: { xs: 2, sm: 3, md: 4 } }}>
-
-                {/* Section Header */}
-                <Box sx={{ textAlign: 'center', mb: { xs: 5, md: 10 }, px: { xs: 0, sm: 2 } }}>
-                    <Typography sx={{
-                        display: 'inline-block',
-                        bgcolor: 'rgba(15,32,39,0.05)',
-                        color: '#0f2027',
-                        
-                        fontWeight: 600,
-                        fontSize: { xs: 11, sm: 12 },
-                        letterSpacing: '0.1em',
-                        textTransform: 'uppercase',
-                        px: 2, py: 0.6,
-                        borderRadius: '20px',
-                        mb: 2,
-                        border: '1px solid rgba(15,32,39,0.1)',
-                    }}>
-                        Our Moments
-                    </Typography>
-                    <Typography variant="h2" sx={{
-                        color: '#0f2027',
-                        mb: 1.5,
-                        fontSize: { xs: '1.6rem', sm: '2.4rem', md: '3rem' },
-                        lineHeight: 1.1,
-                        letterSpacing: '-0.03em',
-                    }}>
-                        Life at {orgName || 'our institute'}
-                    </Typography>
-                    <Typography sx={{
-                        color: '#546e7a',
-                        maxWidth: 480,
-                        mx: 'auto',
-                        fontSize: { xs: '0.88rem', md: '1.05rem' },
-                        lineHeight: 1.7,
-                        
-                    }}>
-                        A glimpse into our classrooms, events, and the moments that make us proud.
-                    </Typography>
-                </Box>
-
-                {/* Masonry Collage Grid */}
-                <Box sx={{
-                    display: 'grid',
-                    gridTemplateColumns: { xs: '1fr 1fr', sm: '1fr 1fr 1fr' },
-                    gap: { xs: '5px', sm: '8px', md: '10px' },
-                    alignItems: 'start',
-                }}>
-                    {columns.map((col, colIdx) => (
-                        <Box
-                            key={colIdx}
+        <Section id="gallery">
+            <SectionHeading title={`Life at ${orgName || 'our institute'}`} />
+            <Box sx={{ display: 'grid', gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`, gridAutoRows: { xs: '38vw', sm: 230, md: 270 }, gap: { xs: 1, sm: 2 } }}>
+                {data.map((img, i) => {
+                    const [w, h] = tileSize(i, data.length, columns)
+                    return (
+                        <ButtonBase
+                            key={i}
+                            aria-label={`Open photo ${i + 1} of ${data.length}`}
+                            onClick={() => setLightboxIdx(i)}
                             sx={{
-                                display: 'flex',
-                                flexDirection: 'column',
-                                gap: { xs: '5px', sm: '8px', md: '10px' },
+                                gridColumn: `span ${w}`, gridRow: `span ${h}`, borderRadius: { xs: '12px', sm: '20px' }, overflow: 'hidden', bgcolor: '#e6eeeb',
+                                '&:hover img': { transform: 'scale(1.03)' }, '&.Mui-focusVisible': { outline: `3px solid ${INK}`, outlineOffset: 3 },
                             }}
                         >
-                            {col.map(({ img, realIdx }) => (
-                                <Box
-                                    key={realIdx}
-                                    onMouseEnter={() => setHovered(realIdx)}
-                                    onMouseLeave={() => setHovered(null)}
-                                    onClick={() => setLightboxIdx(realIdx)}
-                                    sx={{
-                                        position: 'relative',
-                                        borderRadius: { xs: '6px', sm: '10px', md: '12px' },
-                                        overflow: 'hidden',
-                                        cursor: 'pointer',
-                                        lineHeight: 0,
-                                        // Subtle shadow on mobile for depth
-                                        boxShadow: '0 2px 8px rgba(15,32,39,0.08)',
-                                        transition: 'transform 0.3s cubic-bezier(0.4,0,0.2,1), box-shadow 0.3s ease',
-                                        '&:hover': {
-                                            transform: { xs: 'none', sm: 'scale(1.015)' }, // no scale on mobile (feels laggy)
-                                            boxShadow: { xs: '0 2px 8px rgba(15,32,39,0.08)', sm: '0 8px 24px rgba(15,32,39,0.15)' },
-                                            zIndex: 2,
-                                        },
-                                        // Active press effect for mobile tap feedback
-                                        '&:active': {
-                                            transform: 'scale(0.97)',
-                                            transition: 'transform 0.1s ease',
-                                        },
-                                    }}
-                                >
-                                    {/* Image — full natural ratio, never cropped */}
-                                    <Box
-                                        component="img"
-                                        src={img.url}
-                                        alt=""
-                                        loading="lazy"          // ✅ lazy load for mobile performance
-                                        sx={{
-                                            width: '100%',
-                                            height: 'auto',     // ✅ natural ratio always preserved
-                                            display: 'block',
-                                        }}
-                                    />
+                            <Box component="img" src={img.url} alt="" loading="lazy" sx={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block', transition: 'transform 300ms ease' }} />
+                        </ButtonBase>
+                    )
+                })}
+            </Box>
 
-                                    {/* Hover overlay — desktop only (touch has tap feedback instead) */}
-                                    <Box sx={{
-                                        position: 'absolute',
-                                        inset: 0,
-                                        bgcolor: 'rgba(15,32,39,0.38)',
-                                        opacity: hovered === realIdx ? 1 : 0,
-                                        transition: 'opacity 0.25s ease',
-                                        display: { xs: 'none', sm: 'flex' }, // hidden on mobile
-                                        alignItems: 'center',
-                                        justifyContent: 'center',
-                                    }}>
-                                        <Box sx={{
-                                            width: 36, height: 36,
-                                            bgcolor: 'rgba(255,255,255,0.92)',
-                                            borderRadius: '10px',
-                                            display: 'flex',
-                                            alignItems: 'center',
-                                            justifyContent: 'center',
-                                            transform: hovered === realIdx ? 'scale(1)' : 'scale(0.7)',
-                                            transition: 'transform 0.25s ease',
-                                        }}>
-                                            <ZoomInIcon sx={{ fontSize: 18, color: '#0f2027' }} />
-                                        </Box>
-                                    </Box>
-                                </Box>
-                            ))}
-                        </Box>
-                    ))}
-                </Box>
-
-                {/* Image count pill */}
-                <Box sx={{ textAlign: 'center', mt: { xs: 3, md: 4 } }}>
-                    <Typography sx={{
-                        display: 'inline-block',
-                        fontSize: { xs: 11, sm: 12 },
-                        color: '#94a3b8',
-                        
-                        bgcolor: 'rgba(15,32,39,0.04)',
-                        px: 2, py: 0.5,
-                        borderRadius: '20px',
-                        border: '1px solid rgba(15,32,39,0.07)',
-                    }}>
-                        {data.length} {data.length === 1 ? 'photo' : 'photos'} — tap to view
-                    </Typography>
-                </Box>
-            </Container>
-
-            {/* ── Lightbox ── */}
             <Dialog
                 open={lightboxIdx !== null}
                 onClose={() => setLightboxIdx(null)}
@@ -240,13 +129,14 @@ export default function Gallery({ data, orgName }: GalleryProps) {
 
                         {/* Close */}
                         <IconButton
+                            aria-label="Close photo"
                             onClick={() => setLightboxIdx(null)}
                             size="small"
                             sx={{
                                 position: 'absolute', top: 10, right: 10,
-                                bgcolor: 'rgba(255,255,255,0.12)',
+                                bgcolor: 'rgba(11,32,33,0.75)',
                                 color: '#fff',
-                                '&:hover': { bgcolor: 'rgba(255,255,255,0.22)' },
+                                '&:hover': { bgcolor: '#0b2021' },
                                 borderRadius: '10px', p: { xs: 0.6, sm: 0.8 },
                             }}
                         >
@@ -258,28 +148,30 @@ export default function Gallery({ data, orgName }: GalleryProps) {
                             <>
                                 {/* Desktop arrow buttons */}
                                 <IconButton
+                                    aria-label="Previous photo"
                                     onClick={handlePrev}
                                     sx={{
                                         display: { xs: 'none', sm: 'flex' },
                                         position: 'absolute', left: 10,
                                         top: '50%', transform: 'translateY(-50%)',
-                                        bgcolor: 'rgba(255,255,255,0.1)',
+                                        bgcolor: 'rgba(11,32,33,0.75)',
                                         color: '#fff',
-                                        '&:hover': { bgcolor: 'rgba(255,255,255,0.2)' },
+                                        '&:hover': { bgcolor: '#0b2021' },
                                         borderRadius: '10px',
                                     }}
                                 >
                                     <ArrowBackIosNewIcon fontSize="small" />
                                 </IconButton>
                                 <IconButton
+                                    aria-label="Next photo"
                                     onClick={handleNext}
                                     sx={{
                                         display: { xs: 'none', sm: 'flex' },
                                         position: 'absolute', right: 10,
                                         top: '50%', transform: 'translateY(-50%)',
-                                        bgcolor: 'rgba(255,255,255,0.1)',
+                                        bgcolor: 'rgba(11,32,33,0.75)',
                                         color: '#fff',
-                                        '&:hover': { bgcolor: 'rgba(255,255,255,0.2)' },
+                                        '&:hover': { bgcolor: '#0b2021' },
                                         borderRadius: '10px',
                                     }}
                                 >
@@ -294,17 +186,16 @@ export default function Gallery({ data, orgName }: GalleryProps) {
                                     px: 2, py: 1.5,
                                     bgcolor: 'rgba(0,0,0,0.4)',
                                 }}>
-                                    <IconButton onClick={handlePrev} sx={{ color: '#fff', p: 1 }}>
+                                    <IconButton aria-label="Previous photo" onClick={handlePrev} sx={{ color: '#fff', p: 1 }}>
                                         <ArrowBackIosNewIcon sx={{ fontSize: 20 }} />
                                     </IconButton>
                                     <Typography sx={{
                                         color: 'rgba(255,255,255,0.7)',
                                         fontSize: 13,
-                                        
                                     }}>
                                         {lightboxIdx + 1} / {data.length}
                                     </Typography>
-                                    <IconButton onClick={handleNext} sx={{ color: '#fff', p: 1 }}>
+                                    <IconButton aria-label="Next photo" onClick={handleNext} sx={{ color: '#fff', p: 1 }}>
                                         <ArrowForwardIosIcon sx={{ fontSize: 20 }} />
                                     </IconButton>
                                 </Box>
@@ -317,12 +208,12 @@ export default function Gallery({ data, orgName }: GalleryProps) {
                                 display: { xs: 'none', sm: 'block' },
                                 position: 'absolute', bottom: 12,
                                 left: '50%', transform: 'translateX(-50%)',
-                                bgcolor: 'rgba(0,0,0,0.5)',
-                                color: 'rgba(255,255,255,0.8)',
+                                bgcolor: 'rgba(11,32,33,0.75)',
+                                lineHeight: 1.5,
+                                color: '#fff',
                                 px: 2, py: 0.4,
                                 borderRadius: '20px',
                                 fontSize: 12,
-                                
                             }}>
                                 {lightboxIdx + 1} / {data.length}
                             </Box>
@@ -330,6 +221,6 @@ export default function Gallery({ data, orgName }: GalleryProps) {
                     </Box>
                 )}
             </Dialog>
-        </Box>
+        </Section>
     )
 }

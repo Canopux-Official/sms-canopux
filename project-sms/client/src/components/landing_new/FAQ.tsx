@@ -1,114 +1,38 @@
 import { useState } from 'react'
-import {
-  Box, Container, Typography, Accordion, AccordionSummary, AccordionDetails
-} from '@mui/material'
+import { Accordion, AccordionDetails, AccordionSummary, Box, Typography } from '@mui/material'
 import AddIcon from '@mui/icons-material/Add'
-import RemoveIcon from '@mui/icons-material/Remove'
+import Section, { SectionHeading } from './Section'
+import { LINE } from './site'
 
 export default function FAQ({ data }: { data?: { q: string; a: string; id?: string }[] }) {
-  const [expanded, setExpanded] = useState<string | false>(false)
-
-  const displayFaqs = data && data.length > 0
-    ? data.map((f, index) => ({ ...f, id: f.id || `faq-${index}` })) : []
+  const [open, setOpen] = useState<number | null>(0)
 
   return (
-    <Box id="faq" sx={{ py: { xs: 9, md: 14 }, bgcolor: '#fff' }}>
-      <Container maxWidth="md">
-        <Box sx={{ textAlign: 'center', mb: { xs: 7, md: 10 }, px: { xs: 1, sm: 2 } }}>
-          <Typography sx={{
-            display: 'inline-block',
-            bgcolor: 'rgba(15,32,39,0.05)', color: '#0f2027',
-            fontWeight: 600,
-            fontSize: 12, letterSpacing: '0.1em', textTransform: 'uppercase',
-            px: 2, py: 0.6, borderRadius: '20px', mb: 2,
-            border: '1px solid rgba(15,32,39,0.1)',
-          }}>
-            FAQ
-          </Typography>
-          <Typography variant="h2" sx={{
-            color: '#0f2027', mb: 2,
-            fontSize: { xs: '1.9rem', sm: '2.4rem', md: '3rem' },
-            lineHeight: 1.1, letterSpacing: '-0.03em',
-          }}>
-            Frequently Asked Questions
-          </Typography>
-          <Typography sx={{
-            color: '#546e7a', maxWidth: 460, mx: 'auto',
-            fontSize: { xs: '0.95rem', md: '1.05rem' },
-            lineHeight: 1.7, 
-          }}>
-            Everything you need to know about our courses and services
-          </Typography>
-        </Box>
-
-        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
-          {displayFaqs.map((item: { q: string; a: string; id: string }) => (
+    <Section id="faq">
+      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '5fr 7fr' }, columnGap: 8, alignItems: 'start' }}>
+        <SectionHeading title="Common questions" text="If yours is not here, call or write to us." />
+        <Box sx={{ borderBottom: `1px solid ${LINE}` }}>
+          {(data ?? []).map((item, i) => (
             <Accordion
-              key={item.id}
-              expanded={expanded === item.id}
-              onChange={() => setExpanded(expanded === item.id ? false : item.id)}
-              elevation={0}
-              disableGutters
-              sx={{
-                border: '1.5px solid',
-                borderColor: expanded === item.id ? 'rgba(154,107,0,0.3)' : 'rgba(15,32,39,0.07)',
-                borderRadius: '16px !important',
-                overflow: 'hidden',
-                '&:before': { display: 'none' },
-                transition: 'all 0.25s ease',
-                boxShadow: expanded === item.id ? '0 8px 24px rgba(154,107,0,0.08)' : 'none',
-              }}
+              key={item.id || i}
+              expanded={open === i}
+              onChange={(_, expanded) => setOpen(expanded ? i : null)}
+              elevation={0} disableGutters square
+              sx={{ bgcolor: 'transparent', borderTop: `1px solid ${LINE}`, '&::before': { display: 'none' } }}
             >
               <AccordionSummary
-                expandIcon={
-                  <Box sx={{
-                    width: 28, height: 28,
-                    bgcolor: expanded === item.id ? '#9a6b00' : 'rgba(15,32,39,0.06)',
-                    borderRadius: '8px',
-                    display: 'flex', alignItems: 'center', justifyContent: 'center',
-                    transition: 'background 0.25s ease',
-                    flexShrink: 0,
-                  }}>
-                    {expanded === item.id
-                      ? <RemoveIcon sx={{ fontSize: 15, color: '#fff' }} />
-                      : <AddIcon sx={{ fontSize: 15, color: '#0f2027' }} />}
-                  </Box>
-                }
-                sx={{
-                  bgcolor: expanded === item.id ? 'rgba(253,249,245,0.8)' : '#fff',
-                  '&:hover': { bgcolor: 'rgba(253,249,245,0.6)' },
-                  px: 3, py: 0.8,
-                  transition: 'background 0.25s ease',
-                  '& .MuiAccordionSummary-expandIconWrapper': { transform: 'none !important' },
-                }}
+                expandIcon={<AddIcon sx={{ color: 'text.primary' }} />}
+                sx={{ px: 0, py: 1.25, '& .MuiAccordionSummary-expandIconWrapper.Mui-expanded': { transform: 'rotate(45deg)' } }}
               >
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flex: 1, pr: 1.5 }}>
-                  <Typography sx={{
-                    fontWeight: 600,
-                    color: '#0f2027', fontSize: { xs: '0.92rem', md: '0.98rem' },
-                    lineHeight: 1.5,
-                  }}>
-                    {item.q}
-                  </Typography>
-                </Box>
+                <Typography component="h3" sx={{ fontWeight: 600, fontSize: { xs: '1.15rem', md: '1.25rem' }, pr: 2 }}>{item.q}</Typography>
               </AccordionSummary>
-              <AccordionDetails sx={{
-                bgcolor: 'rgba(253,249,245,0.5)',
-                px: 3, pb: 3, pt: 0,
-                borderTop: '1px solid rgba(154,107,0,0.1)',
-              }}>
-                <Typography sx={{
-                  color: '#546e7a', lineHeight: 1.75,
-                  fontSize: { xs: '0.88rem', md: '0.93rem' },
-                  
-                }}>
-                  {item.a}
-                </Typography>
+              <AccordionDetails sx={{ px: 0, pt: 0, pb: 3 }}>
+                <Typography sx={{ color: 'text.secondary', fontSize: '1.1rem', lineHeight: 1.6, maxWidth: 620 }}>{item.a}</Typography>
               </AccordionDetails>
             </Accordion>
           ))}
         </Box>
-      </Container>
-    </Box>
+      </Box>
+    </Section>
   )
 }

@@ -96,7 +96,7 @@ const LandingPage = () => {
       <CssBaseline />
       <SEO seo={landingSeo(org, data)} />
       <Header sections={sections} orgName={org.name} logoUrl={org?.branding?.logoUrl} />
-      <Hero data={data?.hero} orgName={org.name} />
+      <Hero sections={sections} data={data?.hero} orgName={org.name} />
       {Boolean(data?.results?.length) && <Results data={data?.results} />}
       {Boolean(data?.courses?.length) && <Courses data={data?.courses} />}
       {Boolean(data?.faculty?.length) && <Faculty data={data?.faculty} stats={data?.facultyStats} />}

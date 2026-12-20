@@ -105,7 +105,8 @@ export function landingSeo(org: SeoOrg, data?: SeoContent | null): Seo {
     url,
     image,
     icon: webUrl(org.branding?.faviconUrl) ?? logo,
-    index: hasOwnContent(data),
+    // The demo institute is made up, so it stays out of search results
+    index: org.slug !== 'demo-institute' && hasOwnContent(data),
     jsonLd: {
       '@context': 'https://schema.org',
       '@graph': [
