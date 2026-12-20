@@ -126,7 +126,7 @@ const InvoiceSchema: Schema = new Schema({
     notes: { type: String, default: '' },
     terms: { type: String, default: '' },
     createdBy: { type: String },
-}, { timestamps: true });
+}, { timestamps: true, optimisticConcurrency: true });
 
 InvoiceSchema.index({ organizationId: 1, issueDate: -1 });
 

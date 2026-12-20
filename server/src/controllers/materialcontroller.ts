@@ -323,15 +323,26 @@ const updateSubFolder = async (req: AuthRequest, res: Response) => {
 
         folder.description = description !== undefined ? description : folder.description;
         folder.fileDetails = fileDetails !== undefined ? fileDetails : folder.fileDetails;
-        folder.targetExam = targetExam !== undefined ? targetExam : folder.targetExam;
-        folder.stream = stream !== undefined ? stream : folder.stream;
         folder.referenceDetails = referenceDetails !== undefined ? referenceDetails : folder.referenceDetails;
         folder.tags = tags !== undefined ? tags : folder.tags;
         folder.lastDate = lastDate !== undefined ? lastDate : folder.lastDate;
         folder.type = type !== undefined ? type : folder.type;
-        folder.classType = classType !== undefined ? classType : folder.classType;
+
+        if (isRootFolder) {
+            folder.targetExam = targetExam !== undefined ? targetExam : folder.targetExam;
+            folder.stream = stream !== undefined ? stream : folder.stream;
+            folder.classType = classType !== undefined ? classType : folder.classType;
+        }
 
         const updatedFolder = await folder.save();
+
+        if (isRootFolder) {
+            await Material.updateMany(
+                { organizationId, 'path.id': String(id) },
+                { $set: { classType: folder.classType, targetExam: folder.targetExam, stream: folder.stream } },
+                { timestamps: false }
+            );
+        }
 
         await refreshActive([updatedFolder], organizationId);
 

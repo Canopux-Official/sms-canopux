@@ -8,6 +8,12 @@ import { PAYMENT_EPSILON, computeInvoiceTotals, invoiceAmountPaid, invoiceBalanc
 import { renderInvoicePdf } from '../../utils/invoicePdf';
 import { isBlank, parseDate } from '../../utils/parseInput';
 
+const changedMeanwhile = (error: unknown, res: Response): boolean => {
+    if (!(error instanceof mongoose.Error.VersionError)) return false;
+    res.status(409).json({ success: false, message: 'This invoice was just changed. Please refresh and try again.' });
+    return true;
+};
+
 const isValidId = (id: string) => mongoose.Types.ObjectId.isValid(id);
 
 const syncPaymentState = syncInvoicePaymentState;
@@ -201,6 +207,7 @@ export const updateInvoice = async (req: Request, res: Response) => {
         await invoice.save();
         return res.status(200).json({ success: true, invoice: serializeInvoice(invoice) });
     } catch (error) {
+        if (changedMeanwhile(error, res)) return;
         console.error('Error updating invoice:', error);
         return res.status(500).json({ success: false, message: 'Server error updating invoice' });
     }
@@ -220,6 +227,7 @@ export const issueInvoice = async (req: Request, res: Response) => {
         await invoice.save();
         return res.status(200).json({ success: true, invoice: serializeInvoice(invoice) });
     } catch (error) {
+        if (changedMeanwhile(error, res)) return;
         console.error('Error issuing invoice:', error);
         return res.status(500).json({ success: false, message: 'Server error issuing invoice' });
     }
@@ -239,6 +247,7 @@ export const markInvoicePaid = async (req: Request, res: Response) => {
         await invoice.save();
         return res.status(200).json({ success: true, invoice: serializeInvoice(invoice) });
     } catch (error) {
+        if (changedMeanwhile(error, res)) return;
         console.error('Error recording invoice payment:', error);
         return res.status(500).json({ success: false, message: 'Server error recording payment' });
     }
@@ -252,27 +261,31 @@ export const recordBulkPayment = async (req: Request, res: Response) => {
         if (ids.length > 200) return res.status(400).json({ success: false, message: 'Too many invoices selected (max 200)' });
         if (ids.some((x) => !isValidId(x))) return res.status(400).json({ success: false, message: 'Invalid invoice id in selection' });
 
-        const invoices = await Invoice.find({ _id: { $in: ids } });
-        if (invoices.length !== ids.length) return res.status(404).json({ success: false, message: 'One or more selected invoices were not found' });
-        if (new Set(invoices.map((i) => String(i.organizationId))).size > 1) {
-            return res.status(400).json({ success: false, message: 'Selected invoices belong to different institutes' });
-        }
-
-        invoices.sort((a, b) => new Date(a.dueDate || a.issueDate).getTime() - new Date(b.dueDate || b.issueDate).getTime());
-
         const shared = {
             paidAt: body.paidAt,
             paymentMethod: body.paymentMethod,
             paymentReference: body.paymentReference,
             note: body.note,
         };
-        for (const invoice of invoices) {
-            const problem = applyPayment(invoice, shared);
-            if (problem) return res.status(400).json({ success: false, message: `${invoice.invoiceNumber}: ${problem}` });
-        }
-        for (const invoice of invoices) await invoice.save();
 
-        return res.status(200).json({ success: true, invoices: invoices.map(serializeInvoice) });
+        const result = await mongoose.connection.transaction(async (session) => {
+            const invoices = await Invoice.find({ _id: { $in: ids } }, null, { session });
+            if (invoices.length !== ids.length) return { status: 404, message: 'One or more selected invoices were not found' };
+            if (new Set(invoices.map((i) => String(i.organizationId))).size > 1) {
+                return { status: 400, message: 'Selected invoices belong to different institutes' };
+            }
+
+            invoices.sort((a, b) => new Date(a.dueDate || a.issueDate).getTime() - new Date(b.dueDate || b.issueDate).getTime());
+            for (const invoice of invoices) {
+                const problem = applyPayment(invoice, shared);
+                if (problem) return { status: 400, message: `${invoice.invoiceNumber}: ${problem}` };
+            }
+            for (const invoice of invoices) await invoice.save({ session });
+            return { status: 200, invoices };
+        });
+
+        if (!result.invoices) return res.status(result.status).json({ success: false, message: result.message });
+        return res.status(200).json({ success: true, invoices: result.invoices.map(serializeInvoice) });
     } catch (error) {
         console.error('Error recording bulk payment:', error);
         return res.status(500).json({ success: false, message: 'Server error recording payments' });
@@ -297,6 +310,7 @@ export const deleteInvoicePayment = async (req: Request, res: Response) => {
         await invoice.save();
         return res.status(200).json({ success: true, invoice: serializeInvoice(invoice) });
     } catch (error) {
+        if (changedMeanwhile(error, res)) return;
         console.error('Error deleting invoice payment:', error);
         return res.status(500).json({ success: false, message: 'Server error deleting payment' });
     }
@@ -321,6 +335,7 @@ export const markInvoiceUnpaid = async (req: Request, res: Response) => {
         await invoice.save();
         return res.status(200).json({ success: true, invoice: serializeInvoice(invoice) });
     } catch (error) {
+        if (changedMeanwhile(error, res)) return;
         console.error('Error marking invoice unpaid:', error);
         return res.status(500).json({ success: false, message: 'Server error marking invoice unpaid' });
     }
@@ -371,16 +386,17 @@ export const voidInvoice = async (req: Request, res: Response) => {
 
         if (invoice.installment && invoice.installment.kind && invoice.subscriptionId) {
             try {
-                const sub: any = await Subscription.findById(invoice.subscriptionId);
-                if (sub) {
-                    const p = sub.pricing || {};
-                    const dec = (cur: unknown, by: number) => Math.max(0, roundMoney((Number(cur) || 0) - by));
-                    sub.set('pricing.subtotal', dec(p.subtotal, contribution.subtotal));
-                    sub.set('pricing.discountAmount', dec(p.discountAmount, contribution.discountAmount));
-                    sub.set('pricing.taxAmount', dec(p.taxAmount, contribution.taxAmount));
-                    sub.set('pricing.total', dec(p.total, contribution.total));
-                    await sub.save();
-                }
+                const less = (field: keyof typeof contribution) => ({
+                    $max: [0, { $round: [{ $subtract: [{ $ifNull: [`$pricing.${field}`, 0] }, contribution[field]] }, 2] }],
+                });
+                await Subscription.updateOne({ _id: invoice.subscriptionId }, [{
+                    $set: {
+                        'pricing.subtotal': less('subtotal'),
+                        'pricing.discountAmount': less('discountAmount'),
+                        'pricing.taxAmount': less('taxAmount'),
+                        'pricing.total': less('total'),
+                    },
+                }], { updatePipeline: true });
             } catch (subError) {
                 console.error('Invoice voided, but the subscription plan amount could not be adjusted:', subError);
             }
@@ -388,6 +404,7 @@ export const voidInvoice = async (req: Request, res: Response) => {
 
         return res.status(200).json({ success: true, invoice: serializeInvoice(invoice) });
     } catch (error) {
+        if (changedMeanwhile(error, res)) return;
         console.error('Error voiding invoice:', error);
         return res.status(500).json({ success: false, message: 'Server error voiding invoice' });
     }

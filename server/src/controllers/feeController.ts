@@ -209,64 +209,48 @@ export const recordPayment = async (req: AuthRequest, res: Response) => {
       return res.status(400).json({ success: false, message: 'Invalid payment mode' });
     }
 
-    const fee = await StudentFee.findOne({ _id: studentFeeId, organizationId: req.user?.organizationId });
-    if (!fee) {
-      return res.status(404).json({ success: false, message: 'Fee record not found' });
-    }
+    const result = await mongoose.connection.transaction(async (session) => {
+      const fee = await StudentFee.findOne({ _id: studentFeeId, organizationId: req.user?.organizationId }, null, { session });
+      if (!fee) return { status: 404, message: 'Fee record not found' };
 
-    const installment = (fee.installments as any).id(installmentId) as IInstallment | null;
-    if (!installment) {
-      return res.status(404).json({ success: false, message: 'Installment not found' });
-    }
+      const installment = (fee.installments as any).id(installmentId) as IInstallment | null;
+      if (!installment) return { status: 404, message: 'Installment not found' };
 
-    const remainingOnInstallment = Math.round((installment.amount - installment.paidAmount) * 100) / 100;
-    if (numericAmount > remainingOnInstallment) {
-      return res.status(400).json({
-        success: false,
-        message: `Amount exceeds the remaining due on this installment (₹${remainingOnInstallment})`
-      });
-    }
+      const remainingOnInstallment = Math.round((installment.amount - installment.paidAmount) * 100) / 100;
+      if (numericAmount > remainingOnInstallment) {
+        return { status: 400, message: `Amount exceeds the remaining due on this installment (₹${remainingOnInstallment})` };
+      }
 
-    installment.paidAmount = Math.round((installment.paidAmount + numericAmount) * 100) / 100;
-    recomputeStudentFee(fee);
+      installment.paidAmount = Math.round((installment.paidAmount + numericAmount) * 100) / 100;
+      recomputeStudentFee(fee);
+      await fee.save({ session });
 
-    const receiptNumber = await getNextReceiptNumber(String(fee.organizationId));
-
-    const payment = await FeePayment.create({
-      organizationId: fee.organizationId,
-      studentFeeId: fee._id,
-      studentId: fee.studentId,
-      installmentId: installment._id,
-      installmentLabel: installment.label,
-      amount: numericAmount,
-      mode,
-      transactionRef: transactionRef || '',
-      receiptNumber,
-      collectedBy: req.user?.id,
-      remarks: remarks || '',
-      status: 'success',
-      paidAt: new Date()
+      const [payment] = await FeePayment.create([{
+        organizationId: fee.organizationId,
+        studentFeeId: fee._id,
+        studentId: fee.studentId,
+        installmentId: installment._id,
+        installmentLabel: installment.label,
+        amount: numericAmount,
+        mode,
+        transactionRef: transactionRef || '',
+        receiptNumber: await getNextReceiptNumber(String(fee.organizationId)),
+        collectedBy: req.user?.id,
+        remarks: remarks || '',
+        status: 'success',
+        paidAt: new Date()
+      }], { session });
+      return { status: 201, fee, payment };
     });
 
-    try {
-      await fee.save();
-    } catch (saveError: any) {
-      await FeePayment.deleteOne({ _id: payment._id });
-      if (saveError instanceof mongoose.Error.VersionError) {
-        return res.status(409).json({
-          success: false,
-          message: 'Another payment was just recorded for this student. Please refresh and try again.'
-        });
-      }
-      throw saveError;
+    if (!result.payment) {
+      return res.status(result.status).json({ success: false, message: result.message });
     }
-
-    const populatedPayment = await FeePayment.findById(payment._id).populate('collectedBy', 'name');
 
     return res.status(201).json({
       success: true,
       message: 'Payment recorded successfully',
-      data: { payment: populatedPayment, fee }
+      data: { payment: await FeePayment.findById(result.payment._id).populate('collectedBy', 'name'), fee: result.fee }
     });
   } catch (error: any) {
     console.error('Error recording payment:', error);

@@ -148,6 +148,18 @@ const getAllNoticesAdmin = async (req: AuthRequest, res: Response): Promise<void
     }
 };
 
+const noticesFor = (student: any, organizationId: unknown): any => ({
+    organizationId,
+    $or: [
+        { isForAll: true },
+        {
+            classType: student.currentClass,
+            targetExams: { $in: student.targetExams },
+            $or: [{ streams: { $size: 0 } }, { streams: student.stream ?? null }]
+        }
+    ]
+});
+
 const getNoticesForStudent = async (req: AuthRequest, res: Response): Promise<void> => {
     try {
         const userId = req.user?.id;
@@ -170,19 +182,7 @@ const getNoticesForStudent = async (req: AuthRequest, res: Response): Promise<vo
             return;
         }
 
-        const query: any = {
-            organizationId: req.user?.organizationId,
-            $or: [
-                { isForAll: true },
-                {
-                    classType: student.currentClass,
-                    targetExams: { $in: student.targetExams },
-                    $or: [{ streams: { $size: 0 } }, { streams: student.stream ?? null }]
-                }
-            ]
-        };
-
-        const notices = await Notice.find(query)
+        const notices = await Notice.find(noticesFor(student, req.user?.organizationId))
             .populate('streams')
             .populate('targetExams')
             .sort({ createdAt: -1 })
@@ -206,8 +206,13 @@ const getNoticesForStudent = async (req: AuthRequest, res: Response): Promise<vo
 const getNoticeById = async (req: AuthRequest, res: Response): Promise<void> => {
     try {
         const { id } = req.params;
+        const organizationId = req.user?.organizationId;
 
-        const notice = await Notice.findOne({ _id: id, organizationId: req.user?.organizationId })
+        const student = req.user?.role === 'student'
+            ? await Student.findOne({ _id: req.user.id, organizationId }).select('currentClass stream targetExams').lean()
+            : null;
+
+        const notice = await Notice.findOne({ ...(student ? noticesFor(student, organizationId) : { organizationId }), _id: id })
             .populate('streams')
             .populate('targetExams');
 

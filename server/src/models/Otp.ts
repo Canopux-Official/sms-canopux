@@ -1,6 +1,7 @@
 import mongoose, { Schema, Document } from "mongoose";
 
-export interface IOtp extends Document {
+export interface IOtp extends Document<string> {
+  _id: string;
   organizationId: mongoose.Types.ObjectId;
   email: string;
   otp: string;
@@ -11,6 +12,7 @@ export interface IOtp extends Document {
 }
 
 const OtpSchema: Schema = new Schema({
+  _id: { type: String, required: true },
   organizationId: { type: Schema.Types.ObjectId, ref: 'Organization', required: true, index: true },
   email: {
     type: String,
@@ -47,6 +49,5 @@ const OtpSchema: Schema = new Schema({
   },
 });
 
-OtpSchema.index({ organizationId: 1, email: 1 });
 
 export default mongoose.model<IOtp>("Otp", OtpSchema);

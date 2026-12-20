@@ -21,6 +21,12 @@ interface IReportSummary {
   fullyPaidCount: number;
 }
 
+const csvCell = (value: unknown): string => {
+  const text = String(value ?? '');
+  const safe = typeof value === 'string' && /^[=+\-@\t\r]/.test(text) ? `'${text}` : text;
+  return `"${safe.replace(/"/g, '""')}"`;
+};
+
 const DuesPage: React.FC = () => {
   const [rows, setRows] = useState<IDueRow[]>([]);
   const [streams, setStreams] = useState<ILookup[]>([]);
@@ -72,9 +78,9 @@ const DuesPage: React.FC = () => {
     const lines = rows.map(r => [
       r.enrollmentNumber, r.name, r.phoneNumber, r.currentClass, r.academicSession,
       r.netPayable, r.totalPaid, r.totalDue
-    ].join(','));
-    const csv = [header.join(','), ...lines].join('\n');
-    const blob = new Blob([csv], { type: 'text/csv' });
+    ].map(csvCell).join(','));
+    const csv = [header.join(','), ...lines].join('\r\n');
+    const blob = new Blob(['\uFEFF', csv], { type: 'text/csv;charset=utf-8' });
     saveFile(blob, `fee-dues-${new Date().toISOString().slice(0, 10)}.csv`);
   };
 

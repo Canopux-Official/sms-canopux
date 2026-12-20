@@ -330,6 +330,10 @@ export const bulkSyncAttendance = async (req: AuthRequest, res: Response) => {
         });
       }
 
+      if (![update.year, update.month, update.day].every((part) => /^\d{1,4}$/.test(String(part)))) {
+        return res.status(400).json({ success: false, message: 'Year, month and day must be whole numbers' });
+      }
+
       if (!['P', 'A', ""].includes(update.status)) {
         return res.status(400).json({
           success: false,
@@ -474,61 +478,17 @@ export const bulkSyncAttendance = async (req: AuthRequest, res: Response) => {
       bulkWriteResult = await Attendance.bulkWrite(bulkOps);
     }
 
-    const statsUpdates: any[] = [];
-
-    const records = affectedRecords.size === 0 ? [] : await Attendance.find({
-      organizationId,
-      $or: Array.from(affectedRecords.values())
-    });
-
-    for (const attendanceRecord of records) {
-      const record = attendanceRecord;
-
-      if (attendanceRecord) {
-        let presentCount = 0;
-        let absentCount = 0;
-
-        const daysMap = attendanceRecord.days as Map<string, boolean>;
-
-        if (daysMap && daysMap instanceof Map) {
-          for (const [day, isPresent] of daysMap.entries()) {
-            if (isPresent === true) {
-              presentCount++;
-            } else if (isPresent === false) {
-              absentCount++;
-            }
-          }
-        } else if (daysMap && typeof daysMap === 'object') {
-          Object.values(daysMap).forEach(isPresent => {
-            if (isPresent === true) {
-              presentCount++;
-            } else if (isPresent === false) {
-              absentCount++;
-            }
-          });
+    if (affectedRecords.size > 0) {
+      const countDays = (present: boolean) => ({
+        $size: {
+          $filter: { input: { $objectToArray: { $ifNull: ['$days', {}] } }, cond: { $eq: ['$$this.v', present] } }
         }
-
-        statsUpdates.push({
-          updateOne: {
-            filter: {
-              studentId: record.studentId,
-              year: record.year,
-              month: record.month,
-              organizationId
-            },
-            update: {
-              $set: {
-                'stats.present': presentCount,
-                'stats.absent': absentCount
-              }
-            }
-          }
-        });
-      }
-    }
-
-    if (statsUpdates.length > 0) {
-      await Attendance.bulkWrite(statsUpdates);
+      });
+      await Attendance.updateMany(
+        { organizationId, $or: Array.from(affectedRecords.values()) },
+        [{ $set: { stats: { present: countDays(true), absent: countDays(false) } } }],
+        { updatePipeline: true }
+      );
     }
 
     const updatedRecords = affectedRecords.size === 0 ? [] : await Attendance.find({

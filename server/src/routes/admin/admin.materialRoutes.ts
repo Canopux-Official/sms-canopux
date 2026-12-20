@@ -5,10 +5,12 @@ import { requirePermission } from '../../middlewares/requirePermission';
 
 
 
+import { oneAtATime } from '../../utils/lock';
+
 const router = express.Router();
 
 
-router.post('/create-class', verifyAuth, requirePermission('upload'), materialController.createClassId);
+router.post('/create-class', verifyAuth, requirePermission('upload'), oneAtATime((req) => `classes:${req.user.organizationId}`), materialController.createClassId);
 router.post('/create-sub-folder/:id', verifyAuth, requirePermission('upload'), materialController.createSubFolder);
 router.get('/get-folders/:id', verifyAuth, requirePermission('upload'), materialController.findByParentId);
 router.delete('/delete-sub-folder/:id', verifyAuth, requirePermission('upload'), materialController.deleteSubFolder);

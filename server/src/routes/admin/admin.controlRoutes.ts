@@ -3,12 +3,22 @@ import verifyAuth, { AuthRequest } from '../../middlewares/verifyAuth';
 import requireSuperAdmin from '../../middlewares/requireSuperAdmin';
 import Admin from '../../models/Admin';
 import bcrypt from 'bcryptjs';
+import { oneAtATime } from '../../utils/lock';
 import { endSessions } from '../../utils/sessions';
 import Organization from '../../models/Organization';
 import { mailFrom, sendMail } from '../../config/mailer';
 import { emailBrandFooter, emailLoginGuide, escapeHtml } from '../../utils/emailBrand';
 
 const router = express.Router();
+
+const MIN_PASSWORD_LENGTH = 6;
+const SHORT_PASSWORD_MESSAGE = `Password must have at least ${MIN_PASSWORD_LENGTH} characters.`;
+const LAST_SUPER_ADMIN_MESSAGE = 'Your institute must always have at least one Super Admin.';
+
+const oneAdminChangeAtATime = oneAtATime((req) => `admins:${req.user.organizationId}`);
+
+const isLastSuperAdmin = async (admin: { _id: any; role: string }, organizationId: any) =>
+    admin.role === 'superadmin' && !await Admin.exists({ organizationId, role: 'superadmin', _id: { $ne: admin._id } });
 
 const staffWelcomeEmail = (orgName: string, slug: string, code: string, name: string, phoneNumber: string, role: string) => `
     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #e0e0e0; border-radius: 8px; overflow: hidden; background-color: #ffffff;">
@@ -86,6 +96,11 @@ router.post('/addAdmin', verifyAuth, requireSuperAdmin, async (req: AuthRequest,
             return;
         }
 
+        if (String(password).length < MIN_PASSWORD_LENGTH) {
+            res.status(400).json({ success: false, message: SHORT_PASSWORD_MESSAGE });
+            return;
+        }
+
         const existingAdmin = await Admin.findOne({
             $or: [{ email }, { phoneNumber }],
             organizationId: req.user?.organizationId
@@ -97,7 +112,7 @@ router.post('/addAdmin', verifyAuth, requireSuperAdmin, async (req: AuthRequest,
         }
 
         const salt = await bcrypt.genSalt(10);
-        const hashedPassword = await bcrypt.hash(password, salt);
+        const hashedPassword = await bcrypt.hash(String(password), salt);
 
         const newAdmin = new Admin({
             name,
@@ -118,7 +133,7 @@ router.post('/addAdmin', verifyAuth, requireSuperAdmin, async (req: AuthRequest,
     }
 });
 
-router.put('/updateAdmin/:id', verifyAuth, requireSuperAdmin, async (req: AuthRequest, res: express.Response): Promise<void> => {
+router.put('/updateAdmin/:id', verifyAuth, requireSuperAdmin, oneAdminChangeAtATime, async (req: AuthRequest, res: express.Response): Promise<void> => {
     try {
         const { id } = req.params;
         const { name, phoneNumber, email, role, password } = req.body;
@@ -145,6 +160,16 @@ router.put('/updateAdmin/:id', verifyAuth, requireSuperAdmin, async (req: AuthRe
             return;
         }
 
+        if (role && role !== 'superadmin' && await isLastSuperAdmin(admin, req.user?.organizationId)) {
+            res.status(409).json({ success: false, message: LAST_SUPER_ADMIN_MESSAGE });
+            return;
+        }
+
+        if (password && String(password).length < MIN_PASSWORD_LENGTH) {
+            res.status(400).json({ success: false, message: SHORT_PASSWORD_MESSAGE });
+            return;
+        }
+
         const mustLoginAgain = Boolean(password) || (role && role !== admin.role);
 
         if (name) admin.name = name;
@@ -154,7 +179,7 @@ router.put('/updateAdmin/:id', verifyAuth, requireSuperAdmin, async (req: AuthRe
 
         if (password) {
             const salt = await bcrypt.genSalt(10);
-            admin.password = await bcrypt.hash(password, salt);
+            admin.password = await bcrypt.hash(String(password), salt);
         }
 
         if (admin.role === 'superadmin') {
@@ -175,12 +200,18 @@ router.put('/updateAdmin/:id', verifyAuth, requireSuperAdmin, async (req: AuthRe
     }
 });
 
-router.delete('/deleteAdmin/:id', verifyAuth, requireSuperAdmin, async (req: AuthRequest, res: express.Response): Promise<void> => {
+router.delete('/deleteAdmin/:id', verifyAuth, requireSuperAdmin, oneAdminChangeAtATime, async (req: AuthRequest, res: express.Response): Promise<void> => {
     try {
         const { id } = req.params;
 
         if (id === req.user?.id) {
             res.status(400).json({ success: false, message: 'You cannot delete yourself.' });
+            return;
+        }
+
+        const target = await Admin.findOne({ _id: id, organizationId: req.user?.organizationId }).select('role').lean();
+        if (target && await isLastSuperAdmin(target, req.user?.organizationId)) {
+            res.status(409).json({ success: false, message: LAST_SUPER_ADMIN_MESSAGE });
             return;
         }
 

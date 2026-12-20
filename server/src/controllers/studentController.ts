@@ -12,6 +12,8 @@ import StudentFee from '../models/StudentFee';
 import Subject from '../models/Subject';
 import TargetExam from '../models/TargetExam';
 import { FOREIGN_REF_MESSAGE, ownsRefs } from '../utils/ownRefs';
+import { BUSY_MESSAGE, BusyError, withLock } from '../utils/lock';
+import { hit } from '../utils/loginLimit';
 import { escapeRegex, pageParams } from '../utils/parseInput';
 import { endSessions, readRefreshToken } from '../utils/sessions';
 import { getFreeStudentPlaces, STUDENT_LIMIT_MESSAGE } from '../utils/studentLimit';
@@ -19,6 +21,11 @@ import { getFreeStudentPlaces, STUDENT_LIMIT_MESSAGE } from '../utils/studentLim
 const MAX_STUDENTS_PER_IMPORT = 2000;
 const SAVE_TOGETHER = 20;
 const MIN_PASSWORD_LENGTH = 6;
+const MAX_PASSWORD_TRIES = 10;
+
+const studentPlaces = (organizationId: unknown) => `students:${organizationId}`;
+
+const sendBusy = (res: Response) => res.status(409).json({ success: false, message: BUSY_MESSAGE });
 
 const hashPassword = (password: string) => bcrypt.hash(password, 10);
 
@@ -233,8 +240,10 @@ const importStudents = async (rows: any[], req: AuthRequest, res: Response) => {
         return res.status(400).json({ message: `Add at most ${MAX_STUDENTS_PER_IMPORT} students at a time.` });
     }
     try {
-        return res.status(200).json(await createStudents(rows, req.user?.organizationId as string));
+        const organizationId = req.user?.organizationId as string;
+        return res.status(200).json(await withLock(studentPlaces(organizationId), () => createStudents(rows, organizationId)));
     } catch (error) {
+        if (error instanceof BusyError) return sendBusy(res);
         console.error('Error adding students:', error);
         return res.status(500).json({ message: 'Server error' });
     }
@@ -302,16 +311,19 @@ export const updateStudent = async (req: AuthRequest, res: Response) => {
         if (newPassword) updates.password = await hashPassword(newPassword);
         else delete updates.password;
 
-        if (updates.isActive && await Student.exists({ _id: id, organizationId, isActive: false })
-            && await getFreeStudentPlaces(organizationId as string) <= 0) {
-            return res.status(409).json({ success: false, message: STUDENT_LIMIT_MESSAGE });
-        }
-
-        const updatedStudent = await Student.findOneAndUpdate({ _id: id, organizationId }, { $set: updates }, { returnDocument: 'after', runValidators: true })
+        const save = () => Student.findOneAndUpdate({ _id: id, organizationId }, { $set: updates }, { returnDocument: 'after', runValidators: true })
             .populate('enrolledSubjects', 'name')
             .populate('stream', 'name')
-            .populate('targetExams', 'name');
+            .populate('targetExams', 'name')
+            .exec();
 
+        const activating = updates.isActive && await Student.exists({ _id: id, organizationId, isActive: false });
+        const updatedStudent = activating
+            ? await withLock(studentPlaces(organizationId), async () =>
+                await getFreeStudentPlaces(organizationId as string) > 0 ? save() : 'full' as const)
+            : await save();
+
+        if (updatedStudent === 'full') return res.status(409).json({ success: false, message: STUDENT_LIMIT_MESSAGE });
         if (!updatedStudent) return res.status(404).json({ message: "Student not found" });
         if (newPassword || updates.isActive === false) await endSessions(updatedStudent._id);
 
@@ -323,6 +335,7 @@ export const updateStudent = async (req: AuthRequest, res: Response) => {
         if (error?.name === 'ValidationError' || error?.name === 'CastError') {
             return res.status(400).json({ success: false, message: 'Please check the details and try again.' });
         }
+        if (error instanceof BusyError) return sendBusy(res);
         console.error('Error updating student:', error);
         res.status(500).json({ message: 'Error updating student' });
     }
@@ -335,16 +348,21 @@ export const toggleStudentStatus = async (req: AuthRequest, res: Response) => {
 
         if (!student) return res.status(404).json({ message: "Student not found" });
 
-        if (!student.isActive && await getFreeStudentPlaces(String(student.organizationId)) <= 0) {
+        const turnOn = !student.isActive;
+        const save = async () => {
+            if (turnOn && await getFreeStudentPlaces(String(student.organizationId)) <= 0) return false;
+            await Student.updateOne({ _id: student._id }, { $set: { isActive: turnOn } });
+            return true;
+        };
+        if (!(turnOn ? await withLock(studentPlaces(student.organizationId), save) : await save())) {
             return res.status(409).json({ success: false, message: STUDENT_LIMIT_MESSAGE });
         }
+        if (!turnOn) await endSessions(student._id);
 
-        student.isActive = !student.isActive;
-        await student.save();
-        if (!student.isActive) await endSessions(student._id);
-
-        res.status(200).json({ success: true, message: `Student marked as ${student.isActive ? 'Active' : 'Inactive'}` });
+        res.status(200).json({ success: true, message: `Student marked as ${turnOn ? 'Active' : 'Inactive'}` });
     } catch (error) {
+        if (error instanceof BusyError) return sendBusy(res);
+        console.error('Error updating status:', error);
         res.status(500).json({ message: 'Error updating status' });
     }
 }
@@ -423,6 +441,10 @@ export const changePassword = async (req: AuthRequest, res: Response) => {
 
         if (newPassword.length < MIN_PASSWORD_LENGTH) {
             return res.status(400).json({ message: `New password must have at least ${MIN_PASSWORD_LENGTH} characters.` });
+        }
+
+        if (await hit(`change-password:${userId}`) > MAX_PASSWORD_TRIES) {
+            return res.status(429).json({ message: 'Too many tries. Please wait 15 minutes and try again.' });
         }
 
         const student = await Student.findOne({ _id: userId, organizationId: req.user?.organizationId });

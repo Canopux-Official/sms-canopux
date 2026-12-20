@@ -83,10 +83,25 @@ const findByParentId = async (req: AuthRequest, res: Response) => {
             return res.status(400).json({ message: 'Parent ID is required', success: false });
         }
 
+        const organizationId = req.user?.organizationId;
+        const [student, parent] = await Promise.all([
+            Student.findOne({ _id: req.user?.id, organizationId }).select('currentClass stream targetExams').lean(),
+            Material.findOne({ _id: parentId, organizationId }).select('path').lean(),
+        ]);
+        const allowed = student && parent && await Material.exists({
+            _id: parent.path?.[0]?.id ?? parent._id,
+            organizationId,
+            isActive: true,
+            classType: student.currentClass as any,
+            targetExam: { $in: student.targetExams },
+            ...(student.stream ? { stream: student.stream } : {}),
+        });
+        if (!allowed) return res.status(404).json({ message: 'Folder not found', success: false });
+
         const materials = await Material.find({
             parentId: parentId,
             isActive: true,
-            organizationId: req.user?.organizationId
+            organizationId
         }).populate('subject', 'name');
 
         return res.status(200).json({

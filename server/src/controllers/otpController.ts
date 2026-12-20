@@ -70,6 +70,26 @@ const handleControllerError = (error: any, context: string) => {
   return { success: false, message: `Failed to ${context} (System Error)` };
 };
 
+const otpId = (organizationId: unknown, email: string) => `${organizationId}:${email}`;
+
+const waitMessage = async (id: string): Promise<string> => {
+  const current = await Otp.findById(id).lean();
+  if (current && current.attempts >= MAX_ATTEMPTS) return LOCKED_MESSAGE;
+  const left = current ? Math.ceil((COOLDOWN_MS - (Date.now() - current.createdAt.getTime())) / 1000) : 1;
+  return `Please wait ${Math.max(1, left)} seconds before resending`;
+};
+
+const emailCode = async (email: string, organizationId: unknown, otp: string, isResend: boolean, attempts: number) => {
+  const org = await Organization.findById(organizationId);
+  const orgName = org ? org.name : "Secure Portal";
+  await sendMail({
+    from: mailFrom(orgName),
+    to: email,
+    subject: isResend ? "Your New Verification Code" : "Your Login Verification Code",
+    html: getEmailTemplate(otp, isResend, attempts, escapeHtml(orgName), org ? emailLoginGuide(org.slug, org.username || org.slug) : ''),
+  });
+};
+
 export const sendOtp = async (
   email: string,
   userId: mongoose.Types.ObjectId | string,
@@ -80,42 +100,31 @@ export const sendOtp = async (
     if (!email) throw new Error("Email is required");
     if (!userId || !onModel) throw new Error("User ID and Model type are required");
 
-    const existingOtp = await Otp.findOne({ email, organizationId });
-    if (existingOtp && String(existingOtp.userId) === String(userId)) {
-      const resendResult = await resendOtp(email, organizationId as any);
-      if (!resendResult.success) {
-        return resendResult;
-      }
-      return { success: true, message: "OTP sent successfully (Resent)" };
-    }
-
+    const _id = otpId(organizationId, email);
     const otp = newCode();
+    const account = new mongoose.Types.ObjectId(userId);
     const hashedOtp = await bcrypt.hash(otp, 10);
 
-    await Otp.deleteMany({ email, organizationId });
+    let before;
+    try {
+      before = await Otp.findOneAndUpdate(
+        {
+          _id,
+          attempts: { $lt: MAX_ATTEMPTS },
+          $or: [{ createdAt: { $lte: new Date(Date.now() - COOLDOWN_MS) } }, { userId: { $ne: account } }],
+        },
+        {
+          $set: { otp: hashedOtp, createdAt: new Date(), userId: account, onModel, email, organizationId },
+          $setOnInsert: { attempts: 0 },
+        },
+        { upsert: true, returnDocument: 'before' }
+      );
+    } catch (error: any) {
+      if (error?.code !== 11000) throw error;
+      return { success: false, message: await waitMessage(_id) };
+    }
 
-    await Otp.create({
-      email,
-      otp: hashedOtp,
-      attempts: 0,
-      userId: new mongoose.Types.ObjectId(userId),
-      onModel,
-      organizationId,
-      createdAt: new Date()
-    });
-
-    const org = await Organization.findById(organizationId);
-    const orgName = org ? org.name : "Secure Portal";
-
-    const mailOptions = {
-      from: mailFrom(orgName),
-      to: email,
-      subject: "Your Login Verification Code",
-      html: getEmailTemplate(otp, false, 0, escapeHtml(orgName), org ? emailLoginGuide(org.slug, org.username || org.slug) : ''),
-    };
-
-    await sendMail(mailOptions);
-
+    await emailCode(email, organizationId, otp, Boolean(before), before?.attempts ?? 0);
     return { success: true, message: "OTP sent successfully" };
 
   } catch (error) {
@@ -141,13 +150,13 @@ export const verifyOtp = async (
     }
 
     const otpDoc = await Otp.findOneAndUpdate(
-      { email, organizationId, attempts: { $lt: MAX_ATTEMPTS } },
+      { _id: otpId(organizationId, email), attempts: { $lt: MAX_ATTEMPTS } },
       { $inc: { attempts: 1 } },
       { returnDocument: 'after' }
     );
 
     if (!otpDoc) {
-      return await Otp.exists({ email, organizationId })
+      return await Otp.exists({ _id: otpId(organizationId, email) })
         ? { success: false, message: LOCKED_MESSAGE }
         : { success: false, message: "OTP expired or not found" };
     }
@@ -163,7 +172,7 @@ export const verifyOtp = async (
         : { success: false, message: LOCKED_MESSAGE };
     }
 
-    const used = await Otp.deleteOne({ _id: otpDoc._id });
+    const used = await Otp.deleteOne({ _id: otpDoc._id, otp: otpDoc.otp });
     if (used.deletedCount === 0) {
       return { success: false, message: "OTP expired or not found" };
     }
@@ -179,49 +188,22 @@ export const resendOtp = async (email: string, organizationId: string) => {
   try {
     if (!email) throw new Error("Email is required");
 
-    const existingOtp = await Otp.findOne({ email, organizationId });
-
-    if (!existingOtp) {
-      return {
-        success: false,
-        message: "OTP expired. Please login again."
-      };
-    }
-
-    if (existingOtp.attempts >= MAX_ATTEMPTS) {
-      return {
-        success: false,
-        message: LOCKED_MESSAGE
-      };
-    }
-
-    const elapsed = Date.now() - existingOtp.createdAt.getTime();
-    if (elapsed < COOLDOWN_MS) {
-      return {
-        success: false,
-        message: `Please wait ${Math.ceil((COOLDOWN_MS - elapsed) / 1000)} seconds before resending`,
-      };
-    }
-
+    const _id = otpId(organizationId, email);
     const otp = newCode();
-    const hashedOtp = await bcrypt.hash(otp, 10);
+    const updated = await Otp.findOneAndUpdate(
+      { _id, attempts: { $lt: MAX_ATTEMPTS }, createdAt: { $lte: new Date(Date.now() - COOLDOWN_MS) } },
+      { $set: { otp: await bcrypt.hash(otp, 10), createdAt: new Date() } },
+      { returnDocument: 'after' }
+    );
 
-    existingOtp.otp = hashedOtp;
-    existingOtp.createdAt = new Date();
+    if (!updated) {
+      return {
+        success: false,
+        message: await Otp.exists({ _id }) ? await waitMessage(_id) : "OTP expired. Please login again."
+      };
+    }
 
-    await existingOtp.save();
-
-    const org = await Organization.findById(organizationId);
-    const orgName = org ? org.name : "Secure Portal";
-
-    const mailOptions = {
-      from: mailFrom(orgName),
-      to: email,
-      subject: "Your New Verification Code",
-      html: getEmailTemplate(otp, true, existingOtp.attempts, escapeHtml(orgName), org ? emailLoginGuide(org.slug, org.username || org.slug) : ''),
-    };
-
-    await sendMail(mailOptions);
+    await emailCode(email, organizationId, otp, true, updated.attempts);
 
     return { success: true, message: "OTP resent successfully" };
 

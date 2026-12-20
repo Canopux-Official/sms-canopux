@@ -10,7 +10,8 @@ import rateLimit, { ipKeyGenerator } from 'express-rate-limit';
 import cookieParser from 'cookie-parser';
 import jwt from 'jsonwebtoken';
 import connectDB from './config/db';
-import { hideServerErrors, rejectOperators } from './middlewares/requestSafety';
+import { hideServerErrors, rejectOperators, rejectUnsafeLinks } from './middlewares/requestSafety';
+import { oneAtATime } from './utils/lock';
 
 import authRoutes from './routes/auth/auth';
 import adminStudentRoutes from './routes/admin/admin.student';
@@ -65,6 +66,7 @@ app.use(cookieParser());
 app.use(express.json({ limit: '1mb' }));
 app.use(hideServerErrors);
 app.use(rejectOperators);
+app.use(rejectUnsafeLinks);
 
 const signedInUser = (req: Request): string | null => {
   const token = req.headers.authorization?.replace(/^Bearer /, '');
@@ -109,7 +111,7 @@ app.get('/landingPage', resolveTenant, (req: Request, res: Response) => {
 });
 
 app.get('/institute/:code', findInstitute);
-app.post('/demo-requests', bookDemo);
+app.post('/demo-requests', oneAtATime((req) => `demo:${String(req.body?.phone).slice(-10)}`), bookDemo);
 
 app.use('/auth', authRoutes);
 
