@@ -7,7 +7,6 @@ interface Stat { target: number; suffix: string; divisor: number; label: string 
 interface HeroProps {
   orgName?: string
   data?: { heading?: React.ReactNode; subheading?: string; stats?: Stat[]; image?: string } | null
-  /** Links to the sections this page really has. */
   sections: string[]
 }
 
@@ -17,7 +16,6 @@ export default function Hero({ data, orgName = 'our institute', sections }: Hero
 
   return (
     <Box id="hero" component="section" sx={{ position: 'relative', bgcolor: DEEP, color: '#fff', overflow: 'hidden' }}>
-      {/* The photo fills the right side up to the edge of the screen; on phones it sits below the text */}
       {image && (
         <Box
           component="img"

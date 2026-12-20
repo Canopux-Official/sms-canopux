@@ -1,11 +1,3 @@
-/**
- * Search and sharing details for one institute's public website.
- *
- * Used twice: by middleware.ts, so that crawlers and WhatsApp previews get finished tags without
- * running the app, and by components/SEO.tsx in the browser. Keep this file free of DOM and React.
- */
-
-/** Institutes live at <slug>.INSTITUTE_DOMAIN. The server and master admin have their own copy. */
 export const INSTITUTE_DOMAIN = 'vidyorbit.canopux.org';
 
 export interface SeoOrg {
@@ -41,7 +33,6 @@ export interface Seo {
   jsonLd?: object;
 }
 
-/** Returns '' when the host is not an institute address. */
 export function slugFromHost(host: string): string {
   const name = host.toLowerCase().split(':')[0];
   if (!name.endsWith(`.${INSTITUTE_DOMAIN}`)) return '';
@@ -60,7 +51,6 @@ function shorten(text: string, max: number): string {
   return `${cut.slice(0, Math.max(cut.lastIndexOf(' '), max / 2)).replace(/[\s,.;:|]+$/, '')}…`;
 }
 
-/** A page with nothing but its name looks the same for every institute, so it stays out of Google. */
 export function hasOwnContent(data?: SeoContent | null): boolean {
   return Boolean(
     data &&
@@ -105,7 +95,6 @@ export function landingSeo(org: SeoOrg, data?: SeoContent | null): Seo {
     url,
     image,
     icon: webUrl(org.branding?.faviconUrl) ?? logo,
-    // The demo institute is made up, so it stays out of search results
     index: org.slug !== 'demo-institute' && hasOwnContent(data),
     jsonLd: {
       '@context': 'https://schema.org',
@@ -129,7 +118,6 @@ export function landingSeo(org: SeoOrg, data?: SeoContent | null): Seo {
   };
 }
 
-/** Login pages are the same everywhere, so they are never listed. */
 export function loginSeo(org: SeoOrg): Seo {
   const landing = landingSeo(org);
   return {
@@ -145,7 +133,6 @@ export function loginSeo(org: SeoOrg): Seo {
 const ENTITIES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 const escape = (text: string) => text.replace(/[&<>"']/g, (c) => ENTITIES[c]);
 
-/** The tags as HTML. Everything here comes from what institutes type, so all of it is escaped. */
 export function renderHead(seo: Seo): string {
   const meta = (kind: 'name' | 'property', key: string, value?: string) =>
     value ? `<meta data-seo ${kind}="${key}" content="${escape(value)}">` : '';

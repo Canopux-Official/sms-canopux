@@ -1,7 +1,3 @@
-// server/src/controllers/platform/planController.ts
-//
-// Plans are reusable templates. Creating/editing a plan never touches organizations that already
-// bought it — their Subscription holds a snapshot — so edits only affect FUTURE assignments.
 import { Request, Response } from 'express';
 import mongoose from 'mongoose';
 import Plan from '../../models/Plan';
@@ -17,15 +13,14 @@ interface ParsedPlan {
     minStudents: number;
     maxStudents: number | null;
     durationDays: number;
-    pricingModel: 'fixed'; // legacy column — every plan is saved as 'fixed' now
-    price: number; // the ONE-TIME fee
-    monthlyMaintenance: number; // the fixed MONTHLY maintenance charge
-    pricePerStudent: 0; // legacy column — per-student pricing can no longer be created
-    monthlyPrice: number; // mirrors monthlyMaintenance
+    pricingModel: 'fixed';
+    price: number;
+    monthlyMaintenance: number;
+    pricePerStudent: 0;
+    monthlyPrice: number;
     currency: string;
 }
 
-/** Merges the request body over an existing plan (or defaults) and validates the result. */
 const parsePlanInput = (body: any, existing?: any): { error?: string; data?: ParsedPlan } => {
     const base = normalizePlan(existing || {});
     const has = (k: string) => body[k] !== undefined;
@@ -52,8 +47,6 @@ const parsePlanInput = (body: any, existing?: any): { error?: string; data?: Par
         return { error: 'Duration must be a whole number of days between 1 and 3650' };
     }
 
-    // The only plan shape is: one-time fee + fixed monthly maintenance. Any other pricing scheme
-    // (e.g. per-student) is rejected outright rather than silently ignored.
     if (body.pricingModel !== undefined && body.pricingModel !== 'fixed') {
         return { error: 'Only one pricing scheme is supported: a one-time fee plus a fixed monthly maintenance charge' };
     }
@@ -84,11 +77,6 @@ const parsePlanInput = (body: any, existing?: any): { error?: string; data?: Par
     };
 };
 
-/**
- * Which institutes are "actively on" each plan: organizations whose current plan it is, plus
- * organizations holding a live (status 'active') subscription for it. Cancelled organizations don't count.
- * Used for both the Institutes column and the delete guard so the two can never disagree.
- */
 const getActiveOrganizationsByPlan = async (planIds?: any[]): Promise<Map<string, { id: string; name: string }[]>> => {
     const planFilter = planIds ? { $in: planIds } : { $ne: null };
 
@@ -120,7 +108,6 @@ const getActiveOrganizationsByPlan = async (planIds?: any[]): Promise<Map<string
     return out;
 };
 
-// GET /platform/plans
 export const listPlans = async (_req: Request, res: Response) => {
     try {
         const plans: any[] = await Plan.find({}).sort({ minStudents: 1, createdAt: 1 }).lean();
@@ -136,7 +123,6 @@ export const listPlans = async (_req: Request, res: Response) => {
     }
 };
 
-// POST /platform/plans
 export const createPlan = async (req: Request, res: Response) => {
     try {
         const parsed = parsePlanInput(req.body || {});
@@ -154,7 +140,6 @@ export const createPlan = async (req: Request, res: Response) => {
     }
 };
 
-// PATCH /platform/plans/:id
 export const updatePlan = async (req: Request, res: Response) => {
     try {
         const id = String(req.params.id);
@@ -181,9 +166,6 @@ export const updatePlan = async (req: Request, res: Response) => {
     }
 };
 
-// DELETE /platform/plans/:id
-// Allowed only when no (non-cancelled) institute is currently on the plan. Past purchases are safe:
-// every Subscription and Invoice keeps its own snapshot of the plan, so history is unaffected.
 export const deletePlan = async (req: Request, res: Response) => {
     try {
         const id = String(req.params.id);

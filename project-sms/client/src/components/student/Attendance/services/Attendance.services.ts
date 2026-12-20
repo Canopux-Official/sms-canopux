@@ -1,6 +1,3 @@
-// services/attendanceService.ts
-
-
 import { getAuthHeaders } from "../../../../utils/authHeader";
 import type { ApiResponse } from "../types";
 
@@ -9,9 +6,6 @@ const API_BASE_URL = import.meta.env.VITE_SERVER_LINK || 'http://localhost:5173'
 
 
 export const attendanceService = {
-    /**
-     * Get yearly attendance data
-     */
     getYearlyAttendance: async (year: number): Promise<ApiResponse> => {
         try {
 
@@ -34,9 +28,6 @@ export const attendanceService = {
         }
     },
 
-    /**
-     * Get available years
-     */
     getAvailableYears: async (): Promise<{ success: boolean; data: { years: number[]; currentYear: number } }> => {
         try {
 

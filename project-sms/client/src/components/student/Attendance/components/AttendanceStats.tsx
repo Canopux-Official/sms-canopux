@@ -1,5 +1,3 @@
-// components/AttendanceStats.tsx
-
 import React from 'react';
 import { Box, Paper, Typography } from '@mui/material';
 import type { OverallStats } from '../types';
@@ -32,7 +30,6 @@ const AttendanceStats: React.FC<AttendanceStatsProps> = ({ stats }) => {
         Attendance Summary
       </Typography>
 
-      {/* Flex Container for Stats */}
       <Box 
         sx={{ 
           display: 'flex',
@@ -41,14 +38,13 @@ const AttendanceStats: React.FC<AttendanceStatsProps> = ({ stats }) => {
           justifyContent: 'space-between',
         }}
       >
-        {/* Total Days */}
         <Box 
           sx={{ 
-            flex: '1 1 calc(50% - 8px)', // 50% width on mobile (2 per row)
+            flex: '1 1 calc(50% - 8px)',
             minWidth: '120px',
             textAlign: 'center',
             '@media (min-width: 600px)': {
-              flex: '1 1 calc(25% - 12px)', // 25% width on desktop (4 per row)
+              flex: '1 1 calc(25% - 12px)',
             }
           }}
         >
@@ -75,7 +71,6 @@ const AttendanceStats: React.FC<AttendanceStatsProps> = ({ stats }) => {
           </Typography>
         </Box>
 
-        {/* Present */}
         <Box 
           sx={{ 
             flex: '1 1 calc(50% - 8px)',
@@ -109,7 +104,6 @@ const AttendanceStats: React.FC<AttendanceStatsProps> = ({ stats }) => {
           </Typography>
         </Box>
 
-        {/* Absent */}
         <Box 
           sx={{ 
             flex: '1 1 calc(50% - 8px)',
@@ -143,7 +137,6 @@ const AttendanceStats: React.FC<AttendanceStatsProps> = ({ stats }) => {
           </Typography>
         </Box>
 
-        {/* Percentage */}
         <Box 
           sx={{ 
             flex: '1 1 calc(50% - 8px)',

@@ -1,8 +1,3 @@
-// project-sms/client/src/pages/admin/AdminBilling.tsx
-//
-// The institute's own read-only view of its plan, subscription history, and invoices —
-// mirrors what the platform admin sees for this org, minus anything editable. Superadmin
-// only (gated both here and server-side in billingController.ts).
 import PageTitle from '../../components/PageTitle';
 import { SUPPORT } from '../../utils/support';
 import { useState, type ReactNode } from 'react';

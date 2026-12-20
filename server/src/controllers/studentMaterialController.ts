@@ -1,8 +1,8 @@
-
-import express, { Response } from 'express'
+import { Response } from 'express'
 import { AuthRequest } from '../middlewares/verifyAuth';
 import Student from '../models/Student';
 import Material from '../models/Material';
+import { pageParams } from '../utils/parseInput';
 
 
 const showClass = async (req: AuthRequest, res: Response) => {
@@ -12,7 +12,7 @@ const showClass = async (req: AuthRequest, res: Response) => {
 
         const student = await Student.findOne({ _id: studentId, organizationId })
             .populate('targetExams', 'name _id')
-            .populate('stream', 'name _id');   // Populate stream with name and _id
+            .populate('stream', 'name _id');
 
         if (!student) {
             return res.status(404).json({
@@ -28,42 +28,33 @@ const showClass = async (req: AuthRequest, res: Response) => {
             });
         }
 
-        const targetExams = student.targetExams; // This will be an array of populated objects
-        const stream = student.stream;           // This will be a populated object
+        const targetExams = student.targetExams;
+        const stream = student.stream;
         const className = student.currentClass;
-
-        console.log(targetExams, stream, className);
 
         const allClasses = [];
 
-        // Iterate through each target exam
         for (const exam of targetExams) {
-            // Build the query object based on whether stream exists
             const query: any = {
-                targetExam: exam._id,    // Always use the targetExam ObjectId
-                classType: className,     // Always use the classType (className)
-                isActive: true,           // Only fetch active materials
+                targetExam: exam._id,
+                classType: className,
+                isActive: true,
                 organizationId
             };
 
-            // If stream exists, include it in the query
             if (stream) {
-                query.stream = stream._id; // Use stream ObjectId if available
+                query.stream = stream._id;
             }
 
-            // Query using ObjectId references
             const classesMaterial = await Material.findOne(query)
-                .populate('targetExam', 'name _id')  // Populate to return full details
-                .populate('stream', 'name _id');     // Populate to return full details
+                .populate('targetExam', 'name _id')
+                .populate('stream', 'name _id');
 
             if (classesMaterial) {
                 allClasses.push(classesMaterial);
             }
         }
 
-        console.log(allClasses)
-
-        // Return the classes with populated data
         return res.status(200).json({
             message: "Fetched Successfully",
             success: true,
@@ -76,7 +67,7 @@ const showClass = async (req: AuthRequest, res: Response) => {
         });
 
     } catch (error) {
-        console.log("Error in showClass:", error);
+        console.error("Error in showClass:", error);
         res.status(500).json({
             message: 'Server Error',
             success: false
@@ -92,7 +83,6 @@ const findByParentId = async (req: AuthRequest, res: Response) => {
             return res.status(400).json({ message: 'Parent ID is required', success: false });
         }
 
-        // Only fetch active materials
         const materials = await Material.find({
             parentId: parentId,
             isActive: true,
@@ -105,7 +95,7 @@ const findByParentId = async (req: AuthRequest, res: Response) => {
             data: materials
         });
     } catch (error) {
-        console.log("Error in findByParentId:", error);
+        console.error("Error in findByParentId:", error);
         res.status(500).json({ message: 'Server Error', success: false });
     }
 }
@@ -144,62 +134,48 @@ const getRecentMaterials = async (req: AuthRequest, res: Response) => {
             });
         }
 
-        // Build the query object based on whether stream exists
         const query: any = {
             classType: currentClass,
-            targetExam: { $in: targetExams }, // Match any of the student's target exams
+            targetExam: { $in: targetExams },
             type: 'file',
             fileDetails: { $exists: true, $ne: [] },
-            isActive: true, // Only fetch active materials
+            isActive: true,
             organizationId
         };
 
-        // If stream exists, include it in the query
         if (stream) {
             query.stream = stream;
         }
 
-        // Find all materials that:
-        // 1. Match the student's class
-        // 2. Match the student's stream (if stream exists)
-        // 3. Match ANY of the student's target exams
-        // 4. Are files (not folders)
-        // 5. Have fileDetails (actual files uploaded)
-        // 6. Are active
         const materials = await Material.find(query)
-            .sort({ updatedAt: -1 }) // Sort by most recently updated
-            .limit(Number(limit))
+            .sort({ updatedAt: -1 })
+            .limit(pageParams(1, limit).limitNum)
             .select('heading description fileDetails path updatedAt createdAt tags targetExam subject')
             .populate('targetExam', 'name')
-            .populate('subject', 'name'); // Populate subject as well
+            .populate('subject', 'name');
 
-        // Transform the data to include file-specific information
         const recentMaterials = materials.map(material => {
-            // Get display heading (from subject or manual heading)
             const displayHeading = (material as any).subject
                 ? (material as any).subject.name
                 : material.heading;
 
-            // Build the breadcrumb from path
             const breadcrumbParts = [
                 ...(material.path || []).map(p => p.heading),
                 displayHeading
             ];
 
-            // Get subject from the path (usually first item after root class)
             const subject = material.path && material.path.length > 0
-                ? material.path[1]?.heading || 'General' // Index 1 because 0 is the class
+                ? material.path[1]?.heading || 'General'
                 : 'General';
 
-            // Determine if this was added today, yesterday, or earlier
             const now = new Date();
             const updatedDate = new Date(material.updatedAt);
             const createdDate = new Date(material.createdAt);
-            const diffTime = Math.abs(now.getTime() - updatedDate.getTime());
-            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+            const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+            const diffDays = Math.round((startOfDay(now) - startOfDay(updatedDate)) / (1000 * 60 * 60 * 24));
 
             let timeLabel = '';
-            const wasJustCreated = Math.abs(createdDate.getTime() - updatedDate.getTime()) < 60000; // Within 1 minute
+            const wasJustCreated = Math.abs(createdDate.getTime() - updatedDate.getTime()) < 60000;
 
             if (diffDays === 0) {
                 timeLabel = wasJustCreated ? 'Added Today' : 'Updated Today';
@@ -241,12 +217,11 @@ const getRecentMaterials = async (req: AuthRequest, res: Response) => {
         });
 
     } catch (error) {
-        console.log("Error in getRecentMaterials:", error);
+        console.error("Error in getRecentMaterials:", error);
         res.status(500).json({ message: 'Server Error', success: false });
     }
 };
 
-// Get material statistics for dashboard
 const getMaterialStats = async (req: AuthRequest, res: Response) => {
     try {
         const userId = req.user?.id;
@@ -278,22 +253,19 @@ const getMaterialStats = async (req: AuthRequest, res: Response) => {
             });
         }
 
-        // Get counts for different time periods
         const now = new Date();
         const oneDayAgo = new Date(now.getTime() - 24 * 60 * 60 * 1000);
         const oneWeekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
 
-        // Build the base query object based on whether stream exists
         const baseQuery: any = {
             classType: currentClass,
             targetExam: { $in: targetExams },
             type: 'file',
             fileDetails: { $exists: true, $ne: [] },
-            isActive: true, // Only count active materials
+            isActive: true,
             organizationId
         };
 
-        // If stream exists, include it in the query
         if (stream) {
             baseQuery.stream = stream;
         }
@@ -321,7 +293,7 @@ const getMaterialStats = async (req: AuthRequest, res: Response) => {
         });
 
     } catch (error) {
-        console.log("Error in getMaterialStats:", error);
+        console.error("Error in getMaterialStats:", error);
         res.status(500).json({ message: 'Server Error', success: false });
     }
 };

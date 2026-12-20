@@ -1,169 +1,81 @@
 import { Response } from 'express';
 import { AuthRequest } from '../middlewares/verifyAuth';
 import Material from '../models/Material';
-import Stream from '../models/Stream'; // Import Stream model
-import TargetExam from '../models/TargetExam'; // Import TargetExam model
-import Subject from '../models/Subject'; // Import Subject model
+import Stream from '../models/Stream';
+import TargetExam from '../models/TargetExam';
+import Subject from '../models/Subject';
 import mongoose from 'mongoose';
+import { FOREIGN_REF_MESSAGE, ownsRefs } from '../utils/ownRefs';
+import { escapeRegex } from '../utils/parseInput';
 
-// Helper function to build full path
 const buildPath = async (parentId: string | null): Promise<Array<{ id: string, heading: string }>> => {
     if (!parentId) return [];
 
     const parent = await Material.findById(parentId).populate('subject');
-    console.log(parent)
     if (!parent) return [];
 
-    // Use subject.name if subject exists, otherwise use heading
     const parentHeading = parent.subject ? (parent.subject as any).name : parent.heading;
 
-    // Return parent's path + parent itself
     return [
         ...parent.path || [],
         { id: parent._id.toString(), heading: parentHeading }
     ];
 };
 
-// Helper function to update paths for all descendants when a parent's heading changes
-const updateDescendantPaths = async (nodeId: string, newHeading: string): Promise<void> => {
-    const node = await Material.findById(nodeId);
-    if (!node) return;
-
-    // Build the new path for this node
-    const newPath = node.parentId ? await buildPath(node.parentId.toString()) : [];
-
-    // Update this node's path
-    node.path = newPath;
-    await node.save();
-
-    // Find all direct children
-    const children = await Material.find({ parentId: nodeId });
-
-    // Recursively update each child's path
-    for (const child of children) {
-        // The child's new path should be: parent's path + parent
-        const childNewPath = [
-            ...newPath,
-            { id: node._id.toString(), heading: newHeading }
-        ];
-
-        child.path = childNewPath;
-        await child.save();
-
-        // Get child's heading (from subject or manual)
-        const childPopulated = await Material.findById(child._id).populate('subject', 'name');
-        const childHeading = childPopulated?.subject ? (childPopulated.subject as any).name : child.heading;
-
-        // Recursively update grandchildren
-        await updateDescendantPaths(child._id.toString(), childHeading);
-    }
+const existingIds = async (model: mongoose.Model<any>, ids: any[]): Promise<Set<string>> => {
+    if (ids.length === 0) return new Set();
+    const docs = await model.find({ _id: { $in: ids } }).select('_id').lean();
+    return new Set(docs.map((d: any) => String(d._id)));
 };
 
-// Helper function to check if referenced documents exist and update isActive
-const checkAndUpdateIsActive = async (materialId: string): Promise<boolean> => {
-    const material = await Material.findById(materialId);
-    if (!material) return false;
+const refreshActive = async (materials: any[], organizationId: any): Promise<Map<string, boolean>> => {
+    const idOf = (ref: any) => (ref ? String(ref._id ?? ref) : '');
+    const roots = materials.filter((m) => !m.parentId);
+    const children = materials.filter((m) => m.parentId);
+    const [streams, exams, subjects] = await Promise.all([
+        existingIds(Stream, roots.map((m) => idOf(m.stream)).filter(Boolean)),
+        existingIds(TargetExam, roots.map((m) => idOf(m.targetExam)).filter(Boolean)),
+        existingIds(Subject, children.map((m) => idOf(m.subject)).filter(Boolean)),
+    ]);
+    const found = (ref: any, ids: Set<string>) => !ref || ids.has(idOf(ref));
 
-    let isActive = true;
+    const active = new Map<string, boolean>(materials.map((m) => [
+        String(m._id),
+        m.parentId ? found(m.subject, subjects) : found(m.stream, streams) && found(m.targetExam, exams),
+    ]));
 
-    // Check if it's a root folder (no parentId)
-    const isRootFolder = !material.parentId;
+    const changedTo = (value: boolean) =>
+        materials.filter((m) => m.isActive !== value && active.get(String(m._id)) === value).map((m) => m._id);
+    const turnedOn = changedTo(true);
+    const turnedOff = changedTo(false);
 
-    if (isRootFolder) {
-        // For root folders, check stream and targetExam
-        if (material.stream) {
-            const streamExists = await Stream.findById(material.stream);
-            if (!streamExists) {
-                isActive = false;
-            }
-        }
-
-        if (material.targetExam) {
-            const targetExamExists = await TargetExam.findById(material.targetExam);
-            if (!targetExamExists) {
-                isActive = false;
-            }
-        }
-    } else {
-        // For subfolders, check subject
-        if (material.subject) {
-            const subjectExists = await Subject.findById(material.subject);
-            if (!subjectExists) {
-                isActive = false;
-            }
-        }
+    if (turnedOn.length > 0) {
+        await Material.updateMany({ _id: { $in: turnedOn }, organizationId }, { $set: { isActive: true, inactiveSince: null } });
     }
-
-    // Update isActive field if it changed
-    if (material.isActive !== isActive) {
-        material.isActive = isActive;
-
-        // If marked as inactive, set inactiveSince timestamp
-        if (!isActive && !material.inactiveSince) {
-            material.inactiveSince = new Date();
-        } else if (isActive) {
-            material.inactiveSince = undefined as unknown as Date;
-        }
-
-        await material.save();
+    if (turnedOff.length > 0) {
+        await Material.updateMany(
+            { organizationId, isActive: true, $or: [{ _id: { $in: turnedOff } }, { 'path.id': { $in: turnedOff.map(String) } }] },
+            { $set: { isActive: false, inactiveSince: new Date() } }
+        );
     }
-
-    return isActive;
+    return active;
 };
 
-// Helper function to recursively mark descendants as inactive
-const markDescendantsInactive = async (parentId: string): Promise<void> => {
-    const children = await Material.find({ parentId });
+const cleanupInactiveMaterials = async (organizationId?: string): Promise<void> => {
+    const threeMonthsAgo = new Date();
+    threeMonthsAgo.setMonth(threeMonthsAgo.getMonth() - 3);
 
-    for (const child of children) {
-        if (child.isActive) {
-            child.isActive = false;
-            if (!child.inactiveSince) {
-                child.inactiveSince = new Date();
-            }
-            await child.save();
+    const old = await Material.find({
+        isActive: false,
+        inactiveSince: { $lte: threeMonthsAgo },
+        ...(organizationId ? { organizationId } : {})
+    }).select('organizationId').lean();
 
-            // Recursively mark grandchildren
-            await markDescendantsInactive(child._id.toString());
-        }
-    }
-};
-
-// Function to clean up inactive materials older than 3 months
-const cleanupInactiveMaterials = async (): Promise<void> => {
-    try {
-        const threeMonthsAgo = new Date();
-        threeMonthsAgo.setMonth(threeMonthsAgo.getMonth() - 3);
-
-        const inactiveMaterials = await Material.find({
-            isActive: false,
-            inactiveSince: { $lte: threeMonthsAgo }
+    for (const material of old) {
+        await Material.deleteMany({
+            organizationId: material.organizationId,
+            $or: [{ _id: material._id }, { 'path.id': String(material._id) }]
         });
-
-        for (const material of inactiveMaterials) {
-            // Delete all descendants first
-            await deleteDescendants(material._id.toString());
-
-            // Delete the material itself
-            await Material.findByIdAndDelete(material._id);
-        }
-
-        console.log(`Cleaned up ${inactiveMaterials.length} inactive materials`);
-    } catch (error) {
-        console.error('Error in cleanupInactiveMaterials:', error);
-    }
-};
-
-// Helper function to delete all descendants
-const deleteDescendants = async (parentId: string): Promise<void> => {
-    const children = await Material.find({ parentId });
-
-    for (const child of children) {
-        // Recursively delete grandchildren
-        await deleteDescendants(child._id.toString());
-
-        // Delete the child
-        await Material.findByIdAndDelete(child._id);
     }
 };
 
@@ -175,6 +87,10 @@ const createClassId = async (req: AuthRequest, res: Response) => {
         const { className, targetExam, stream } = req.body;
 
         const validStream = isValidObjectId(stream) ? stream : null;
+
+        if (!await ownsRefs(organizationId, { streams: validStream, targetExams: targetExam })) {
+            return res.status(400).json({ message: FOREIGN_REF_MESSAGE, success: false });
+        }
 
         const findExisting = await Material.findOne({
             classType: className,
@@ -197,25 +113,20 @@ const createClassId = async (req: AuthRequest, res: Response) => {
             stream: validStream,
             parentId: null,
             heading: `Class ${className}`,
-            path: [], // Root level has empty path
-            isActive: true, // Default is true
+            path: [],
+            isActive: true,
             organizationId
         });
         const savedClass = await newClass.save();
 
-        // Check and update isActive status
-        await checkAndUpdateIsActive(savedClass._id.toString());
-
-        // Fetch updated material
-        const updatedClass = await Material.findById(savedClass._id);
 
         return res.status(201).json({
             message: 'Class Created Successfully',
             success: true,
-            data: updatedClass
+            data: savedClass
         });
     } catch (error) {
-        console.log("Error in createClassId:", error);
+        console.error("Error in createClassId:", error);
         res.status(500).json({ message: 'Server Error', success: false });
     }
 }
@@ -233,7 +144,6 @@ const createSubFolder = async (req: AuthRequest, res: Response) => {
             });
         }
 
-        // Check if parent is active
         if (!parent.isActive) {
             return res.status(400).json({
                 message: 'Cannot create subfolder under inactive parent',
@@ -250,7 +160,10 @@ const createSubFolder = async (req: AuthRequest, res: Response) => {
             });
         }
 
-        // Build the full path
+        if (!await ownsRefs(organizationId, { subjects: subject })) {
+            return res.status(400).json({ message: FOREIGN_REF_MESSAGE, success: false });
+        }
+
         const fullPath = await buildPath(parentId as any);
 
         const newSubMaterial = new Material({
@@ -268,19 +181,14 @@ const createSubFolder = async (req: AuthRequest, res: Response) => {
             type,
             fileId,
             path: fullPath,
-            isActive: true, // Default is true
+            isActive: true,
             organizationId
         });
 
         const savedSubMaterial = await newSubMaterial.save();
 
-        // Check and update isActive status
-        await checkAndUpdateIsActive(savedSubMaterial._id.toString());
-
-        // Populate subject to get the name for response
         const populatedMaterial = await Material.findById(savedSubMaterial._id).populate('subject', 'name');
 
-        // Determine display heading
         const displayHeading = populatedMaterial?.subject
             ? (populatedMaterial.subject as any).name
             : savedSubMaterial.heading;
@@ -293,7 +201,7 @@ const createSubFolder = async (req: AuthRequest, res: Response) => {
         });
 
     } catch (error) {
-        console.log("Error in createSubFolder:", error);
+        console.error("Error in createSubFolder:", error);
         res.status(500).json({ message: 'Server Error', success: false });
     }
 }
@@ -309,20 +217,10 @@ const findByParentId = async (req: AuthRequest, res: Response) => {
             });
         }
 
-        // Find materials and populate subject
         const materials = await Material.find({ parentId: parentId, organizationId }).populate('subject', 'name');
 
-        // Check and update isActive for each material
-        for (const material of materials) {
-            await checkAndUpdateIsActive(material._id.toString());
-        }
-
-        // Fetch updated materials and filter only active ones
-        const updatedMaterials = await Material.find({
-            parentId: parentId,
-            isActive: true,
-            organizationId
-        }).populate('subject', 'name');
+        const active = await refreshActive(materials, organizationId);
+        const updatedMaterials = materials.filter((m) => active.get(String(m._id)));
 
         return res.status(200).json({
             message: 'Materials fetched successfully',
@@ -330,7 +228,7 @@ const findByParentId = async (req: AuthRequest, res: Response) => {
             data: updatedMaterials
         });
     } catch (error) {
-        console.log("Error in findByParentId:", error);
+        console.error("Error in findByParentId:", error);
         res.status(500).json({ message: 'Server Error', success: false });
     }
 }
@@ -354,7 +252,7 @@ const deleteSubFolder = async (req: AuthRequest, res: Response) => {
             });
         }
 
-        const childFolders = await Material.find({ parentId: id, type: 'folder' });
+        const childFolders = await Material.find({ parentId: id, type: 'folder', organizationId });
 
         if (childFolders.length > 0) {
             return res.status(400).json({
@@ -363,10 +261,7 @@ const deleteSubFolder = async (req: AuthRequest, res: Response) => {
             });
         }
 
-        // Files are just links now (Google Drive, Dropbox, or anywhere else the
-        // admin pasted a URL) — nothing external to clean up, so we can delete
-        // the file records and the folder itself directly.
-        await Material.deleteMany({ parentId: id, type: 'file' });
+        await Material.deleteMany({ parentId: id, type: 'file', organizationId });
         await Material.findByIdAndDelete(id);
 
         return res.status(200).json({
@@ -374,7 +269,7 @@ const deleteSubFolder = async (req: AuthRequest, res: Response) => {
             success: true
         });
     } catch (error) {
-        console.log("Error in deleteSubFolder:", error);
+        console.error("Error in deleteSubFolder:", error);
         return res.status(500).json({ message: 'Server Error', success: false });
     }
 };
@@ -402,24 +297,22 @@ const updateSubFolder = async (req: AuthRequest, res: Response) => {
 
         const { heading, description, fileDetails, referenceDetails, tags, lastDate, type, targetExam, stream, classType, subject } = req.body;
 
-        // Check if this is a root folder (no parentId)
+        if (!await ownsRefs(organizationId, { streams: stream, targetExams: targetExam, subjects: subject })) {
+            return res.status(400).json({ message: FOREIGN_REF_MESSAGE, success: false });
+        }
+
         const isRootFolder = !folder.parentId;
 
-        // Get old heading for comparison
         const oldHeading = folder.subject ? (folder.subject as any).name : folder.heading;
 
-        // Update folder fields
         if (isRootFolder) {
-            // For root folders, heading is derived from classType
             if (classType && classType !== folder.classType) {
                 folder.heading = `Class ${classType}`;
             }
         } else {
-            // For subfolders, update subject and heading
             folder.subject = subject !== undefined ? subject : folder.subject;
             folder.heading = heading !== undefined ? heading : folder.heading;
 
-            // Validate: Either subject OR heading must be present
             if (!folder.subject && !folder.heading) {
                 return res.status(400).json({
                     message: 'Either subject or heading is required',
@@ -440,26 +333,20 @@ const updateSubFolder = async (req: AuthRequest, res: Response) => {
 
         const updatedFolder = await folder.save();
 
-        // Check and update isActive status
-        const isActive = await checkAndUpdateIsActive(updatedFolder._id.toString());
+        await refreshActive([updatedFolder], organizationId);
 
-        // If folder became inactive, mark all descendants as inactive
-        if (!isActive) {
-            await markDescendantsInactive(updatedFolder._id.toString());
-        }
-
-        // Populate subject after save
         const populatedFolder = await Material.findById(updatedFolder._id).populate('subject', 'name');
 
-        // Get new heading
         const newHeading = populatedFolder?.subject
             ? (populatedFolder.subject as any).name
             : updatedFolder.heading;
 
-        // If heading changed, update all descendant paths
         const headingChanged = oldHeading !== newHeading;
         if (headingChanged) {
-            await updateDescendantPaths(id as any, newHeading);
+            await Material.updateMany(
+                { organizationId, 'path.id': String(id) },
+                { $set: { 'path.$.heading': newHeading } }
+            );
         }
 
         return res.status(200).json({
@@ -474,7 +361,7 @@ const updateSubFolder = async (req: AuthRequest, res: Response) => {
         });
 
     } catch (error) {
-        console.log("Error in updateSubFolder:", error);
+        console.error("Error in updateSubFolder:", error);
         res.status(500).json({ message: 'Server Error', success: false });
     }
 };
@@ -484,18 +371,8 @@ const getAllClasses = async (req: AuthRequest, res: Response) => {
         const organizationId = req.user?.organizationId;
         const classes = await Material.find({ parentId: null, organizationId }).sort({ createdAt: -1 });
 
-        // Check and update isActive for each class
-        for (const classItem of classes) {
-            const wasActive = classItem.isActive;
-            const isActive = await checkAndUpdateIsActive(classItem._id.toString());
+        await refreshActive(classes, organizationId);
 
-            // If class became inactive, mark all descendants as inactive
-            if (wasActive && !isActive) {
-                await markDescendantsInactive(classItem._id.toString());
-            }
-        }
-
-        // Fetch updated classes and filter only active ones, with populated refs
         const activeClasses = await Material.find({
             parentId: null,
             isActive: true,
@@ -511,7 +388,7 @@ const getAllClasses = async (req: AuthRequest, res: Response) => {
             data: activeClasses
         });
     } catch (error) {
-        console.log("Error in getAllClasses:", error);
+        console.error("Error in getAllClasses:", error);
         res.status(500).json({ message: 'Server Error', success: false });
     }
 }
@@ -522,15 +399,16 @@ const getAllFiles = async (req: AuthRequest, res: Response) => {
 
         let query: any = {
             fileDetails: { $exists: true, $ne: [] },
-            isActive: true, // Only fetch files from active materials
+            isActive: true,
             organizationId: req.user?.organizationId
         };
 
         if (search && typeof search === 'string') {
+            const term = escapeRegex(search.slice(0, 100));
             query.$or = [
-                { heading: { $regex: search, $options: 'i' } },
-                { 'fileDetails.fileName': { $regex: search, $options: 'i' } },
-                { tags: { $regex: search, $options: 'i' } }
+                { heading: { $regex: term, $options: 'i' } },
+                { 'fileDetails.fileName': { $regex: term, $options: 'i' } },
+                { tags: { $regex: term, $options: 'i' } }
             ];
         }
 
@@ -553,12 +431,10 @@ const getAllFiles = async (req: AuthRequest, res: Response) => {
                 material.fileDetails.forEach((file: any) => {
                     if (file.fileName && file.uploadLink) {
                         if (!uniqueFilesMap.has(file.uploadLink)) {
-                            // Get display heading (from subject or manual heading)
                             const displayHeading = (material as any).subject
                                 ? (material as any).subject.name
                                 : material.heading;
 
-                            // Build breadcrumb from path
                             const breadcrumbParts = [
                                 ...(material.path || []).map(p => p.heading),
                                 displayHeading
@@ -592,21 +468,20 @@ const getAllFiles = async (req: AuthRequest, res: Response) => {
         });
 
     } catch (error) {
-        console.log("Error in getAllFiles:", error);
+        console.error("Error in getAllFiles:", error);
         res.status(500).json({ message: 'Server Error', success: false });
     }
 };
 
-// Endpoint to manually trigger cleanup (can be called by cron job)
 const triggerCleanup = async (req: AuthRequest, res: Response) => {
     try {
-        await cleanupInactiveMaterials();
+        await cleanupInactiveMaterials(req.user?.organizationId);
         return res.status(200).json({
             message: 'Cleanup completed successfully',
             success: true
         });
     } catch (error) {
-        console.log("Error in triggerCleanup:", error);
+        console.error("Error in triggerCleanup:", error);
         res.status(500).json({ message: 'Server Error', success: false });
     }
 };
@@ -620,5 +495,5 @@ export default {
     getAllClasses,
     getAllFiles,
     triggerCleanup,
-    cleanupInactiveMaterials // Export for use in cron job
+    cleanupInactiveMaterials
 };

@@ -1,13 +1,17 @@
-
 import { Response } from 'express';
 import { AuthRequest } from '../middlewares/verifyAuth';
 import Notice from '../models/Notice';
 import Student from '../models/Student';
+import { FOREIGN_REF_MESSAGE, ownsRefs } from '../utils/ownRefs';
 
-// Create Notice (Admin)
 const createNotice = async (req: AuthRequest, res: Response): Promise<void> => {
     try {
         const { heading, description, imageLink, tag, classType, streams, targetExams, isForAll } = req.body;
+
+        if (!await ownsRefs(req.user?.organizationId, { streams, targetExams })) {
+            res.status(400).json({ success: false, message: FOREIGN_REF_MESSAGE });
+            return;
+        }
 
         const noticeData = {
             heading,
@@ -23,11 +27,8 @@ const createNotice = async (req: AuthRequest, res: Response): Promise<void> => {
 
         const notice = await Notice.create(noticeData);
 
-        // Populate the created notice to return full data
         await notice.populate('streams');
         await notice.populate('targetExams');
-
-        // console.log('Created notice:', noticeData);
 
         res.status(201).json({
             success: true,
@@ -44,11 +45,15 @@ const createNotice = async (req: AuthRequest, res: Response): Promise<void> => {
     }
 };
 
-// Edit Notice (Admin)
 const editNotice = async (req: AuthRequest, res: Response): Promise<void> => {
     try {
         const { id } = req.params;
         const { heading, description, imageLink, tag, classType, streams, targetExams, isForAll } = req.body;
+
+        if (!await ownsRefs(req.user?.organizationId, { streams, targetExams })) {
+            res.status(400).json({ success: false, message: FOREIGN_REF_MESSAGE });
+            return;
+        }
 
         const notice = await Notice.findOne({ _id: id, organizationId: req.user?.organizationId });
 
@@ -60,14 +65,12 @@ const editNotice = async (req: AuthRequest, res: Response): Promise<void> => {
             return;
         }
 
-        // Update fields
         notice.heading = heading ?? notice.heading;
         notice.description = description ?? notice.description;
         notice.imageLink = imageLink ?? notice.imageLink;
         notice.tag = tag ?? notice.tag;
         notice.isForAll = isForAll ?? notice.isForAll;
 
-        // If isForAll is true, clear arrays
         if (notice.isForAll) {
             notice.classType = '';
             notice.streams = [];
@@ -80,7 +83,6 @@ const editNotice = async (req: AuthRequest, res: Response): Promise<void> => {
 
         await notice.save();
 
-        // Populate before sending response
         await notice.populate('streams');
         await notice.populate('targetExams');
 
@@ -99,7 +101,6 @@ const editNotice = async (req: AuthRequest, res: Response): Promise<void> => {
     }
 };
 
-// Delete Notice (Admin)
 const deleteNotice = async (req: AuthRequest, res: Response): Promise<void> => {
     try {
         const { id } = req.params;
@@ -127,7 +128,6 @@ const deleteNotice = async (req: AuthRequest, res: Response): Promise<void> => {
     }
 };
 
-// Get All Notices (Admin)
 const getAllNoticesAdmin = async (req: AuthRequest, res: Response): Promise<void> => {
     try {
         const notices = await Notice.find({ organizationId: req.user?.organizationId })
@@ -148,7 +148,6 @@ const getAllNoticesAdmin = async (req: AuthRequest, res: Response): Promise<void
     }
 };
 
-// Get Notices for Student (Student)
 const getNoticesForStudent = async (req: AuthRequest, res: Response): Promise<void> => {
     try {
         const userId = req.user?.id;
@@ -171,21 +170,14 @@ const getNoticesForStudent = async (req: AuthRequest, res: Response): Promise<vo
             return;
         }
 
-        // Build query to fetch relevant notices
         const query: any = {
             organizationId: req.user?.organizationId,
             $or: [
-                { isForAll: true }, // Notices for all students
+                { isForAll: true },
                 {
-                    // Match by class and target exams (stream optional)
-                    classType: student.currentClass,
-                    targetExams: { $in: student.targetExams }
-                },
-                {
-                    // Match by class, target exams, and stream (when stream exists)
                     classType: student.currentClass,
                     targetExams: { $in: student.targetExams },
-                    ...(student.stream && { streams: student.stream })
+                    $or: [{ streams: { $size: 0 } }, { streams: student.stream ?? null }]
                 }
             ]
         };
@@ -211,7 +203,6 @@ const getNoticesForStudent = async (req: AuthRequest, res: Response): Promise<vo
 };
 
 
-// Get Single Notice
 const getNoticeById = async (req: AuthRequest, res: Response): Promise<void> => {
     try {
         const { id } = req.params;

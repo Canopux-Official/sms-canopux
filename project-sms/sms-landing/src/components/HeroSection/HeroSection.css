@@ -1,4 +1,3 @@
-/* The board ends partway down the register, so the paper hangs over the edge. */
 .hero {
   padding: clamp(2.5rem, 5vw, 4.5rem) 0 0;
   background: linear-gradient(var(--board) calc(100% - 130px), var(--page) 0);

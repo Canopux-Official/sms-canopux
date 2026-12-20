@@ -1,7 +1,3 @@
-
-
-// useLocalStorage.ts
-
 import { useState, useEffect, useCallback } from 'react';
 import { localStorageService } from '../services/IndexedDBServices';
 import type { StudentWithDirtyFlag } from '../types';

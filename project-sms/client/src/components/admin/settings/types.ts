@@ -1,5 +1,3 @@
-// components/admin/Branding/types/types.ts
-
 export interface Branding {
     logoUrl: string;
     faviconUrl: string;
@@ -9,9 +7,9 @@ export interface Branding {
 }
 
 export interface BrandingData {
-    name: string;       // display name (NOT the legal name)
-    slug: string;       // read-only
-    subdomain: string;  // read-only
+    name: string;
+    slug: string;
+    subdomain: string;
     branding: Branding;
 }
 

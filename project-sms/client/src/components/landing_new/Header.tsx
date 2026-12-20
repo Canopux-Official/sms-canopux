@@ -18,7 +18,6 @@ const navItems = [
 interface HeaderProps {
   orgName?: string
   logoUrl?: string
-  /** Links to the sections this page really has, e.g. ['#hero', '#footer']. */
   sections: string[]
 }
 
@@ -60,7 +59,6 @@ export default function Header({ orgName, logoUrl, sections }: HeaderProps) {
 
   return (
     <>
-      {/* Clear over the dark top of the page, white once the page is scrolled */}
       <AppBar position="fixed" elevation={0} sx={{
         bgcolor: scrolled ? '#fff' : 'transparent',
         color: scrolled ? INK : '#fff',
@@ -70,7 +68,6 @@ export default function Header({ orgName, logoUrl, sections }: HeaderProps) {
         <Container maxWidth="lg">
           <Toolbar disableGutters sx={{ minHeight: { xs: 68, md: 76 }, gap: 2 }}>
             <Box sx={{ flexGrow: 1, minWidth: 0 }}>{brand}</Box>
-            {/* The dark plate keeps the links readable where the photo runs behind them */}
             <Box component="nav" aria-label="Main" sx={{
               display: { xs: 'none', md: 'flex' }, alignItems: 'center', gap: 0.5, p: 0.75, pl: 1.5, borderRadius: '16px',
               bgcolor: scrolled ? 'transparent' : 'rgba(11,32,33,0.82)',

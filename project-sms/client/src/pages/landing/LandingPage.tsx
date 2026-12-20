@@ -1,4 +1,3 @@
-// LandingPage.tsx
 import { useEffect, useState } from 'react';
 import { ThemeProvider, CssBaseline, Box, CircularProgress } from '@mui/material'
 import Header from '../../components/landing_new/Header';
@@ -88,7 +87,6 @@ const LandingPage = () => {
     );
   }
 
-  // Menus link only to what is on the page: empty sections are not shown.
   const sections = pageSections(data);
 
   return (

@@ -1,4 +1,3 @@
-/** Shown when a photo is missing or fails to load. Inline, so it never depends on another site. */
 export const NO_IMAGE =
   'data:image/svg+xml,' +
   encodeURIComponent(

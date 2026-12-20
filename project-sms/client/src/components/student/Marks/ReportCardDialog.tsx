@@ -45,10 +45,6 @@ interface ContentProps {
   onClose: () => void;
 }
 
-/**
- * Mounted only while the dialog is open, so every open starts from a clean
- * "loading" state and the generated image is released again on close.
- */
 const ReportCardContent: React.FC<ContentProps> = ({ mark, student, institute, onClose }) => {
   const [preview, setPreview] = useState<PreviewState>({ status: 'loading' });
   const [busy, setBusy] = useState<'pdf' | 'image' | null>(null);
@@ -263,7 +259,6 @@ const ReportCardDialog: React.FC<ReportCardDialogProps> = ({ open, mark, student
   }, []);
 
 
-  // Real organization details win over whatever the parent passed in
   const mergedInstitute: ReportInstitute = useMemo(
     () => ({
       ...DEFAULT_INSTITUTE,

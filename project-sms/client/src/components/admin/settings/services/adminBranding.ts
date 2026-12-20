@@ -1,4 +1,3 @@
-// components/admin/Branding/services/adminBranding.ts
 import axios from 'axios';
 
 import { getAuthHeaders } from '../../../../utils/authHeader';
@@ -13,7 +12,6 @@ const apiClient = axios.create({
     },
 });
 
-// Add auth token + org slug to every request
 apiClient.interceptors.request.use((config) => {
     const headers = getAuthHeaders();
     config.headers.Authorization = headers.Authorization;

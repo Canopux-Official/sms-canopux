@@ -1,9 +1,3 @@
-// server/src/controllers/billingController.ts
-//
-// The INSTITUTE's own read-only view of its billing: current plan + days remaining,
-// subscription history, monthly summary, and its own (issued/paid) invoices — mirrored in
-// project-sms/client under Settings/Billing. Restricted to superadmin: billing data (contact
-// info, amounts) is not something a regular admin with only e.g. 'students' permission should see.
 import { Response } from 'express';
 import { AuthRequest } from '../middlewares/verifyAuth';
 import Invoice from '../models/Invoice';
@@ -18,7 +12,6 @@ const requireSuperadmin = (req: AuthRequest, res: Response): boolean => {
     return true;
 };
 
-// GET /admin/billing/summary
 export const getBillingSummary = async (req: AuthRequest, res: Response) => {
     try {
         if (!requireSuperadmin(req, res)) return;
@@ -30,7 +23,6 @@ export const getBillingSummary = async (req: AuthRequest, res: Response) => {
     }
 };
 
-// GET /admin/billing/invoices — only finalized invoices; drafts are the platform admin's working copy
 export const listMyInvoices = async (req: AuthRequest, res: Response) => {
     try {
         if (!requireSuperadmin(req, res)) return;
@@ -45,7 +37,6 @@ export const listMyInvoices = async (req: AuthRequest, res: Response) => {
     }
 };
 
-// GET /admin/billing/invoices/:id/pdf
 export const downloadMyInvoicePdf = async (req: AuthRequest, res: Response) => {
     try {
         if (!requireSuperadmin(req, res)) return;

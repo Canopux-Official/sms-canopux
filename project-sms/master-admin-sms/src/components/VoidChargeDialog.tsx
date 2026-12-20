@@ -7,12 +7,9 @@ import { voidInvoice, type InvoiceSummary } from '../api/platformApiFunctions';
 
 interface VoidChargeDialogProps {
   open: boolean;
-  /** The ledger line the admin chose to void (null while closed). */
   invoice: InvoiceSummary | null;
   onClose: () => void;
-  /** Called after the charge is voided so the page can refresh every figure from the server. */
   onDone: () => Promise<void> | void;
-  /** Called when the server answers 401 so the page can log out. */
   onSessionExpired?: () => void;
 }
 

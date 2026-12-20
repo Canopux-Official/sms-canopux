@@ -1,4 +1,3 @@
-// Puts the finished page into dist/index.html so that it can be read before any script runs.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { html, jsonLd } from '../node_modules/.prerender/prerender.js';
 

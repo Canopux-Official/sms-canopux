@@ -1,4 +1,3 @@
-
 import PageTitle from '../PageTitle';
 import { Typography, Box, CircularProgress } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
@@ -7,7 +6,7 @@ import MenuBookIcon from '@mui/icons-material/MenuBook';
 import AccountTreeIcon from '@mui/icons-material/AccountTree';
 import FlagIcon from '@mui/icons-material/Flag';
 import EventAvailableIcon from '@mui/icons-material/EventAvailable';
-import { useNavigate } from 'react-router-dom'; // Import useNavigate
+import { useNavigate } from 'react-router-dom';
 import { getAdminDashboardDetails } from '../../api/apiFunctions';
 import {
   DashboardContainer,
@@ -16,7 +15,6 @@ import {
   CardHeader,
 } from './DashboardHome.styles';
 
-// Interface matching your backend response data
 interface IDashboardStats {
   streamCount: number;
   studentCount: number;
@@ -25,7 +23,7 @@ interface IDashboardStats {
 }
 
 const DashboardHome: React.FC = () => {
-  const navigate = useNavigate(); // Initialize hook
+  const navigate = useNavigate();
 
   const { data: response, isLoading: loading } = useQuery({
     queryKey: ['dashboardStats'],
@@ -41,46 +39,43 @@ const DashboardHome: React.FC = () => {
       targetExamCount: 0,
     };
 
-  // Helper to calculate current academic session (e.g., 2025-2026)
   const getCurrentSession = () => {
     const now = new Date();
     const currentYear = now.getFullYear();
-    // Assuming session changes in April. If currently Jan-March, session started previous year.
     const startYear = now.getMonth() < 3 ? currentYear - 1 : currentYear;
     return `${startYear}-${startYear + 1}`;
   };
 
-  // Defined links for each card
   const stats = [
     {
       title: 'Total Students',
       value: statsData.studentCount,
       icon: <PeopleIcon color="primary" />,
-      link: '/admin/students' // Route destination
+      link: '/admin/students'
     },
     {
       title: 'Active Subjects',
       value: statsData.subjectCount,
       icon: <MenuBookIcon color="success" />,
-      link: '/admin/subjects' // Route destination
+      link: '/admin/subjects'
     },
     {
       title: 'Active Streams',
       value: statsData.streamCount,
       icon: <AccountTreeIcon color="info" />,
-      link: '/admin/streams' // Route destination
+      link: '/admin/streams'
     },
     {
       title: 'Active Target Exams',
       value: statsData.targetExamCount,
       icon: <FlagIcon color="warning" />,
-      link: '/admin/target-exams' // Route destination
+      link: '/admin/target-exams'
     },
     {
       title: 'Current Session',
       value: getCurrentSession(),
       icon: <EventAvailableIcon color="secondary" />,
-      link: null // No specific route for this yet
+      link: null
     },
   ];
 

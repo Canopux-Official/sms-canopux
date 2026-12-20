@@ -3,18 +3,12 @@ import { AuthRequest } from '../middlewares/verifyAuth';
 import mongoose from 'mongoose';
 import Attendance, { IAttendance } from '../models/Attendance';
 
-/**
- * Get attendance data for a student for a specific year
- * Returns all 12 months with attendance data and stats
- */
 export const getYearlyAttendance = async (req: AuthRequest, res: Response) => {
     try {
         const studentId = req.user?.id;
 
-        // Get year from query params
         const { year } = req.query;
 
-        // Validation
         if (!studentId) {
             return res.status(401).json({
                 success: false,
@@ -38,25 +32,21 @@ export const getYearlyAttendance = async (req: AuthRequest, res: Response) => {
             });
         }
 
-        // Get current date to determine which months are in the future
         const currentDate = new Date();
         const currentYear = currentDate.getFullYear();
-        const currentMonth = currentDate.getMonth() + 1; // 1-12
+        const currentMonth = currentDate.getMonth() + 1;
 
-        // Fetch all attendance records for the student for the specified year
         const attendanceRecords = await Attendance.find({
             studentId: new mongoose.Types.ObjectId(studentId),
             year: yearNum,
             organizationId: req.user?.organizationId
         }).sort({ month: 1 });
 
-        // Create a map for quick lookup
         const attendanceMap = new Map<number, IAttendance>();
         attendanceRecords.forEach(record => {
             attendanceMap.set(record.month, record);
         });
 
-        // Prepare response data for all 12 months
         const monthsData = [];
         let totalPresent = 0;
         let totalAbsent = 0;
@@ -65,7 +55,6 @@ export const getYearlyAttendance = async (req: AuthRequest, res: Response) => {
         for (let month = 1; month <= 12; month++) {
             const record = attendanceMap.get(month);
 
-            // Determine month status
             let status: 'past' | 'current' | 'future';
             if (yearNum < currentYear || (yearNum === currentYear && month < currentMonth)) {
                 status = 'past';
@@ -76,7 +65,6 @@ export const getYearlyAttendance = async (req: AuthRequest, res: Response) => {
             }
 
             if (record) {
-                // Convert Map to object for easier handling in frontend
                 const daysObj: { [key: string]: boolean } = {};
                 if (record.days instanceof Map) {
                     record.days.forEach((value, key) => {
@@ -101,7 +89,6 @@ export const getYearlyAttendance = async (req: AuthRequest, res: Response) => {
                     }
                 });
             } else {
-                // No record exists for this month
                 monthsData.push({
                     month,
                     year: yearNum,
@@ -120,7 +107,6 @@ export const getYearlyAttendance = async (req: AuthRequest, res: Response) => {
             }
         }
 
-        // Calculate overall statistics
         const overallStats = {
             totalDaysMarked,
             totalPresent,
@@ -130,7 +116,6 @@ export const getYearlyAttendance = async (req: AuthRequest, res: Response) => {
                 : 0
         };
 
-        // Response
         return res.status(200).json({
             success: true,
             data: {
@@ -156,10 +141,6 @@ export const getYearlyAttendance = async (req: AuthRequest, res: Response) => {
 };
 
 
-/**
- * Get attendance stats summary for a student
- * Useful for dashboard/overview
- */
 export const getAttendanceStats = async (req: AuthRequest, res: Response) => {
     try {
         const studentId = req.user?.id;
@@ -227,10 +208,6 @@ export const getAttendanceStats = async (req: AuthRequest, res: Response) => {
 };
 
 
-/**
- * Get available years for a student
- * Helps populate year dropdown
- */
 export const getAvailableYears = async (req: AuthRequest, res: Response) => {
     try {
         const studentId = req.user?.id;
@@ -247,7 +224,6 @@ export const getAvailableYears = async (req: AuthRequest, res: Response) => {
             organizationId: req.user?.organizationId
         });
 
-        // Sort years in descending order
         years.sort((a, b) => b - a);
 
         return res.status(200).json({

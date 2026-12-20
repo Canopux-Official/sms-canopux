@@ -18,7 +18,8 @@ export const addExam = async (req: AuthRequest, res: Response) => {
 
         const newExam = await TargetExam.create({ name, isActive, organizationId: req.user?.organizationId });
         return res.status(201).json(newExam);
-    } catch (error) {
+    } catch (error: any) {
+        if (error?.code === 11000) return res.status(409).json({ message: "This name already exists" });
         return res.status(500).json({ message: "Error adding exam", error });
     }
 };
@@ -26,15 +27,18 @@ export const addExam = async (req: AuthRequest, res: Response) => {
 export const updateExam = async (req: AuthRequest, res: Response) => {
     try {
         const { id } = req.params;
-        // const updatedExam = await TargetExam.findByIdAndUpdate(id, req.body, { new: true });
+        const updates: { name?: string; isActive?: boolean } = {};
+        if (req.body.name !== undefined) updates.name = String(req.body.name).trim();
+        if (req.body.isActive !== undefined) updates.isActive = Boolean(req.body.isActive);
         const updatedExam = await TargetExam.findOneAndUpdate(
             { _id: id, organizationId: req.user?.organizationId },
-            req.body,
-            { new: true }
+            { $set: updates },
+            { returnDocument: 'after', runValidators: true }
         );
         if (!updatedExam) return res.status(404).json({ message: "Exam not found" });
         return res.status(200).json(updatedExam);
-    } catch (error) {
+    } catch (error: any) {
+        if (error?.code === 11000) return res.status(409).json({ message: "This name already exists" });
         return res.status(500).json({ message: "Error updating exam", error });
     }
 };
@@ -42,7 +46,6 @@ export const updateExam = async (req: AuthRequest, res: Response) => {
 export const deleteExam = async (req: AuthRequest, res: Response) => {
     try {
         const { id } = req.params;
-        // const deleted = await TargetExam.findByIdAndDelete(id);
         const deleted = await TargetExam.findOneAndDelete({ _id: id, organizationId: req.user?.organizationId });
         if (!deleted) return res.status(404).json({ message: "Exam not found" });
         return res.status(200).json({ message: "Exam deleted successfully" });
@@ -52,7 +55,6 @@ export const deleteExam = async (req: AuthRequest, res: Response) => {
 };
 export const getAllActiveExams = async (req: AuthRequest, res: Response) => {
     try {
-        // const exams = await TargetExam.find({ isActive: true }).sort({ name: 1 });
         const exams = await TargetExam.find({ isActive: true, organizationId: req.user?.organizationId }).sort({ name: 1 });
         return res.status(200).json(exams);
     } catch (error) {

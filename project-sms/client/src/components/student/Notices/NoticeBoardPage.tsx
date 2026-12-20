@@ -1,4 +1,3 @@
-// Updated src/pages/NoticeBoardPage.tsx
 import PageTitle from '../../PageTitle';
 import React, { useState, useEffect } from 'react';
 import { Typography, Box, Chip, Stack, Alert, CircularProgress } from '@mui/material';

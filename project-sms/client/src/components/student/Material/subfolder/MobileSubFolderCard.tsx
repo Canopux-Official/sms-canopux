@@ -1,4 +1,3 @@
-
 import React, { useState } from "react";
 import {
   Box,
@@ -74,7 +73,6 @@ export const MobileSubfolderCard: React.FC<{
           },
         }}
       >
-        {/* Icon */}
         <Box
           sx={{
             width: 42,
@@ -94,9 +92,7 @@ export const MobileSubfolderCard: React.FC<{
           )}
         </Box>
 
-        {/* Content */}
         <Box sx={{ flex: 1, minWidth: 0 }}>
-          {/* Name */}
           <Typography
             variant="body2"
             sx={{
@@ -111,9 +107,7 @@ export const MobileSubfolderCard: React.FC<{
             {displayHeading}
           </Typography>
 
-          {/* Meta row: type + attachments + date */}
           <Box sx={{ display: "flex", alignItems: "center", gap: 0.75, mt: 0.5, flexWrap: "wrap" }}>
-            {/* Type */}
             <Chip
               label={isFolder ? "Folder" : "File"}
               size="small"
@@ -126,7 +120,6 @@ export const MobileSubfolderCard: React.FC<{
               }}
             />
 
-            {/* File count */}
             {hasFiles && (
               <Chip
                 icon={<AttachFile sx={{ fontSize: "10px !important" }} />}
@@ -143,7 +136,6 @@ export const MobileSubfolderCard: React.FC<{
               />
             )}
 
-            {/* Reference count */}
             {hasReferences && (
               <Chip
                 icon={<LinkIcon sx={{ fontSize: "10px !important" }} />}
@@ -160,7 +152,6 @@ export const MobileSubfolderCard: React.FC<{
               />
             )}
 
-            {/* Date */}
             {dueDate && (
               <Box sx={{ display: "flex", alignItems: "center", gap: 0.4 }}>
                 <CalendarToday sx={{ fontSize: 11, color: dueTone.color }} />
@@ -175,7 +166,6 @@ export const MobileSubfolderCard: React.FC<{
           </Box>
         </Box>
 
-        {/* View button */}
         <IconButton
           size="small"
           onClick={handleViewClick}

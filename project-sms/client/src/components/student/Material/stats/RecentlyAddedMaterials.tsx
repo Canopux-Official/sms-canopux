@@ -1,5 +1,3 @@
-
-
 import React, { useState, useEffect } from 'react';
 import {
   Box, Typography, Paper, CircularProgress, Alert,
@@ -35,7 +33,6 @@ const isVideoFile = (fileName: string) => {
   return ['mp4', 'avi', 'mkv', 'mov', 'wmv', 'flv'].includes(ext);
 };
 
-// ── Row ───────────────────────────────────────────────────────────────────────
 const MaterialRow: React.FC<{
   m: RecentMaterial;
   onClick: () => void;
@@ -59,7 +56,6 @@ const MaterialRow: React.FC<{
           '&:active': { bgcolor: '#f3f4f6' },
         }}
       >
-        {/* Icon */}
         <Box
           sx={{
             flexShrink: 0,
@@ -77,7 +73,6 @@ const MaterialRow: React.FC<{
             : <FileIcon sx={{ fontSize: 18, color: '#546e7a' }} />}
         </Box>
 
-        {/* Name + Subject */}
         <Box sx={{ flex: 1, minWidth: 0 }}>
           <Typography
             variant="body2"
@@ -107,7 +102,6 @@ const MaterialRow: React.FC<{
           )}
         </Box>
 
-        {/* Updated at */}
         <Typography
           variant="caption"
           sx={{
@@ -126,7 +120,6 @@ const MaterialRow: React.FC<{
   );
 };
 
-// ── Main ──────────────────────────────────────────────────────────────────────
 const RecentlyAddedMaterials: React.FC<Props> = ({
   onNavigateToMaterial,
   maxItems = 10,
@@ -170,7 +163,6 @@ const RecentlyAddedMaterials: React.FC<Props> = ({
 
   return (
     <Box sx={containerStyles}>
-      {/* Header */}
       {showHeader && (
         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
           <Box>
@@ -191,7 +183,6 @@ const RecentlyAddedMaterials: React.FC<Props> = ({
         </Box>
       )}
 
-      {/* List */}
       {materials.length === 0 ? (
         <Typography variant="body2" color="text.disabled" sx={{ textAlign: 'center', py: 4 }}>
           No materials yet. New uploads will appear here.

@@ -1,6 +1,6 @@
 export interface IInstallmentTemplate {
   label: string;
-  dueDate: string; // ISO date string
+  dueDate: string;
   amount: number;
 }
 

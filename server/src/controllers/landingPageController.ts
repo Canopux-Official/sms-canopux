@@ -5,16 +5,13 @@ import { TenantRequest } from '../middlewares/resolveTenant';
 import { AuthRequest } from '../middlewares/verifyAuth';
 import Organization from '../models/Organization';
 
-// Earlier versions saved this sample text into every new institute's page.
 const SAMPLE_TEXT = /Example Coaching Center|^Transform Your Academic Excellence$/;
 const withoutSample = (text?: string | null) => (text && SAMPLE_TEXT.test(text) ? '' : text || '');
 
-// Get Landing Page Content (Public)
 const getLandingPage = async (req: TenantRequest, res: express.Response): Promise<void> => {
     try {
         await connectDB();
 
-        // Run both queries in parallel
         const [landingPage, org] = await Promise.all([
             LandingPage.findOne({ organizationId: req.organizationId }),
             Organization.findById(req.organizationId)
@@ -22,7 +19,6 @@ const getLandingPage = async (req: TenantRequest, res: express.Response): Promis
                 .lean(),
         ]);
 
-        // Only expose public-safe fields (this route serves the public landing page)
         const organization = org
             ? {
                 _id: org._id,
@@ -33,7 +29,6 @@ const getLandingPage = async (req: TenantRequest, res: express.Response): Promis
             : null;
 
         if (!landingPage) {
-            // Return empty structure matching the schema if no document exists
             res.status(200).json({
                 success: true,
                 data: {
@@ -73,7 +68,6 @@ const getLandingPage = async (req: TenantRequest, res: express.Response): Promis
     }
 };
 
-// Update or Upsert Landing Page Content (Admin)
 const updateLandingPage = async (req: AuthRequest, res: express.Response): Promise<void> => {
     try {
         await connectDB();
@@ -93,7 +87,7 @@ const updateLandingPage = async (req: AuthRequest, res: express.Response): Promi
                 gallery,
                 seo
             },
-            { new: true, upsert: true, runValidators: true }
+            { returnDocument: 'after', upsert: true, runValidators: true }
         );
 
         res.status(200).json({

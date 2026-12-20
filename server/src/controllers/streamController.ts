@@ -19,7 +19,8 @@ export const addStream = async (req: AuthRequest, res: Response) => {
 
         const newStream = await Stream.create({ name, isActive, organizationId: req.user?.organizationId });
         return res.status(201).json(newStream);
-    } catch (error) {
+    } catch (error: any) {
+        if (error?.code === 11000) return res.status(409).json({ message: "This name already exists" });
         return res.status(500).json({ message: "Error adding stream", error });
     }
 };
@@ -27,14 +28,18 @@ export const addStream = async (req: AuthRequest, res: Response) => {
 export const updateStream = async (req: AuthRequest, res: Response) => {
     try {
         const { id } = req.params;
+        const updates: { name?: string; isActive?: boolean } = {};
+        if (req.body.name !== undefined) updates.name = String(req.body.name).trim();
+        if (req.body.isActive !== undefined) updates.isActive = Boolean(req.body.isActive);
         const updatedStream = await Stream.findOneAndUpdate(
             { _id: id, organizationId: req.user?.organizationId },
-            req.body,
-            { new: true }
+            { $set: updates },
+            { returnDocument: 'after', runValidators: true }
         );
         if (!updatedStream) return res.status(404).json({ message: "Stream not found" });
         return res.status(200).json(updatedStream);
-    } catch (error) {
+    } catch (error: any) {
+        if (error?.code === 11000) return res.status(409).json({ message: "This name already exists" });
         return res.status(500).json({ message: "Error updating stream", error });
     }
 };

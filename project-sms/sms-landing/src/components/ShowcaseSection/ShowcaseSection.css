@@ -48,7 +48,6 @@
   transition: transform 0.28s linear;
 }
 
-/* Two windows share one box; only transform and opacity change, so the swap stays on the GPU. */
 .sc-stage.is-pair { display: grid; grid-template-columns: minmax(0, 1fr); padding: 0 9% 9% 0; }
 .sc-stage.is-pair .sc-window {
   grid-area: 1 / 1;

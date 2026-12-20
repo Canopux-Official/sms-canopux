@@ -1,4 +1,3 @@
-// server/src/controllers/platform/organizationController.ts
 import { SUPPORT_EMAIL, SUPPORT_PHONE } from '../../utils/support';
 import { Request, Response } from 'express';
 import mongoose from 'mongoose';
@@ -6,7 +5,7 @@ import crypto from 'crypto';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { mailFrom, sendMail } from '../../config/mailer';
-import { emailBrandFooter } from '../../utils/emailBrand';
+import { emailBrandFooter, escapeHtml } from '../../utils/emailBrand';
 import Organization from '../../models/Organization';
 import Admin from '../../models/Admin';
 import LandingPage from '../../models/LandingPage';
@@ -26,6 +25,7 @@ import Counter from '../../models/Counter';
 import FeeStructure from '../../models/FeeStructure';
 import StudentFee from '../../models/StudentFee';
 import FeePayment from '../../models/FeePayment';
+import Session from '../../models/Session';
 import { PlatformAuthRequest } from '../../middlewares/verifyPlatformAuth';
 import { getOrganizationBillingSnapshot, serializePlan } from '../../services/billingService';
 import {
@@ -36,50 +36,26 @@ import {
   setUpInstituteAddress,
 } from '../../services/instituteAddressService';
 
-// ---------------------------------------------------------------------------
-// Reserved slugs
-// ---------------------------------------------------------------------------
-// Track A's Task 7 introduces a shared server/src/utils/reservedSlugs.ts consumed by the
-// institute-side organization-creation flow. This list is kept local (not imported) so this
-// file has no compile-time dependency on a file that may not exist yet depending on merge
-// order between the two tracks. If/when server/src/utils/reservedSlugs.ts lands, this local
-// copy can be deleted and replaced with:
-//   import { RESERVED_SLUGS } from '../../utils/reservedSlugs';
 const RESERVED_SLUGS = ['admin', 'www', 'api', 'sms', 'app', 'mail', 'ftp', 'staging', 'vidyorbit', 'canopux', 'platform', 'cdn', 'help', 'support', 'status', 'blog', 'docs', 'demo', 'test', 'dev'];
 
-// ---------------------------------------------------------------------------
-// Slug helpers
-// ---------------------------------------------------------------------------
-/** Legacy organizations created before trials were removed still carry status 'trial'; they are plain active institutes now. */
 const normalizeStatus = (status: string): string => (status === 'trial' ? 'active' : status);
 
 const normalizeSlug = (raw: string): string => String(raw).trim().toLowerCase();
 
-// 3-32 chars, lowercase letters/numbers/hyphens, cannot start or end with a hyphen.
 const isValidSlugFormat = (slug: string): boolean =>
   /^[a-z0-9](?:[a-z0-9-]{1,30}[a-z0-9])?$/.test(slug);
 
-// ---------------------------------------------------------------------------
-// Username helpers (institute identifier for the mobile app, where there is no subdomain)
-// ---------------------------------------------------------------------------
 const normalizeUsername = (raw: string): string => String(raw).trim().toLowerCase();
 
-// 3-32 chars, lowercase letters/numbers/hyphens/underscores, must start and end with a letter or number.
 const isValidUsernameFormat = (username: string): boolean =>
   /^[a-z0-9](?:[a-z0-9_-]{1,30}[a-z0-9])?$/.test(username);
 
 const USERNAME_FORMAT_MESSAGE =
   'Username must be 3-32 characters: lowercase letters, numbers, hyphens and underscores only, and must start and end with a letter or number';
 
-// ---------------------------------------------------------------------------
-// Credentials email (best-effort — org creation still succeeds if this fails)
-// ---------------------------------------------------------------------------
 const generateTempPassword = (): string => {
-  // Random base64 chunk (letters + digits) plus a guaranteed digit+symbol suffix, so the
-  // generated password always has mixed case, a digit and a symbol without needing a
-  // full complexity-checking loop.
   const random = crypto.randomBytes(9).toString('base64').replace(/[+/=]/g, '');
-  const suffix = String(Math.floor(1000 + Math.random() * 9000));
+  const suffix = String(crypto.randomInt(1000, 10000));
   return `${random.slice(0, 8)}${suffix}!`;
 };
 
@@ -134,9 +110,6 @@ ${emailBrandFooter}
   `;
 };
 
-// ---------------------------------------------------------------------------
-// GET /platform/organizations/check-slug?slug=xyz
-// ---------------------------------------------------------------------------
 export const checkSlugAvailability = async (req: Request, res: Response) => {
   try {
     const rawSlug = req.query.slug;
@@ -163,10 +136,6 @@ export const checkSlugAvailability = async (req: Request, res: Response) => {
   }
 };
 
-// ---------------------------------------------------------------------------
-// GET /platform/organizations/check-username?username=xyz[&excludeId=<orgId>]
-// excludeId lets the edit dialog ignore the organization's own current username.
-// ---------------------------------------------------------------------------
 export const checkUsernameAvailability = async (req: Request, res: Response) => {
   try {
     const rawUsername = req.query.username;
@@ -199,9 +168,6 @@ export const checkUsernameAvailability = async (req: Request, res: Response) => 
   }
 };
 
-// ---------------------------------------------------------------------------
-// GET /platform/organizations
-// ---------------------------------------------------------------------------
 export const getAllOrganizations = async (_req: Request, res: Response) => {
   try {
     const [organizations, counts] = await Promise.all([
@@ -242,21 +208,6 @@ export const getAllOrganizations = async (_req: Request, res: Response) => {
   }
 };
 
-// ---------------------------------------------------------------------------
-// NOTE: GET /platform/plans is now served by planController.listPlans, which returns
-// every plan field (description, durationDays, pricing model, organizationsCount, ...)
-// instead of just the handful below. Kept out of this file's default export so nothing
-// still imports this narrower shape by mistake.
-// ---------------------------------------------------------------------------
-
-// ---------------------------------------------------------------------------
-// POST /platform/organizations
-// Creates Organization + first (superadmin) Admin + blank LandingPage in one go,
-// then emails the admin credentials. No Mongo transaction is used here (transactions
-// require a replica set, which local/dev MongoDB instances on the team's machines may
-// not have) — instead, if a later step fails, the earlier documents are cleaned up
-// on a best-effort basis so a retry with the same slug doesn't wrongly report 409.
-// ---------------------------------------------------------------------------
 export const createOrganization = async (req: Request, res: Response) => {
   let createdOrganization: any = null;
 
@@ -330,8 +281,6 @@ export const createOrganization = async (req: Request, res: Response) => {
     const tempPassword = generateTempPassword();
     const hashedPassword = await bcrypt.hash(tempPassword, 10);
 
-    // First admin for the new org — full permissions, same shape admin.controlRoutes.ts
-    // already grants a 'superadmin' role.
     await Admin.create({
       organizationId: createdOrganization._id,
       name: contactName,
@@ -354,11 +303,8 @@ export const createOrganization = async (req: Request, res: Response) => {
       }
     });
 
-    // One blank LandingPage per org — every field on the schema is optional/defaulted,
-    // so this just needs the organizationId.
     await LandingPage.create({ organizationId: createdOrganization._id });
 
-    // The institute exists either way; the master admin shows the address status and can retry.
     await addInstituteAddress(slug).catch((err) => console.error('Failed to add institute address:', err));
 
     let adminCredentialsEmailed = false;
@@ -367,12 +313,10 @@ export const createOrganization = async (req: Request, res: Response) => {
         from: mailFrom('Vidyorbit by Canopux'),
         to: contactEmail,
         subject: `Your Vidyorbit account for ${createdOrganization.name} is ready`,
-        html: buildCredentialsEmailHtml(createdOrganization.name, createdOrganization.slug, createdOrganization.username, contactPhone, tempPassword)
+        html: buildCredentialsEmailHtml(escapeHtml(createdOrganization.name), createdOrganization.slug, createdOrganization.username, escapeHtml(contactPhone), tempPassword)
       });
       adminCredentialsEmailed = true;
     } catch (mailError) {
-      // Don't fail the whole request just because the email provider hiccuped — the
-      // organization and its admin account are already created and valid.
       console.error('Failed to email admin credentials:', mailError);
     }
 
@@ -390,8 +334,6 @@ export const createOrganization = async (req: Request, res: Response) => {
   } catch (error: any) {
     console.error('Error creating organization:', error);
 
-    // Best-effort rollback so a retry with the same slug/email doesn't get stuck behind
-    // a half-created organization.
     if (createdOrganization?._id) {
       await Organization.findByIdAndDelete(createdOrganization._id).catch(() => undefined);
       await Admin.deleteMany({ organizationId: createdOrganization._id }).catch(() => undefined);
@@ -408,9 +350,6 @@ export const createOrganization = async (req: Request, res: Response) => {
   }
 };
 
-// ---------------------------------------------------------------------------
-// PATCH /platform/organizations/:id/status
-// ---------------------------------------------------------------------------
 export const updateOrganizationStatus = async (req: Request, res: Response) => {
   try {
     const id = String(req.params.id);
@@ -430,7 +369,7 @@ export const updateOrganizationStatus = async (req: Request, res: Response) => {
     const organization = await Organization.findByIdAndUpdate(
       id,
       { $set: { status } },
-      { new: true }
+      { returnDocument: 'after' }
     ).select('_id status');
 
     if (!organization) {
@@ -448,11 +387,6 @@ export const updateOrganizationStatus = async (req: Request, res: Response) => {
   }
 };
 
-// ---------------------------------------------------------------------------
-// PATCH /platform/organizations/:id/username
-// Changes the institute's mobile-app username. The old username stops working immediately,
-// so the platform admin should let the institute know after changing it.
-// ---------------------------------------------------------------------------
 export const updateOrganizationUsername = async (req: Request, res: Response) => {
   try {
     const id = String(req.params.id);
@@ -480,7 +414,7 @@ export const updateOrganizationUsername = async (req: Request, res: Response) =>
     const organization = await Organization.findByIdAndUpdate(
       id,
       { $set: { username } },
-      { new: true }
+      { returnDocument: 'after' }
     ).select('_id username');
 
     if (!organization) {
@@ -501,13 +435,6 @@ export const updateOrganizationUsername = async (req: Request, res: Response) =>
   }
 };
 
-// ---------------------------------------------------------------------------
-// GET /platform/organizations/:id
-// The "click into an institute" detail view: core org fields, its plan, billing
-// history and a monthly usage/invoice summary. Deliberately one call so the detail
-// page loads in one round trip; more sections (usage graphs, admin list, support
-// notes, ...) can be added to this same payload later without a new endpoint.
-// ---------------------------------------------------------------------------
 export const getOrganizationDetail = async (req: Request, res: Response) => {
     try {
         const id = String(req.params.id);
@@ -556,22 +483,6 @@ export const getOrganizationDetail = async (req: Request, res: Response) => {
     }
 };
 
-// ---------------------------------------------------------------------------
-// POST /platform/organizations/:id/login-as
-// Issues a real institute admin JWT for that organization's superadmin, so the platform
-// admin can open the institute app with full superadmin power for support/setup purposes.
-// The token carries an extra impersonatedByPlatformAdmin claim for traceability; verifyAuth
-// on the institute side ignores unknown claims, so this needs no change on that end.
-// ---------------------------------------------------------------------------
-/**
- * Permanently deletes an institute and EVERYTHING that belongs to it: admins (emails, phone numbers),
- * students, attendance, tests/results, notices, materials, landing page, OTPs, subscriptions, invoices
- * and the enrollment counter. Only allowed once the institute is suspended, and the caller must
- * echo the institute's slug as a typed confirmation. This cannot be undone.
- *
- * Order matters: all child data goes first and the Organization document goes LAST. If anything
- * fails midway the institute still exists (still suspended), so the delete can simply be retried.
- */
 export const deleteOrganization = async (req: Request, res: Response) => {
   try {
     const id = String(req.params.id);
@@ -609,6 +520,7 @@ export const deleteOrganization = async (req: Request, res: Response) => {
       Notice.deleteMany(byOrg),
       Material.deleteMany(byOrg),
       Otp.deleteMany(byOrg),
+      Session.deleteMany(byOrg),
       Student.deleteMany(byOrg),
       Admin.deleteMany(byOrg),
       Stream.deleteMany(byOrg),
@@ -623,7 +535,6 @@ export const deleteOrganization = async (req: Request, res: Response) => {
       Counter.deleteMany({ _id: { $in: [`enrollmentNumber_${String(orgId)}`, `receiptNumber_${String(orgId)}`] } }),
     ]);
 
-    // Last step: once this succeeds the institute (and its slug) is gone for good.
     await Organization.deleteOne({ _id: orgId });
     await removeInstituteAddress(organization.slug).catch((err) => console.error('Failed to remove institute address:', err));
 
@@ -663,7 +574,7 @@ export const impersonateOrganizationAdmin = async (req: PlatformAuthRequest, res
                 impersonatedByPlatformAdmin: req.platformUser?.id,
             },
             process.env.JWT_SECRET,
-            { expiresIn: '2h' } // short-lived: this is a support session, not a standing login
+            { expiresIn: '2h' }
         );
 
         return res.status(200).json({
@@ -691,10 +602,6 @@ export default {
   impersonateOrganizationAdmin,
 };
 
-// ---------------------------------------------------------------------------
-// GET  /platform/organizations/:id/address   does the institute's web address open yet?
-// POST /platform/organizations/:id/address   add it to Vercel and request its certificate
-// ---------------------------------------------------------------------------
 const addressHandler = (action: (slug: string) => Promise<string>) => async (req: Request, res: Response) => {
   try {
     const id = String(req.params.id);

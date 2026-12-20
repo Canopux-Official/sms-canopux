@@ -1,5 +1,6 @@
-// Logos shown at the bottom of every email. Email apps need a public PNG, so the files are
-// served by the product page (sms-landing/public/email).
+export const escapeHtml = (text: string): string =>
+  text.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
 const BASE = 'https://vidyorbit.canopux.org';
 
 export const emailBrandFooter = `

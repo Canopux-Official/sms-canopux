@@ -1,13 +1,9 @@
-// project-sms/master-admin-sms/src/api/platformApiFunctions.ts
 import axios, { type AxiosError, type AxiosRequestConfig } from 'axios';
 
-/** Institutes live at <slug>.INSTITUTE_DOMAIN. The client and server have their own copy. */
 export const INSTITUTE_DOMAIN = 'vidyorbit.canopux.org';
 
 const BASE_URL = import.meta.env.VITE_SERVER_LINK as string;
 
-// Single source of truth for the localStorage keys, so PlatformAuthContext.tsx and this
-// file can never drift apart on the key name.
 export const PLATFORM_TOKEN_KEY = 'platformAuthToken';
 export const PLATFORM_USER_KEY = 'platformAuthUser';
 
@@ -23,8 +19,6 @@ export interface ApiResponse<T = unknown> {
   success: boolean;
   data?: T;
   message?: string;
-  /** HTTP status code of the response (or the request failure). Callers use this to
-   *  detect 401s and trigger a logout without duplicating axios error-handling everywhere. */
   status?: number;
 }
 
@@ -38,9 +32,6 @@ function extractStatus(error: unknown): number {
   return axiosError.response ? axiosError.response.status : 500;
 }
 
-// ---------------------------------------------------------------------------
-// Auth
-// ---------------------------------------------------------------------------
 export interface PlatformUser {
   id: string;
   name: string;
@@ -70,9 +61,6 @@ export async function platformLogin(
   }
 }
 
-// ---------------------------------------------------------------------------
-// Organizations
-// ---------------------------------------------------------------------------
 export interface OrganizationPlanSummary {
   id: string;
   name: string;
@@ -83,7 +71,6 @@ export interface OrganizationSummary {
   id: string;
   name: string;
   slug: string;
-  /** Mobile-app institute identifier; null for institutes created before usernames existed. */
   username?: string | null;
   status: 'active' | 'suspended' | 'cancelled';
   subscriptionStatus: string;
@@ -117,12 +104,9 @@ export interface PlanSummary {
   minStudents: number;
   maxStudents: number | null;
   durationDays: number;
-  /** One-time fee, charged once when the plan is assigned. */
   oneTimePrice: number;
-  /** Fixed maintenance charge, billed for every month of the duration. */
   monthlyMaintenance: number;
   currency: string;
-  /** Institutes currently on this plan. A plan can only be deleted when this is 0. */
   organizationsCount?: number;
 }
 
@@ -148,11 +132,9 @@ export interface PlanFormInput {
   name: string;
   description?: string;
   minStudents: number;
-  maxStudents: number | null; // null = unlimited
+  maxStudents: number | null;
   durationDays: number;
-  /** One-time fee (sent to the server as `price`). */
   price: number;
-  /** Fixed monthly maintenance charge. */
   monthlyMaintenance: number;
   currency?: string;
 }
@@ -221,10 +203,6 @@ export async function checkSlugAvailability(
   }
 }
 
-/**
- * Checks whether a mobile-app username is free. Pass `excludeId` when editing an existing
- * organization so its own current username isn't reported as taken.
- */
 export async function checkUsernameAvailability(
   username: string,
   excludeId?: string
@@ -324,10 +302,6 @@ export async function updateOrganizationStatus(
   }
 }
 
-/**
- * Permanently deletes a SUSPENDED institute and all of its data. The server requires the
- * institute's slug as a typed confirmation and refuses if the institute is not suspended.
- */
 export async function deleteOrganization(id: string, confirmSlug: string): Promise<ApiResponse<null>> {
   try {
     const config: AxiosRequestConfig = {
@@ -347,15 +321,11 @@ export async function deleteOrganization(id: string, confirmSlug: string): Promi
   }
 }
 
-// ---------------------------------------------------------------------------
-// Organization detail (plan, subscription history, monthly summary)
-// ---------------------------------------------------------------------------
 export interface OrganizationDetail {
   id: string;
   name: string;
   legalName: string;
   slug: string;
-  /** Mobile-app institute identifier; null for institutes created before usernames existed. */
   username: string | null;
   status: 'active' | 'suspended' | 'cancelled';
   subscriptionStatus: string;
@@ -410,18 +380,15 @@ export interface OrganizationBilling {
   subscriptions: SubscriptionSummary[];
   monthly: MonthlySummaryRow[];
   invoiceSummary: {
-    count: number; // issued + paid invoices
+    count: number;
     totalInvoiced: number;
     totalPaid: number;
-    /** Unpaid balance that is due now or already overdue. */
     outstanding: number;
-    /** Unpaid balance on charges that fall due in the future (not yet due). */
     upcoming: number;
-    /** outstanding + upcoming (= totalInvoiced - totalPaid). */
     balance: number;
     overdueCount: number;
     overdueAmount: number;
-    draftCount: number; // not issued yet, so not counted as billed
+    draftCount: number;
     draftTotal: number;
   };
 }
@@ -459,9 +426,7 @@ export interface AssignPlanPayload {
 export interface AssignPlanResult {
   subscription: SubscriptionSummary;
   invoice: InvoiceSummary | null;
-  /** The whole billing schedule created for this purchase (one-time fee + one per month). */
   invoices: InvoiceSummary[];
-  /** What happened to the previous plan's charges when this replaced it. */
   change: { replacedPlans: string[]; voidedCount: number; voidedAmount: number; creditCarried: number };
 }
 
@@ -483,9 +448,6 @@ export async function assignPlanToOrganization(
   }
 }
 
-// ---------------------------------------------------------------------------
-// Invoices
-// ---------------------------------------------------------------------------
 export interface InvoiceItem { description: string; quantity: number; unitPrice: number; amount: number }
 export interface InvoiceParty { name: string; contactName?: string; email: string; phone: string; address: string; gstin: string }
 
@@ -502,7 +464,6 @@ export interface InvoiceSummary {
   paidAt: string | null;
   paymentMethod: string;
   paymentReference: string;
-  /** Set on scheduled plan charges (the one-time fee / each month); null for manual or older invoices. */
   installment: { kind: 'one_time' | 'maintenance'; sequence: number; label: string } | null;
   voidReason: string;
   amountPaid: number;
@@ -610,15 +571,11 @@ async function invoiceAction(id: string, action: 'issue' | 'mark-paid' | 'mark-u
 
 export const issueInvoice = (id: string) => invoiceAction(id, 'issue');
 export interface VoidInvoiceInput {
-  /** Why the charge is being removed (kept on the voided invoice). */
   reason?: string;
-  /** Must be true to void a charge that already has payments recorded against it. */
   discardPayments?: boolean;
 }
-/** Voids (waives) one charge. It stops counting in total invoiced / outstanding / upcoming. */
 export const voidInvoice = (id: string, input: VoidInvoiceInput = {}) => invoiceAction(id, 'void', { ...input });
 export interface RecordPaymentInput {
-  /** Leave out to record the whole remaining balance. */
   amount?: number;
   paidAt?: string;
   paymentMethod?: string;
@@ -636,7 +593,6 @@ export interface BulkPaymentInput {
   note?: string;
 }
 
-/** Settles the full balance of every listed invoice with one shared date / method / reference. */
 export async function recordBulkPayment(input: BulkPaymentInput): Promise<ApiResponse<{ invoices: InvoiceSummary[] }>> {
   try {
     const response = await axios({
@@ -664,7 +620,6 @@ export async function deleteInvoicePayment(id: string, paymentId: string): Promi
   }
 }
 
-/** Downloads the invoice PDF and triggers a browser save — plain <a href> can't carry the auth header. */
 export async function downloadInvoicePdf(id: string, filename: string): Promise<ApiResponse<null>> {
   try {
     const response = await axios({
@@ -687,9 +642,6 @@ export async function downloadInvoicePdf(id: string, filename: string): Promise<
   }
 }
 
-// ---------------------------------------------------------------------------
-// Institute web address
-// ---------------------------------------------------------------------------
 export type InstituteAddressStatus = 'live' | 'pending' | 'not_configured';
 
 async function instituteAddress(method: 'get' | 'post', id: string): Promise<ApiResponse<{ status: InstituteAddressStatus }>> {
@@ -708,9 +660,6 @@ async function instituteAddress(method: 'get' | 'post', id: string): Promise<Api
 export const getInstituteAddress = (id: string) => instituteAddress('get', id);
 export const setUpInstituteAddress = (id: string) => instituteAddress('post', id);
 
-// ---------------------------------------------------------------------------
-// Login-as (impersonation)
-// ---------------------------------------------------------------------------
 export interface LoginAsResult {
   token: string;
   orgSlug: string;
@@ -732,13 +681,6 @@ export async function loginAsOrganizationAdmin(organizationId: string): Promise<
   }
 }
 
-/**
- * Builds the URL to open the institute app impersonating that org's superadmin.
- * VITE_INSTITUTE_APP_URL_TEMPLATE may contain a "{slug}" placeholder for production
- * (e.g. https://{slug}.vidyorbit.canopux.org) — substituted in. For local dev, point it at
- * a plain origin (e.g. http://localhost:5173); the placeholder is simply absent there,
- * since subdomains don't resolve on localhost and the JWT alone carries the org context.
- */
 export function buildInstituteImpersonationUrl(orgSlug: string, token: string): string {
   const template = (import.meta.env.VITE_INSTITUTE_APP_URL_TEMPLATE as string) ||
     (import.meta.env.DEV ? 'http://localhost:5173' : `https://{slug}.${INSTITUTE_DOMAIN}`);

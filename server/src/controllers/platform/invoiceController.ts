@@ -1,8 +1,3 @@
-// server/src/controllers/platform/invoiceController.ts
-//
-// Full invoice lifecycle for the platform admin: list, view, edit line items/discount/tax/dates,
-// issue, mark paid, void, and download as PDF. Every money field is ALWAYS recomputed from
-// `items` + discount% + tax% on save — the client never gets to send a total directly.
 import { Request, Response } from 'express';
 import mongoose from 'mongoose';
 import Invoice from '../../models/Invoice';
@@ -25,10 +20,6 @@ interface PaymentInput {
     note?: unknown;
 }
 
-/**
- * Adds one payment to the (in-memory) invoice and re-syncs its status. Returns an error message,
- * or null on success. Without `amount` the whole remaining balance is recorded. Does NOT save.
- */
 const applyPayment = (invoice: any, input: PaymentInput): string | null => {
     if (invoice.status === 'void') return 'A void invoice cannot take payments';
     if (!invoice.total || invoice.total <= 0) return 'This invoice has no amount to pay';
@@ -53,7 +44,6 @@ const applyPayment = (invoice: any, input: PaymentInput): string | null => {
     return null;
 };
 
-// GET /platform/organizations/:id/invoices
 export const listInvoicesForOrganization = async (req: Request, res: Response) => {
     try {
         const orgId = String(req.params.id);
@@ -67,7 +57,6 @@ export const listInvoicesForOrganization = async (req: Request, res: Response) =
     }
 };
 
-// POST /platform/organizations/:id/invoices — manual/ad-hoc invoice, not tied to a plan purchase
 export const createManualInvoice = async (req: Request, res: Response) => {
     try {
         const orgId = String(req.params.id);
@@ -109,7 +98,6 @@ export const createManualInvoice = async (req: Request, res: Response) => {
     }
 };
 
-// GET /platform/invoices/:id
 export const getInvoice = async (req: Request, res: Response) => {
     try {
         const id = String(req.params.id);
@@ -125,9 +113,6 @@ export const getInvoice = async (req: Request, res: Response) => {
     }
 };
 
-// PATCH /platform/invoices/:id
-// Editable any time except when status is 'void'. Editing a 'paid' invoice is allowed
-// (e.g. fixing a typo after the fact) but does not reopen payment state.
 export const updateInvoice = async (req: Request, res: Response) => {
     try {
         const id = String(req.params.id);
@@ -221,7 +206,6 @@ export const updateInvoice = async (req: Request, res: Response) => {
     }
 };
 
-// POST /platform/invoices/:id/issue
 export const issueInvoice = async (req: Request, res: Response) => {
     try {
         const id = String(req.params.id);
@@ -241,12 +225,6 @@ export const issueInvoice = async (req: Request, res: Response) => {
     }
 };
 
-// POST /platform/invoices/:id/mark-paid
-//   { amount?, paymentMethod?, paymentReference?, paidAt?, note? }
-// Records a payment against the invoice. With no `amount` it records the whole remaining balance
-// (i.e. "mark as paid"); with an amount it records a partial payment. A draft invoice is issued
-// automatically, since taking money for it means it has been billed. Status flips to 'paid' once the
-// payments cover the total.
 export const markInvoicePaid = async (req: Request, res: Response) => {
     try {
         const id = String(req.params.id);
@@ -266,11 +244,6 @@ export const markInvoicePaid = async (req: Request, res: Response) => {
     }
 };
 
-// POST /platform/invoices/bulk-payment
-//   { invoiceIds: string[], paidAt?, paymentMethod?, paymentReference?, note? }
-// Settles the FULL remaining balance of every listed invoice with one shared payment date / method /
-// reference — e.g. "paid the one-time fee and the next 3 months in one go". All-or-nothing: if any
-// invoice can't take the payment, nothing is recorded.
 export const recordBulkPayment = async (req: Request, res: Response) => {
     try {
         const body = req.body || {};
@@ -285,7 +258,6 @@ export const recordBulkPayment = async (req: Request, res: Response) => {
             return res.status(400).json({ success: false, message: 'Selected invoices belong to different institutes' });
         }
 
-        // Oldest charge first, so the saved order matches how a ledger reads.
         invoices.sort((a, b) => new Date(a.dueDate || a.issueDate).getTime() - new Date(b.dueDate || b.issueDate).getTime());
 
         const shared = {
@@ -295,7 +267,7 @@ export const recordBulkPayment = async (req: Request, res: Response) => {
             note: body.note,
         };
         for (const invoice of invoices) {
-            const problem = applyPayment(invoice, shared); // in memory only
+            const problem = applyPayment(invoice, shared);
             if (problem) return res.status(400).json({ success: false, message: `${invoice.invoiceNumber}: ${problem}` });
         }
         for (const invoice of invoices) await invoice.save();
@@ -307,8 +279,6 @@ export const recordBulkPayment = async (req: Request, res: Response) => {
     }
 };
 
-// DELETE /platform/invoices/:id/payments/:paymentId — undo a wrongly recorded payment.
-// The invoice drops back from 'paid' to 'issued' when the remaining payments no longer cover it.
 export const deleteInvoicePayment = async (req: Request, res: Response) => {
     try {
         const id = String(req.params.id);
@@ -332,7 +302,6 @@ export const deleteInvoicePayment = async (req: Request, res: Response) => {
     }
 };
 
-// POST /platform/invoices/:id/mark-unpaid — clear every recorded payment (also fixes legacy "paid" invoices).
 export const markInvoiceUnpaid = async (req: Request, res: Response) => {
     try {
         const id = String(req.params.id);
@@ -357,15 +326,6 @@ export const markInvoiceUnpaid = async (req: Request, res: Response) => {
     }
 };
 
-// POST /platform/invoices/:id/void
-//   { reason?: string, discardPayments?: boolean }
-// Voids (waives / removes) ONE charge from the ledger. A void invoice counts nowhere: it drops out of
-// "total invoiced", "outstanding", "upcoming" and the monthly summary automatically (see summarizeInvoices),
-// and - for a scheduled plan charge - its amount is also taken off the purchase's plan amount
-// (subscription.pricing), so every figure stays in step.
-// If money was already recorded against the charge, the caller must confirm with `discardPayments: true`;
-// those payments are then removed with the charge (noted in the void reason) so "paid" never keeps counting
-// money for a charge that no longer exists.
 export const voidInvoice = async (req: Request, res: Response) => {
     try {
         const id = String(req.params.id);
@@ -389,7 +349,6 @@ export const voidInvoice = async (req: Request, res: Response) => {
             });
         }
 
-        // Figures this charge currently contributes to its plan purchase (captured before anything changes).
         const contribution = {
             subtotal: invoice.subtotal || 0,
             discountAmount: invoice.discountAmount || 0,
@@ -410,8 +369,6 @@ export const voidInvoice = async (req: Request, res: Response) => {
         }
         await invoice.save();
 
-        // A scheduled plan charge (one-time fee / a month) is part of its subscription's plan amount: take it off.
-        // Manual invoices carry no installment and were never part of it, so they are left alone.
         if (invoice.installment && invoice.installment.kind && invoice.subscriptionId) {
             try {
                 const sub: any = await Subscription.findById(invoice.subscriptionId);
@@ -436,7 +393,6 @@ export const voidInvoice = async (req: Request, res: Response) => {
     }
 };
 
-// GET /platform/invoices/:id/pdf
 export const downloadInvoicePdf = async (req: Request, res: Response) => {
     try {
         const id = String(req.params.id);

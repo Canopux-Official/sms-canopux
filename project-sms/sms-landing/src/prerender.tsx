@@ -3,7 +3,6 @@ import App from './App';
 import { CONTACT, PRODUCT } from './data/site';
 import { QUESTIONS } from './data/questions';
 
-/** Build step only: the page as finished HTML, plus its structured data. See scripts/prerender.mjs. */
 export const html = renderToString(<App />);
 
 const url = `https://${PRODUCT.host}/`;

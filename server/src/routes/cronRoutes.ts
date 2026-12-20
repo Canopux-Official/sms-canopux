@@ -4,11 +4,9 @@ import materialController from '../controllers/materialcontroller';
 const router = Router();
 
 router.get('/cleanup', async (req: Request, res: Response) => {
-  // 1. Get the Authorization header Vercel sends
   const authHeader = req.headers.authorization;
 
-  // 2. Check if it matches your CRON_SECRET (explained in Step 3)
-  if (authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
+  if (!process.env.CRON_SECRET || authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
     return res.status(401).json({ error: 'Unauthorized' });
   }
 

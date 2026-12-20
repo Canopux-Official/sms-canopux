@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { Box, Typography } from '@mui/material';
 import vidyorbitIcon from '../assets/brand/vidyorbit-icon.png';
 
-/** The institute's logo and name at the top of the sidebar. The name stays empty until it has loaded. */
 export default function SidebarBrand({ name = '', logoUrl, caption }: { name?: string; logoUrl?: string; caption: string }) {
   const [failed, setFailed] = useState(false);
   return (

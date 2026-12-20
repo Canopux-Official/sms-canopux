@@ -36,7 +36,7 @@ export const SearchInput = styled(TextField)(({ theme }) => ({
 }));
 
 export const FilterSelect = styled(Select)(({ theme }) => ({
-  minWidth: '180px', // Slightly wider for multi-select tags
+  minWidth: '180px',
   backgroundColor: theme.palette.background.default,
   '& .MuiSelect-select': {
     paddingTop: '8.5px',

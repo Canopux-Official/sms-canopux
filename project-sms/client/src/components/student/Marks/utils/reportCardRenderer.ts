@@ -1,10 +1,5 @@
 import type { StudentMarkRow } from '../services/StudentMarksApi';
 
-/* -------------------------------------------------------------------------- */
-/*  Public types                                                              */
-/* -------------------------------------------------------------------------- */
-
-/** Logical page size in CSS px (A4 @ 96dpi). The canvas is scaled up from this. */
 export const PAGE_W = 794;
 export const PAGE_H = 1123;
 
@@ -21,19 +16,13 @@ export interface ReportStudent {
 
 export interface ReportInstitute {
   name: string;
-  /** Optional. When empty, the tagline line is simply not drawn. */
   tagline?: string;
-  /** Optional. The organization's logo URL (org.logoUrl). Loaded by reportCardExport.ts. */
   logoUrl?: string;
   address?: string;
   phones?: string[];
   email?: string;
 }
 
-/**
- * Fallback institute identity, only used when the organization's own details
- * are not available. Pass the real org name / tagline from the caller.
- */
 export const DEFAULT_INSTITUTE: ReportInstitute = {
   name: 'Your Institute',
 };
@@ -46,22 +35,11 @@ export interface ReportCardData {
 }
 
 export interface ReportCardAssets {
-  /** The institute logo image. */
   crest: CanvasImageSource | null;
-  /**
-   * true  = `crest` is the organization's own logo (org.logoUrl) and is drawn whole, uncropped.
-   * false = `crest` is the legacy assets/logo.jpeg, from which the round crest is cropped (CREST_CROP).
-   */
   crestIsFullLogo?: boolean;
-  /** The product logo, drawn small at the very bottom. */
   signature?: CanvasImageSource | null;
-  /** The student's profile photo, or null if unavailable. */
   photo: CanvasImageSource | null;
 }
-
-/* -------------------------------------------------------------------------- */
-/*  Look & feel                                                               */
-/* -------------------------------------------------------------------------- */
 
 const FONT_SANS = '"Anek Latin", "Segoe UI", Arial, sans-serif';
 const FONT_HEAD = FONT_SANS;
@@ -81,11 +59,6 @@ const C = {
   white: '#FFFFFF',
 };
 
-/**
- * Remark bands, highest first. Edit the thresholds / wording here if the
- * institute uses a different scale — the legend on the report card is
- * generated from this list automatically.
- */
 export const REMARK_SCALE: { min: number; label: string }[] = [
   { min: 90, label: 'Outstanding' },
   { min: 75, label: 'Excellent' },
@@ -95,7 +68,6 @@ export const REMARK_SCALE: { min: number; label: string }[] = [
   { min: 0, label: 'Needs Improvement' },
 ];
 
-/** Same colour thresholds as the on-screen marks cards (75 / 50). */
 const remarkColor = (pct: number): string => {
   if (pct >= 75) return '#2E7D32';
   if (pct >= 50) return '#B26A00';
@@ -107,16 +79,7 @@ export const getRemark = (pct: number): string => {
   return band ? band.label : REMARK_SCALE[REMARK_SCALE.length - 1].label;
 };
 
-/**
- * Where the round crest sits inside the LEGACY src/assets/logo.jpeg (1080 x 1080 px).
- * Only used when assets.crestIsFullLogo is not true. The crop is scaled
- * proportionally if the image is ever replaced by another resolution.
- */
 const CREST_CROP = { x: 125, y: 30, w: 806, h: 738, ref: 1080 };
-
-/* -------------------------------------------------------------------------- */
-/*  Small helpers                                                             */
-/* -------------------------------------------------------------------------- */
 
 type Ctx = CanvasRenderingContext2D;
 
@@ -172,10 +135,6 @@ const line = (ctx: Ctx, x1: number, y1: number, x2: number, y2: number, color: s
   ctx.stroke();
 };
 
-/**
- * Shrinks the font until the text fits, then falls back to an ellipsis.
- * Leaves ctx.font set to the size that was finally used.
- */
 const fitText = (
   ctx: Ctx,
   text: string,
@@ -198,7 +157,6 @@ const fitText = (
   return t.trimEnd() + '…';
 };
 
-/** Word-wraps text (respecting explicit line breaks) into at most maxLines lines. */
 const wrapLines = (ctx: Ctx, text: string, maxW: number, maxLines: number): string[] => {
   const all: string[] = [];
 
@@ -207,7 +165,6 @@ const wrapLines = (ctx: Ctx, text: string, maxW: number, maxLines: number): stri
     let current = '';
     for (const w of words) {
       let word = w;
-      // Break words that are wider than a whole line.
       while (ctx.measureText(word).width > maxW && word.length > 1) {
         let cut = word.length - 1;
         while (cut > 1 && ctx.measureText(word.slice(0, cut)).width > maxW) cut--;
@@ -243,7 +200,6 @@ const measureSpaced = (ctx: Ctx, text: string, spacing: number): number => {
   return chars.reduce((sum, c) => sum + ctx.measureText(c).width, 0) + spacing * Math.max(chars.length - 1, 0);
 };
 
-/** Draws letter-spaced text (canvas letterSpacing is not supported everywhere). */
 const drawSpaced = (ctx: Ctx, text: string, x: number, y: number, spacing: number, align: 'left' | 'center') => {
   const chars = Array.from(text);
   const widths = chars.map((c) => ctx.measureText(c).width);
@@ -263,7 +219,7 @@ const drawImageCover = (ctx: Ctx, img: CanvasImageSource, x: number, y: number, 
   const sw = w / scale;
   const sh = h / scale;
   const sx = (iw - sw) / 2;
-  const sy = (ih - sh) * 0.25; // bias towards the top so faces are not cropped
+  const sy = (ih - sh) * 0.25;
   ctx.save();
   ctx.beginPath();
   ctx.rect(x, y, w, h);
@@ -272,7 +228,6 @@ const drawImageCover = (ctx: Ctx, img: CanvasImageSource, x: number, y: number, 
   ctx.restore();
 };
 
-/** Crop rectangle of the legacy crest, in source-image pixels. */
 const crestRect = (img: CanvasImageSource) => {
   const { w: iw } = sourceSize(img);
   const k = iw / CREST_CROP.ref;
@@ -281,11 +236,6 @@ const crestRect = (img: CanvasImageSource) => {
 
 const CREST_ASPECT = CREST_CROP.w / CREST_CROP.h;
 
-/**
- * Source rectangle + aspect ratio of the logo to draw.
- * - Organization logo (crestIsFullLogo): the whole image, no crop.
- * - Legacy logo.jpeg: the cropped round crest.
- */
 const crestGeom = (assets: ReportCardAssets) => {
   const img = assets.crest as CanvasImageSource;
   if (assets.crestIsFullLogo) {
@@ -313,7 +263,6 @@ interface Field {
   bold?: boolean;
 }
 
-/** Draws one row of "label | value" cells and its dividers. Outer border is drawn by the caller. */
 const drawFieldRow = (ctx: Ctx, x: number, y: number, h: number, fields: Field[]) => {
   let cx = x;
   ctx.textBaseline = 'middle';
@@ -339,19 +288,11 @@ const drawFieldRow = (ctx: Ctx, x: number, y: number, h: number, fields: Field[]
   ctx.textBaseline = 'alphabetic';
 };
 
-/* -------------------------------------------------------------------------- */
-/*  Main drawing routine                                                      */
-/* -------------------------------------------------------------------------- */
-
-/**
- * Draws the complete A4 report card. The context must already be scaled so
- * that one unit equals one logical pixel of the 794 x 1123 page.
- */
 export function drawReportCard(ctx: Ctx, data: ReportCardData, assets: ReportCardAssets): void {
   const { mark, student, institute, generatedAt } = data;
 
-  const M = 48; // content left edge
-  const CW = PAGE_W - M * 2; // content width (698)
+  const M = 48;
+  const CW = PAGE_W - M * 2;
   const RIGHT = M + CW;
   const isAbsent = !!mark.isAbsent;
   const pct = mark.percentage ?? 0;
@@ -360,11 +301,9 @@ export function drawReportCard(ctx: Ctx, data: ReportCardData, assets: ReportCar
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = 'high';
 
-  // ---- Paper -------------------------------------------------------------
   ctx.fillStyle = C.white;
   ctx.fillRect(0, 0, PAGE_W, PAGE_H);
 
-  // ---- Frame -------------------------------------------------------------
   ctx.strokeStyle = C.teal;
   ctx.lineWidth = 2.5;
   ctx.strokeRect(16, 16, PAGE_W - 32, PAGE_H - 32);
@@ -372,24 +311,21 @@ export function drawReportCard(ctx: Ctx, data: ReportCardData, assets: ReportCar
   ctx.lineWidth = 0.9;
   ctx.strokeRect(23, 23, PAGE_W - 46, PAGE_H - 46);
 
-  // ---- Watermark ---------------------------------------------------------
   if (assets.crest) {
     const g = crestGeom(assets);
     let wmH = 400;
     let wmW = wmH * g.aspect;
     if (wmW > 460) {
-      // very wide logos: limit the width and shrink the height accordingly
       wmW = 460;
       wmH = wmW / g.aspect;
     }
     ctx.save();
     ctx.globalAlpha = 0.045;
-    ctx.globalCompositeOperation = 'multiply'; // white background of a JPEG disappears
+    ctx.globalCompositeOperation = 'multiply';
     ctx.drawImage(assets.crest, g.sx, g.sy, g.sw, g.sh, (PAGE_W - wmW) / 2, 470 + (400 - wmH) / 2, wmW, wmH);
     ctx.restore();
   }
 
-  // ---- Header ------------------------------------------------------------
   const headerTop = 46;
   const maxCrestH = 96;
   const maxCrestW = 150;
@@ -404,7 +340,6 @@ export function drawReportCard(ctx: Ctx, data: ReportCardData, assets: ReportCar
   const textMaxW = PAGE_W - 2 * (M + 4 + crestW + 14);
   const cx = PAGE_W / 2;
 
-  // Institute name (letter-spaced serif, shrunk to fit)
   const instName = (institute.name || DEFAULT_INSTITUTE.name).toUpperCase();
   let nameSize = 28;
   const nameSpacing = 1.4;
@@ -417,7 +352,6 @@ export function drawReportCard(ctx: Ctx, data: ReportCardData, assets: ReportCar
   ctx.textBaseline = 'alphabetic';
   drawSpaced(ctx, instName, cx, headerTop + 40, nameSpacing, 'center');
 
-  // Tagline (only drawn when the organization has one)
   const taglineText = (institute.tagline || '').trim();
   if (taglineText) {
     ctx.fillStyle = C.gold;
@@ -426,7 +360,6 @@ export function drawReportCard(ctx: Ctx, data: ReportCardData, assets: ReportCar
     ctx.fillText(tagline, cx, headerTop + 62);
   }
 
-  // Address / contact
   let infoY = headerTop + (taglineText ? 82 : 66);
   ctx.fillStyle = C.muted;
   ctx.textAlign = 'center';
@@ -447,12 +380,10 @@ export function drawReportCard(ctx: Ctx, data: ReportCardData, assets: ReportCar
     ctx.fillText(contact, cx, infoY);
   }
 
-  // Header rule
   const ruleY = 166;
   line(ctx, M, ruleY, RIGHT, ruleY, C.teal, 2);
   line(ctx, M, ruleY + 4, RIGHT, ruleY + 4, C.gold, 0.9);
 
-  // ---- Title band --------------------------------------------------------
   const bandY = 182;
   ctx.fillStyle = C.teal;
   ctx.fillRect(M, bandY, CW, 34);
@@ -463,7 +394,6 @@ export function drawReportCard(ctx: Ctx, data: ReportCardData, assets: ReportCar
   ctx.textBaseline = 'alphabetic';
   drawSpaced(ctx, 'REPORT CARD', cx, bandY + 23, 4, 'center');
 
-  // Subtitle
   ctx.fillStyle = C.muted;
   ctx.textAlign = 'center';
   const session = student?.academicSession ? `Academic Session ${student.academicSession}` : '';
@@ -471,14 +401,13 @@ export function drawReportCard(ctx: Ctx, data: ReportCardData, assets: ReportCar
   setFont(ctx, 400, 11.5, FONT_SERIF, 'italic');
   ctx.fillText(subtitle, cx, bandY + 56);
 
-  // ---- Student details ---------------------------------------------------
   let y = 276;
   sectionTitle(ctx, 'Student Details', M, y, CW);
   y += 10;
 
   const photoW = 100;
   const photoH = 120;
-  const fieldsW = CW - photoW - 12; // 586
+  const fieldsW = CW - photoW - 12;
   const rowH = 30;
   const boxTop = y;
 
@@ -488,7 +417,7 @@ export function drawReportCard(ctx: Ctx, data: ReportCardData, assets: ReportCar
   const studentClass = student?.currentClass || mark.classType;
 
   const lw = 108;
-  const vw = (fieldsW - lw * 2) / 2; // 185
+  const vw = (fieldsW - lw * 2) / 2;
   drawFieldRow(ctx, M, y, rowH, [{ label: 'Student Name', value: student?.name || '—', labelW: lw, valueW: fieldsW - lw, bold: true }]);
   y += rowH;
   drawFieldRow(ctx, M, y, rowH, [
@@ -510,7 +439,6 @@ export function drawReportCard(ctx: Ctx, data: ReportCardData, assets: ReportCar
   ctx.lineWidth = 1;
   ctx.strokeRect(M, boxTop, fieldsW, y - boxTop);
 
-  // Photo
   const photoX = RIGHT - photoW;
   if (assets.photo) {
     drawImageCover(ctx, assets.photo, photoX, boxTop, photoW, photoH);
@@ -536,14 +464,13 @@ export function drawReportCard(ctx: Ctx, data: ReportCardData, assets: ReportCar
   ctx.lineWidth = 1.2;
   ctx.strokeRect(photoX, boxTop, photoW, photoH);
 
-  // ---- Examination details ----------------------------------------------
   y = boxTop + photoH + 30;
   sectionTitle(ctx, 'Examination Details', M, y, CW);
   y += 10;
   const examTop = y;
 
   const elw = 124;
-  const evw = CW / 2 - elw; // 225
+  const evw = CW / 2 - elw;
   drawFieldRow(ctx, M, y, rowH, [{ label: 'Test Name', value: mark.heading, labelW: elw, valueW: CW - elw, bold: true }]);
   y += rowH;
   drawFieldRow(ctx, M, y, rowH, [
@@ -579,7 +506,6 @@ export function drawReportCard(ctx: Ctx, data: ReportCardData, assets: ReportCar
   ctx.lineWidth = 1;
   ctx.strokeRect(M, examTop, CW, y - examTop);
 
-  // ---- Result table ------------------------------------------------------
   y += 30;
   sectionTitle(ctx, 'Result', M, y, CW);
   y += 10;
@@ -618,7 +544,6 @@ export function drawReportCard(ctx: Ctx, data: ReportCardData, assets: ReportCar
 
   const rowTop = y + headH;
   const rowMid = rowTop + bodyH / 2;
-  // Test name (2 lines max)
   ctx.fillStyle = C.ink;
   ctx.textAlign = 'left';
   ctx.textBaseline = 'alphabetic';
@@ -670,7 +595,6 @@ export function drawReportCard(ctx: Ctx, data: ReportCardData, assets: ReportCar
   ctx.fillText(fmt(mark.classAverage), centers[4], rowMid + 0.5);
   ctx.fillText(fmt(mark.classHighest), centers[5], rowMid + 0.5);
 
-  // Grid lines of the table
   {
     let lx = M;
     cols.forEach((c, i) => {
@@ -684,7 +608,6 @@ export function drawReportCard(ctx: Ctx, data: ReportCardData, assets: ReportCar
   ctx.textBaseline = 'alphabetic';
   y = rowTop + bodyH;
 
-  // ---- Performance comparison -------------------------------------------
   y += 28;
   sectionTitle(ctx, 'Performance Comparison', M, y, CW);
   y += 12;
@@ -733,11 +656,9 @@ export function drawReportCard(ctx: Ctx, data: ReportCardData, assets: ReportCar
       ctx.fillText(`${fmt(b.value)} / ${fmt(mark.totalMarks)}`, RIGHT, cy + 0.5);
     }
   });
-  // quarter gridlines
   [0.25, 0.5, 0.75].forEach((f) => {
     line(ctx, trackX + trackW * f, barsTop + 3, trackX + trackW * f, barsTop + bars.length * barRow - 3, 'rgba(255,255,255,0.85)', 1.2);
   });
-  // axis labels
   ctx.fillStyle = C.muted;
   ctx.textBaseline = 'alphabetic';
   setFont(ctx, 400, 8.5);
@@ -750,7 +671,6 @@ export function drawReportCard(ctx: Ctx, data: ReportCardData, assets: ReportCar
   ctx.fillText(fmt(mark.totalMarks), trackX + trackW, axisY);
   y = axisY;
 
-  // ---- Remarks -----------------------------------------------------------
   y += 26;
   sectionTitle(ctx, 'Remarks', M, y, CW);
   y += 10;
@@ -799,7 +719,6 @@ export function drawReportCard(ctx: Ctx, data: ReportCardData, assets: ReportCar
   sumLines.forEach((l, i) => ctx.fillText(l, pillX + pillW + 16, sumStart + i * 15));
   y += remH;
 
-  // Legend
   y += 17;
   const legend =
     'Remark scale:  ' +
@@ -813,7 +732,6 @@ export function drawReportCard(ctx: Ctx, data: ReportCardData, assets: ReportCar
   const legendText = fitText(ctx, legend, CW, 400, 8.5, FONT_SANS, 6.5);
   ctx.fillText(legendText, cx, y);
 
-  // ---- Signatures --------------------------------------------------------
   const sigLineY = 1006;
   const sigW = 190;
   const sigGap = (CW - sigW * 3) / 2;
@@ -827,7 +745,6 @@ export function drawReportCard(ctx: Ctx, data: ReportCardData, assets: ReportCar
     ctx.fillText(label, sx + sigW / 2, sigLineY + 16);
   });
 
-  // ---- Footer ------------------------------------------------------------
   const footY = 1046;
   line(ctx, M, footY, RIGHT, footY, C.goldLight, 1);
   ctx.fillStyle = C.muted;

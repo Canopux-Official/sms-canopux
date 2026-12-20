@@ -1,15 +1,12 @@
-// server/src/models/Organization.ts
 import mongoose, { Schema, Document } from 'mongoose';
 
 export interface IOrganization extends Document {
-    // 1. Identity & Slug
     name: string;
     legalName?: string;
     slug: string;
-    username?: string; // unique institute identifier used by the mobile app (no subdomain there)
+    username?: string;
     status: 'active' | 'suspended' | 'cancelled';
 
-    // 2. Branding
     branding: {
         logoUrl?: string;
         faviconUrl?: string;
@@ -18,13 +15,11 @@ export interface IOrganization extends Document {
         fontFamily?: string;
     };
 
-    // 3. Domain & Hosting
     subdomain: string;
     customDomain?: string;
     customDomainStatus: 'none' | 'pending' | 'verified' | 'failed';
 
-    // 4. Subscription & Billing
-    planId?: mongoose.Types.ObjectId; // unset until a plan is assigned from the organization's dashboard
+    planId?: mongoose.Types.ObjectId;
     subscriptionStatus: 'active' | 'past_due' | 'suspended' | 'cancelled';
     currentPeriodStart?: Date;
     currentPeriodEnd?: Date;
@@ -34,13 +29,11 @@ export interface IOrganization extends Document {
         subscriptionId?: string;
     };
 
-    // 5. Usage tracking
     usage: {
         currentStudentCount: number;
         lastCalculatedAt?: Date;
     };
 
-    // 7. Contact & ownership
     primaryContact: {
         name: string;
         email: string;
@@ -60,7 +53,6 @@ export interface IOrganization extends Document {
         country?: string;
     };
 
-    // 10. Extensibility escape hatch
     metadata?: Record<string, any>;
 }
 
@@ -68,11 +60,9 @@ const OrganizationSchema: Schema = new Schema({
     name: {
         type: String,
         required: true,
-        // Comment: Display name of the institute, shown on their landing page and branding.
     },
     legalName: {
         type: String,
-        // Comment: Registered entity name, kept separate from display name for invoicing/GST later.
     },
     slug: {
         type: String,
@@ -80,7 +70,6 @@ const OrganizationSchema: Schema = new Schema({
         unique: true,
         lowercase: true,
         trim: true,
-        // Comment: Drives {slug}.vidyorbit.canopux.org. Checked against a reserved-words list at creation.
     },
     username: {
         type: String,
@@ -88,16 +77,11 @@ const OrganizationSchema: Schema = new Schema({
         sparse: true,
         lowercase: true,
         trim: true,
-        // Comment: Unique institute identifier for the mobile app, where there is no subdomain to
-        // resolve the tenant from. Sparse so institutes created before this field existed (no
-        // username yet) don't collide on null. Editable later by the platform admin.
     },
     status: {
         type: String,
         enum: ['active', 'suspended', 'cancelled'],
         default: 'active',
-        // Comment: Org-level access state, distinct from subscriptionStatus below — lets us
-        // keep an org accessible even if billing status diverges (e.g. manual goodwill extension).
     },
 
     branding: {
@@ -114,29 +98,22 @@ const OrganizationSchema: Schema = new Schema({
         unique: true,
         lowercase: true,
         trim: true,
-        // Comment: Usually mirrors slug, kept separate in case they're ever allowed to diverge.
     },
     customDomain: {
         type: String,
         unique: true,
         sparse: true,
-        // Comment: sparse index so multiple orgs without a custom domain don't collide on null.
     },
     customDomainStatus: {
         type: String,
         enum: ['none', 'pending', 'verified', 'failed'],
         default: 'none',
-        // Comment: Reserved for the future custom-domain verification flow (Phase 10).
     },
 
     planId: {
         type: Schema.Types.ObjectId,
         ref: 'Plan',
         required: false,
-        // Comment: Points at a Plan document (student-count slab + price), not a hardcoded enum,
-        // so pricing tiers can change without touching this schema.
-        // Optional: an institute is created WITHOUT a plan; the platform admin assigns one later
-        // from the organization dashboard ("Assign plan"), which sets this field.
     },
     subscriptionStatus: {
         type: String,
@@ -149,14 +126,11 @@ const OrganizationSchema: Schema = new Schema({
         name: { type: String },
         customerId: { type: String },
         subscriptionId: { type: String },
-        // Comment: Generic on purpose — filled in by whichever gateway (Razorpay/Stripe) is chosen later.
     },
 
     usage: {
         currentStudentCount: { type: Number, default: 0 },
         lastCalculatedAt: { type: Date },
-        // Comment: Not kept up to date. Plan-limit checks and the platform console count active
-        // students directly (see utils/studentLimit.ts).
     },
 
     primaryContact: {
@@ -180,7 +154,6 @@ const OrganizationSchema: Schema = new Schema({
 
     metadata: {
         type: Schema.Types.Mixed,
-        // Comment: Free-form bucket for anything added later that doesn't deserve its own field yet.
     },
 }, { timestamps: true });
 

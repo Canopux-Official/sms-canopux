@@ -13,17 +13,14 @@ export const getAdminAttendanceView = async (req: AuthRequest, res: Response) =>
       year
     } = req.query;
 
-    // Get current date for defaults
     const now = new Date();
-    const currentMonth = now.getMonth() + 1; // JavaScript months are 0-indexed
+    const currentMonth = now.getMonth() + 1;
     const currentYear = now.getFullYear();
     const currentDay = now.getDate();
 
-    // Use provided month/year or default to current
     const selectedMonth = month ? parseInt(month as string) : currentMonth;
     const selectedYear = year ? parseInt(year as string) : currentYear;
 
-    // Validate month and year ranges
     if (selectedMonth < 1 || selectedMonth > 12) {
       return res.status(400).json({
         success: false,
@@ -38,16 +35,11 @@ export const getAdminAttendanceView = async (req: AuthRequest, res: Response) =>
       });
     }
 
-    // Determine if we're viewing the current month/year
     const isCurrentMonth = selectedMonth === currentMonth && selectedYear === currentYear;
 
-    // Calculate the last day to show
-    // If current month: show only up to today (e.g., 1-7 for Feb 7)
-    // If previous month: show full month (e.g., 1-31 for January)
     const lastDayOfMonth = new Date(selectedYear, selectedMonth, 0).getDate();
     const lastDayToShow = isCurrentMonth ? currentDay : lastDayOfMonth;
 
-    // Build student filter based on provided parameters
     const studentFilter: any = {
       isActive: true,
       organizationId: new mongoose.Types.ObjectId(req.user?.organizationId),
@@ -55,7 +47,6 @@ export const getAdminAttendanceView = async (req: AuthRequest, res: Response) =>
     };
 
 
-    // Add currentClass filter (required - enum value, not ObjectId)
     if (!currentClass) {
       return res.status(400).json({
         success: false,
@@ -64,14 +55,9 @@ export const getAdminAttendanceView = async (req: AuthRequest, res: Response) =>
     }
     studentFilter.currentClass = currentClass;
 
-    // Handle stream filter based on class
-    // Class 9 & 10: No stream (stream should be null)
-    // Class 11, 12, droppers: Stream is required
     if (['9', '10'].includes(currentClass as string)) {
-      // For class 9 and 10, stream must be null or missing
       studentFilter.stream = { $in: [null, undefined] };
 
-      // If streamId is provided for class 9/10, return error
       if (streamId) {
         return res.status(400).json({
           success: false,
@@ -79,7 +65,6 @@ export const getAdminAttendanceView = async (req: AuthRequest, res: Response) =>
         });
       }
     } else if (['11', '12', 'dropper-1', 'dropper-2'].includes(currentClass as string)) {
-      // For class 11, 12, and droppers, stream is required
       if (!streamId) {
         return res.status(400).json({
           success: false,
@@ -89,16 +74,11 @@ export const getAdminAttendanceView = async (req: AuthRequest, res: Response) =>
       studentFilter.stream = new mongoose.Types.ObjectId(streamId as string);
     }
 
-    console.log(`[DEBUG] Fetching attendance view with filter:`, JSON.stringify(studentFilter, null, 2));
-
-    // Aggregation pipeline to merge students with their attendance
     const result = await Student.aggregate([
-      // Stage 1: Filter active students based on criteria
       {
         $match: studentFilter
       },
 
-      // Stage 2: Lookup attendance records for the specific month/year
       {
         $lookup: {
           from: 'attendances',
@@ -106,13 +86,10 @@ export const getAdminAttendanceView = async (req: AuthRequest, res: Response) =>
           pipeline: [
             {
               $match: {
-                $expr: {
-                  $and: [
-                    { $eq: ['$studentId', '$$studentId'] },
-                    { $eq: ['$month', selectedMonth] },
-                    { $eq: ['$year', selectedYear] }
-                  ]
-                }
+                organizationId: studentFilter.organizationId,
+                year: selectedYear,
+                month: selectedMonth,
+                $expr: { $eq: ['$studentId', '$$studentId'] }
               }
             }
           ],
@@ -120,7 +97,6 @@ export const getAdminAttendanceView = async (req: AuthRequest, res: Response) =>
         }
       },
 
-      // Stage 3: Unwind attendance (or create empty if not exists)
       {
         $unwind: {
           path: '$attendanceRecord',
@@ -128,7 +104,6 @@ export const getAdminAttendanceView = async (req: AuthRequest, res: Response) =>
         }
       },
 
-      // Stage 4: Lookup stream details (if exists)
       {
         $lookup: {
           from: 'streams',
@@ -138,7 +113,6 @@ export const getAdminAttendanceView = async (req: AuthRequest, res: Response) =>
         }
       },
 
-      // Stage 5: Lookup target exam details (for display only, not filtering)
       {
         $lookup: {
           from: 'targetexams',
@@ -148,7 +122,6 @@ export const getAdminAttendanceView = async (req: AuthRequest, res: Response) =>
         }
       },
 
-      // Stage 6: Lookup enrolled subjects
       {
         $lookup: {
           from: 'subjects',
@@ -158,7 +131,6 @@ export const getAdminAttendanceView = async (req: AuthRequest, res: Response) =>
         }
       },
 
-      // Stage 7: Project the final structure
       {
         $project: {
           studentId: '$_id',
@@ -216,37 +188,29 @@ export const getAdminAttendanceView = async (req: AuthRequest, res: Response) =>
         }
       },
 
-      // Stage 8: Sort by name
       {
         $sort: { name: 1 }
       }
     ]);
 
-    // Process attendance days to create a proper grid structure
-    // For current month: day 1 to current day (e.g., 1-7)
-    // For previous months: day 1 to last day of that month (e.g., 1-31)
     const processedResult = result.map(student => {
       const daysMap: { [key: string]: boolean | null } = {};
 
-      // Initialize days from 1 to lastDayToShow
       for (let day = 1; day <= lastDayToShow; day++) {
-        daysMap[day.toString()] = null; // null means no record
+        daysMap[day.toString()] = null;
       }
 
-      // Fill in actual attendance data (only for days within our range)
       if (student.attendance.days && student.attendance.days.length > 0) {
         student.attendance.days.forEach((dayObj: any) => {
           const dayNum = parseInt(dayObj.k);
           const isPresent = dayObj.v;
 
-          // Only include days within our display range
           if (dayNum >= 1 && dayNum <= lastDayToShow) {
             daysMap[dayNum.toString()] = isPresent;
           }
         });
       }
 
-      // Recalculate stats for the visible days only
       let presentCount = 0;
       let absentCount = 0;
 
@@ -268,7 +232,6 @@ export const getAdminAttendanceView = async (req: AuthRequest, res: Response) =>
       };
     });
 
-    // Calculate summary statistics
     const summary = {
       totalStudents: processedResult.length,
       studentsWithRecords: processedResult.filter(s => s.attendance.attendanceId).length,
@@ -284,7 +247,6 @@ export const getAdminAttendanceView = async (req: AuthRequest, res: Response) =>
         : 0
     };
 
-    // Generate day headers for the grid
     const dayHeaders = Array.from({ length: lastDayToShow }, (_, i) => i + 1);
 
     return res.status(200).json({
@@ -324,16 +286,13 @@ interface AttendanceUpdate {
   year: number;
   month: number;
   day: number;
-  status: 'P' | 'A' | ""; // P = Present, A = Absent
+  status: 'P' | 'A' | "";
 }
 
 interface BulkSyncRequest {
   updates: AttendanceUpdate[];
 }
 
-/**
- * Helper function to safely convert to ObjectId
- */
 const toObjectId = (id: string | mongoose.Types.ObjectId): mongoose.Types.ObjectId => {
   if (id instanceof mongoose.Types.ObjectId) {
     return id;
@@ -344,16 +303,11 @@ const toObjectId = (id: string | mongoose.Types.ObjectId): mongoose.Types.Object
   return new mongoose.Types.ObjectId(id);
 };
 
-/**
- * POST /api/attendance/sync
- * Bulk sync attendance records - handles both creating new records and updating existing ones
- */
 export const bulkSyncAttendance = async (req: AuthRequest, res: Response) => {
   const organizationId = req.user?.organizationId;
   try {
     const { updates }: BulkSyncRequest = req.body;
 
-    // Validation
     if (!updates || !Array.isArray(updates) || updates.length === 0) {
       return res.status(400).json({
         success: false,
@@ -361,7 +315,6 @@ export const bulkSyncAttendance = async (req: AuthRequest, res: Response) => {
       });
     }
 
-    // Validate each update
     for (const update of updates) {
       if (!update.studentId || !update.year || !update.month || !update.day) {
         return res.status(400).json({
@@ -370,7 +323,6 @@ export const bulkSyncAttendance = async (req: AuthRequest, res: Response) => {
         });
       }
 
-      // Validate ObjectId format
       if (!mongoose.Types.ObjectId.isValid(update.studentId)) {
         return res.status(400).json({
           success: false,
@@ -400,23 +352,19 @@ export const bulkSyncAttendance = async (req: AuthRequest, res: Response) => {
       }
     }
 
-    // Get unique student IDs and convert to ObjectIds
     const studentIds = [...new Set(updates.map(u => u.studentId))];
     const studentObjectIds = studentIds.map(id => toObjectId(id));
 
-    // Fetch all students to validate enrollment dates and existence
     const students = await Student.find({
       _id: { $in: studentObjectIds },
       isActive: true,
       organizationId
     });
 
-    // Create a map for quick student lookup
     const studentMap = new Map(
       students.map(s => [s._id.toString(), s])
     );
 
-    // Validate ghost attendance (marking before enrollment)
     const ghostAttendanceErrors: string[] = [];
     const validUpdates: AttendanceUpdate[] = [];
 
@@ -430,7 +378,6 @@ export const bulkSyncAttendance = async (req: AuthRequest, res: Response) => {
         continue;
       }
 
-      // Check if marking attendance before enrollment date
       const attendanceDate = new Date(update.year, update.month - 1, update.day);
       const enrollmentDate = new Date(student.admissionDate);
       enrollmentDate.setHours(0, 0, 0, 0);
@@ -442,7 +389,6 @@ export const bulkSyncAttendance = async (req: AuthRequest, res: Response) => {
         continue;
       }
 
-      // Check if marking attendance in the future
       const today = new Date();
       today.setHours(0, 0, 0, 0);
 
@@ -456,7 +402,6 @@ export const bulkSyncAttendance = async (req: AuthRequest, res: Response) => {
       validUpdates.push(update);
     }
 
-    // If there are validation errors and no valid updates, return error
     if (ghostAttendanceErrors.length > 0 && validUpdates.length === 0) {
       return res.status(400).json({
         success: false,
@@ -465,7 +410,6 @@ export const bulkSyncAttendance = async (req: AuthRequest, res: Response) => {
       });
     }
 
-    // Group updates by studentId, year, and month for efficient processing
     const groupedUpdates = new Map<string, AttendanceUpdate[]>();
 
     for (const update of validUpdates) {
@@ -476,18 +420,16 @@ export const bulkSyncAttendance = async (req: AuthRequest, res: Response) => {
       groupedUpdates.get(key)!.push(update);
     }
 
-    // Prepare bulk operations
     const bulkOps: any[] = [];
     const affectedRecords = new Map<string, any>();
 
     for (const [key, monthUpdates] of groupedUpdates.entries()) {
       const [studentId, year, month] = key.split('_');
 
-      // Create updates for days object
       const daysUpdate: any = {};
       for (const update of monthUpdates) {
         if (update.status == "") {
-          daysUpdate[`days.${update.day}`] = null; // Treat empty string as null (no record)
+          daysUpdate[`days.${update.day}`] = null;
         }
         else {
           daysUpdate[`days.${update.day}`] = update.status === 'P';
@@ -495,7 +437,6 @@ export const bulkSyncAttendance = async (req: AuthRequest, res: Response) => {
 
       }
 
-      // Upsert operation: update if exists, create if doesn't
       bulkOps.push({
         updateOne: {
           filter: {
@@ -528,26 +469,22 @@ export const bulkSyncAttendance = async (req: AuthRequest, res: Response) => {
       });
     }
 
-    // Execute bulk write
     let bulkWriteResult;
     if (bulkOps.length > 0) {
       bulkWriteResult = await Attendance.bulkWrite(bulkOps);
     }
 
-    // Recalculate stats for all affected records
     const statsUpdates: any[] = [];
 
-    for (const [key, record] of affectedRecords.entries()) {
-      // Fetch the updated record
-      const attendanceRecord = await Attendance.findOne({
-        studentId: record.studentId,
-        year: record.year,
-        month: record.month,
-        organizationId
-      });
+    const records = affectedRecords.size === 0 ? [] : await Attendance.find({
+      organizationId,
+      $or: Array.from(affectedRecords.values())
+    });
+
+    for (const attendanceRecord of records) {
+      const record = attendanceRecord;
 
       if (attendanceRecord) {
-        // Calculate present and absent counts
         let presentCount = 0;
         let absentCount = 0;
 
@@ -562,7 +499,6 @@ export const bulkSyncAttendance = async (req: AuthRequest, res: Response) => {
             }
           }
         } else if (daysMap && typeof daysMap === 'object') {
-          // Handle case where days might be stored as plain object
           Object.values(daysMap).forEach(isPresent => {
             if (isPresent === true) {
               presentCount++;
@@ -572,7 +508,6 @@ export const bulkSyncAttendance = async (req: AuthRequest, res: Response) => {
           });
         }
 
-        // Update stats
         statsUpdates.push({
           updateOne: {
             filter: {
@@ -592,13 +527,11 @@ export const bulkSyncAttendance = async (req: AuthRequest, res: Response) => {
       }
     }
 
-    // Execute stats updates
     if (statsUpdates.length > 0) {
       await Attendance.bulkWrite(statsUpdates);
     }
 
-    // Fetch final updated records to return
-    const updatedRecords = await Attendance.find({
+    const updatedRecords = affectedRecords.size === 0 ? [] : await Attendance.find({
       organizationId,
       $or: Array.from(affectedRecords.values()).map(r => ({
         studentId: r.studentId,
@@ -607,7 +540,6 @@ export const bulkSyncAttendance = async (req: AuthRequest, res: Response) => {
       }))
     }).populate('studentId', 'name phoneNumber email currentClass');
 
-    // Prepare response
     const response = {
       success: true,
       message: 'Attendance synced successfully',

@@ -1,6 +1,5 @@
 import mongoose, { Schema, Document } from 'mongoose';
 
-// A single row in the installment schedule of a fee template.
 export interface IInstallmentTemplate {
   label: string;      
   dueDate: Date;
@@ -44,13 +43,11 @@ const FeeStructureSchema: Schema = new Schema({
   academicSession: {
     type: String,
     required: true
-    // Comment: e.g. "2025-26". Mirrors Student.academicSession.
   },
   totalAmount: {
     type: Number,
     required: true,
     min: 0
-    // Comment: Always kept in sync with sum(installments.amount) by the controller.
   },
   installments: {
     type: [InstallmentTemplateSchema],
@@ -62,11 +59,9 @@ const FeeStructureSchema: Schema = new Schema({
   isActive: {
     type: Boolean,
     default: true
-    // Comment: Soft delete flag, same pattern as Stream/Subject/TargetExam.
   }
 }, { timestamps: true });
 
-// Prevent duplicate templates for the same class/stream/exam/session combination.
 FeeStructureSchema.index(
   { organizationId: 1, classType: 1, stream: 1, targetExam: 1, academicSession: 1 },
   { unique: true }

@@ -7,10 +7,8 @@ import { recordBulkPayment, type InvoiceSummary } from '../api/platformApiFuncti
 
 interface BulkPaymentDialogProps {
   open: boolean;
-  /** The ledger lines the admin ticked. Each one is settled for its full remaining balance. */
   invoices: InvoiceSummary[];
   onClose: () => void;
-  /** Called after the payments are saved so the page can refresh its numbers. */
   onDone: () => Promise<void> | void;
 }
 

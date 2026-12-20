@@ -1,9 +1,3 @@
-// server/src/models/Subscription.ts
-//
-// One row per plan purchase/assignment for an organization. This is the billing HISTORY:
-// "which plan did this institute have in September?" is answered by looking at these rows.
-// The plan's values are SNAPSHOTTED here so later edits to the Plan template never change
-// what an institute was actually sold.
 import mongoose, { Schema, Document } from 'mongoose';
 
 export interface ISubscription extends Document {
@@ -14,18 +8,15 @@ export interface ISubscription extends Document {
         description?: string;
         maxStudents?: number | null;
         durationDays: number;
-        pricingModel: 'fixed' | 'per_student'; // legacy, always 'fixed' for new purchases
-        price: number; // legacy name for the one-time fee
-        pricePerStudent: number; // legacy, always 0 for new purchases
+        pricingModel: 'fixed' | 'per_student';
+        price: number;
+        pricePerStudent: number;
         oneTimePrice?: number;
         monthlyMaintenance?: number;
         maintenanceMonths?: number;
     };
     startDate: Date;
     endDate: Date;
-    // 'active'   = the org's current subscription (it may still be past endDate => "expired", computed on read)
-    // 'replaced' = superseded by a newer assignment (endDate is truncated to the replacement moment)
-    // 'cancelled'= manually cancelled
     status: 'active' | 'replaced' | 'cancelled';
     pricing: {
         subtotal: number;

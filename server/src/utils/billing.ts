@@ -1,14 +1,6 @@
-// server/src/utils/billing.ts
-//
-// Pure functions only (no database, no Express) so every rule about money and dates lives in
-// one place and can be unit-tested in isolation.
-
 export const DAY_MS = 24 * 60 * 60 * 1000;
 export const EXPIRING_SOON_DAYS = 7;
 
-// ---------------------------------------------------------------------------
-// Small numeric / date helpers
-// ---------------------------------------------------------------------------
 export const toNumber = (value: unknown, fallback = 0): number => {
     if (value === null || value === undefined || value === '') return fallback;
     const n = Number(value);
@@ -21,24 +13,19 @@ export const clamp = (n: number, min: number, max: number): number => Math.min(m
 
 export const addDays = (date: Date, days: number): Date => new Date(date.getTime() + days * DAY_MS);
 
-/** Whole days left until `end` (rounded UP, never negative). 0 once the end moment has passed. */
 export const daysRemaining = (end: Date, now: Date = new Date()): number =>
     Math.max(0, Math.ceil((end.getTime() - now.getTime()) / DAY_MS));
 
-// ---------------------------------------------------------------------------
-// Plans
-// ---------------------------------------------------------------------------
 export interface PlanLike {
     name?: string;
     description?: string;
     minStudents?: number;
     maxStudents?: number | null;
     durationDays?: number;
-    price?: number; // one-time fee
+    price?: number;
     monthlyMaintenance?: number;
     monthlyPrice?: number;
     currency?: string;
-    // legacy fields, only read so that old plans can be converted
     pricingModel?: string;
     pricePerStudent?: number;
 }
@@ -49,21 +36,11 @@ export interface NormalizedPlan {
     minStudents: number;
     maxStudents: number | null;
     durationDays: number;
-    /** One-time fee, charged once when the plan is assigned. */
     oneTimePrice: number;
-    /** Fixed maintenance charge for every month of the plan's duration. */
     monthlyMaintenance: number;
     currency: string;
 }
 
-/**
- * Every plan is now exactly one shape: a ONE-TIME fee + a fixed MONTHLY maintenance charge,
- * limited by a student cap and a duration. This also converts plans created under the old schemes:
- *  - new plans (monthlyMaintenance present)       -> used as stored
- *  - old 'per_student' plans                      -> maintenance = pricePerStudent x student limit, one-time = 0
- *  - old 'fixed' plans (full-duration price)      -> one-time = that price, maintenance = 0
- *  - very old plans with only monthlyPrice        -> maintenance = monthlyPrice, one-time = 0
- */
 export const normalizePlan = (plan: PlanLike): NormalizedPlan => {
     const durationDays = Math.max(1, Math.round(toNumber(plan.durationDays, 30)));
     const maxStudents = plan.maxStudents === null || plan.maxStudents === undefined ? null : toNumber(plan.maxStudents, 0);
@@ -96,16 +73,13 @@ export const normalizePlan = (plan: PlanLike): NormalizedPlan => {
     };
 };
 
-/** How many monthly-maintenance charges a period of `durationDays` carries (30 days = 1 month, at least 1). */
 export const maintenanceMonthsFor = (durationDays: number): number =>
     Math.max(1, Math.round(durationDays / 30));
 
 export interface PriceOverrides {
     maxStudents?: number | null;
     durationDays?: number;
-    /** Explicit one-time fee for this purchase (custom deals). */
     oneTimePrice?: number;
-    /** Explicit monthly maintenance for this purchase (custom deals). */
     monthlyMaintenance?: number;
 }
 
@@ -114,17 +88,11 @@ export interface PlanPriceBreakdown {
     monthlyMaintenance: number;
     maintenanceMonths: number;
     maintenanceTotal: number;
-    /** oneTimePrice + maintenanceTotal, before discount/tax. */
     subtotal: number;
     durationDays: number;
     maxStudents: number | null;
 }
 
-/**
- * Subtotal (before discount/tax) for buying `plan`, optionally customised:
- *   subtotal = one-time fee + (monthly maintenance x number of months in the duration)
- * Explicit overrides win over the plan's own numbers.
- */
 export const calculatePlanPrice = (
     planInput: PlanLike,
     overrides: PriceOverrides = {}
@@ -167,7 +135,6 @@ export interface PricingBreakdown {
     total: number;
 }
 
-/** discount is applied to the subtotal first, tax is charged on the discounted amount. */
 export const computePricing = (subtotalInput: number, discountPercentInput = 0, taxPercentInput = 0): PricingBreakdown => {
     const subtotal = roundMoney(toNumber(subtotalInput, 0));
     const discountPercent = clamp(toNumber(discountPercentInput, 0), 0, 100);
@@ -192,7 +159,6 @@ export interface InvoiceItemOut {
     amount: number;
 }
 
-/** Recomputes every amount from quantity x unitPrice. Client-sent amounts/totals are never trusted. */
 export const computeInvoiceTotals = (
     rawItems: RawInvoiceItem[],
     discountPercent = 0,
@@ -212,9 +178,6 @@ export const computeInvoiceTotals = (
     return { items, ...computePricing(subtotal, discountPercent, taxPercent) };
 };
 
-// ---------------------------------------------------------------------------
-// Subscription timeline ("how many days are left?")
-// ---------------------------------------------------------------------------
 export type SubscriptionState = 'active' | 'expiring_soon' | 'expired' | 'replaced' | 'cancelled';
 
 export interface SubscriptionTimeline {
@@ -248,14 +211,11 @@ export const getSubscriptionTimeline = (
     return { state, totalDays, elapsedDays, daysRemaining: remaining, progressPercent };
 };
 
-// ---------------------------------------------------------------------------
-// Month-by-month summary ("plans used in previous month / current month ...")
-// ---------------------------------------------------------------------------
 const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 export interface MonthlySummaryRow {
-    month: string; // 'YYYY-MM'
-    label: string; // 'Sep 2026'
+    month: string;
+    label: string;
     isCurrent: boolean;
     plans: string[];
     invoiced: number;
@@ -305,9 +265,6 @@ export const buildMonthlySummary = (
     return rows;
 };
 
-// ---------------------------------------------------------------------------
-// Formatting (used by the PDF renderer and invoice descriptions)
-// ---------------------------------------------------------------------------
 export const formatDateDMY = (value: Date | string | undefined | null): string => {
     if (!value) return '-';
     const d = new Date(value);
@@ -315,13 +272,9 @@ export const formatDateDMY = (value: Date | string | undefined | null): string =
     return `${String(d.getUTCDate()).padStart(2, '0')} ${MONTH_NAMES[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
 };
 
-/** "INR 12,345.00" — deliberately not the rupee glyph: the PDF's built-in fonts can't draw it. */
 export const formatMoney = (amount: number, currency = 'INR'): string =>
     `${currency} ${toNumber(amount, 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
-// ---------------------------------------------------------------------------
-// Payments & invoice summary (single source of truth for "paid" / "outstanding")
-// ---------------------------------------------------------------------------
 export interface PaymentLike { amount?: number }
 export interface InvoiceMoneyLike {
     status?: string;
@@ -330,7 +283,6 @@ export interface InvoiceMoneyLike {
     dueDate?: Date | string | null;
 }
 
-/** Amount received so far. Invoices marked paid before payments were tracked count as fully paid. */
 export const invoiceAmountPaid = (inv: InvoiceMoneyLike): number => {
     if (inv.status === 'void' || inv.status === 'draft') return 0;
     const payments = inv.payments || [];
@@ -339,7 +291,6 @@ export const invoiceAmountPaid = (inv: InvoiceMoneyLike): number => {
     return sum;
 };
 
-/** What the institute still owes on this invoice. Draft and void invoices owe nothing yet / any more. */
 export const invoiceBalanceDue = (inv: InvoiceMoneyLike): number => {
     if (inv.status !== 'issued' && inv.status !== 'paid') return 0;
     return Math.max(0, roundMoney(toNumber(inv.total, 0) - invoiceAmountPaid(inv)));
@@ -347,13 +298,8 @@ export const invoiceBalanceDue = (inv: InvoiceMoneyLike): number => {
 
 export const PAYMENT_EPSILON = 0.005;
 
-/**
- * Keeps `status` and the "latest payment" summary fields consistent with the payments ledger:
- * issued <-> paid flips automatically as payments are added/removed or the invoice total changes.
- */
 export const syncInvoicePaymentState = (invoice: any): void => {
     if (invoice.status !== 'issued' && invoice.status !== 'paid') return;
-    // Legacy invoice marked paid before payments were tracked: keep it paid unless payments exist.
     if ((invoice.payments || []).length === 0 && invoice.status === 'paid') return;
 
     const paid = invoiceAmountPaid(invoice);
@@ -366,12 +312,6 @@ export const syncInvoicePaymentState = (invoice: any): void => {
     invoice.paymentReference = last?.reference || '';
 };
 
-// ---------------------------------------------------------------------------
-// Billing schedule: one-time fee + one charge per month, billed IN ADVANCE
-// (the usual way maintenance/subscription fees are billed: each month is due on its first day).
-// ---------------------------------------------------------------------------
-
-/** Adds calendar months in UTC, keeping the day-of-month where possible (31 Jan + 1 month = 28/29 Feb). */
 export const addMonthsUTC = (date: Date, months: number): Date => {
     const day = date.getUTCDate();
     const target = new Date(Date.UTC(
@@ -385,7 +325,7 @@ export const addMonthsUTC = (date: Date, months: number): Date => {
 
 export interface ScheduleLine {
     kind: 'one_time' | 'maintenance';
-    sequence: number; // 0 = one-time fee, 1..n = month number
+    sequence: number;
     label: string;
     periodStart: Date;
     periodEnd: Date;
@@ -402,7 +342,6 @@ export const buildBillingSchedule = (p: {
 }): ScheduleLine[] => {
     const lines: ScheduleLine[] = [];
 
-    // The one-time fee is due on the start date.
     if (p.oneTimePrice > 0) {
         lines.push({
             kind: 'one_time', sequence: 0, label: 'One-time fee',
@@ -411,7 +350,6 @@ export const buildBillingSchedule = (p: {
         });
     }
 
-    // Month i covers [start + (i-1) months, start + i months - 1 day] and is due on its first day.
     if (p.monthlyMaintenance > 0) {
         for (let i = 1; i <= p.months; i++) {
             const periodStart = addMonthsUTC(p.start, i - 1);
@@ -428,27 +366,22 @@ export const buildBillingSchedule = (p: {
 };
 
 export interface InvoiceSummaryTotals {
-    count: number; // issued + paid invoices (what has actually been billed, including scheduled months)
-    totalInvoiced: number; // sum of issued + paid invoice totals
-    totalPaid: number; // sum of money actually received
-    outstanding: number; // unpaid balance that is due now or already overdue
-    upcoming: number; // unpaid balance on charges that fall due in the future ("pending")
-    balance: number; // outstanding + upcoming (= totalInvoiced - totalPaid)
-    overdueCount: number; // issued invoices with a balance whose due date is before today
+    count: number;
+    totalInvoiced: number;
+    totalPaid: number;
+    outstanding: number;
+    upcoming: number;
+    balance: number;
+    overdueCount: number;
     overdueAmount: number;
-    draftCount: number; // not yet issued, so not counted as billed
+    draftCount: number;
     draftTotal: number;
 }
 
-/**
- * Single source of truth for the money picture of an organization.
- *  - Void invoices count nowhere; drafts are reported separately and not billed.
- *  - A charge is "due" once its due date is today or earlier, otherwise it is "upcoming".
- */
 export const summarizeInvoices = (invoices: (InvoiceMoneyLike & { total?: number })[], now: Date = new Date()): InvoiceSummaryTotals => {
     const dayStart = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
     const dayEnd = dayStart + DAY_MS - 1;
-    const dueTime = (i: InvoiceMoneyLike) => (i.dueDate ? new Date(i.dueDate).getTime() : 0); // no due date = due now
+    const dueTime = (i: InvoiceMoneyLike) => (i.dueDate ? new Date(i.dueDate).getTime() : 0);
 
     const billed = invoices.filter((i) => i.status === 'issued' || i.status === 'paid');
     const drafts = invoices.filter((i) => i.status === 'draft');

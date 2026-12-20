@@ -1,40 +1,25 @@
+import crypto from "crypto";
 import mongoose from "mongoose";
 import { mailFrom, sendMail } from "../config/mailer";
-import { emailBrandFooter } from "../utils/emailBrand";
-import { authenticator } from "otplib";
+import { emailBrandFooter, escapeHtml } from "../utils/emailBrand";
 import bcrypt from "bcryptjs";
 import Otp from "../models/Otp";
 import Organization from "../models/Organization";
 
-const COOLDOWN_MS = 90 * 1000; // 90 seconds
+const COOLDOWN_MS = 90 * 1000;
 const MAX_ATTEMPTS = 5;
+const VALID_MS = 5 * 60 * 1000;
+const LOCKED_MESSAGE = "Too many wrong codes. Please wait 5 minutes and login again.";
 
 
-import { sendEmailJob } from '../queues/emailQueue';
-
-// DON'T DELETE THIS BELOW COMMENTED PART
-
-// const transporter = nodemailer.createTransport({
-//   host: process.env.MAIL_HOST,
-//   port: Number(process.env.MAIL_PORT), // 465
-//   secure: true, // true for port 465, false for 587
-//   auth: {
-//     user: process.env.MAIL_USER,
-//     pass: process.env.MAIL_PASS,
-//   },
-//   connectionTimeout: 20000,
-//   greetingTimeout: 20000,
-// });
-
-authenticator.options = { digits: 6, step: 300 };
+const newCode = () => String(crypto.randomInt(100000, 1000000));
 
 const getEmailTemplate = (otp: string, isResend: boolean, currentAttempts: number, orgName: string) => {
   const title = isResend ? "New Verification Code" : "Login Verification Code";
   const subText = isResend ? "Here is your new login code." : "You requested a secure login.";
 
-  // Calculate attempts left
   const attemptsLeft = MAX_ATTEMPTS - currentAttempts;
-  const attemptColor = attemptsLeft < 3 ? "#D32F2F" : "#1B5E20"; // Red if low on attempts, Green otherwise
+  const attemptColor = attemptsLeft < 3 ? "#D32F2F" : "#1B5E20";
 
   return `
     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #e0e0e0; border-radius: 8px; overflow: hidden; background-color: #ffffff;">
@@ -95,8 +80,6 @@ export const sendOtp = async (
     if (!userId || !onModel) throw new Error("User ID and Model type are required");
 
     const existingOtp = await Otp.findOne({ email, organizationId });
-    // Family members can share an email. Only resend when the pending code belongs to this same
-    // account; otherwise fall through and replace it.
     if (existingOtp && String(existingOtp.userId) === String(userId)) {
       const resendResult = await resendOtp(email, organizationId as any);
       if (!resendResult.success) {
@@ -105,7 +88,7 @@ export const sendOtp = async (
       return { success: true, message: "OTP sent successfully (Resent)" };
     }
 
-    const otp = authenticator.generate(email + process.env.OTP_SECRET);
+    const otp = newCode();
     const hashedOtp = await bcrypt.hash(otp, 10);
 
     await Otp.deleteMany({ email, organizationId });
@@ -127,14 +110,10 @@ export const sendOtp = async (
       from: mailFrom(orgName),
       to: email,
       subject: "Your Login Verification Code",
-      html: getEmailTemplate(otp, false, 0, orgName),
+      html: getEmailTemplate(otp, false, 0, escapeHtml(orgName)),
     };
 
-    const queued = await sendEmailJob(mailOptions);
-    if (!queued) {
-      console.log('[OTP] Sending email directly (Redis bypassed)');
-      await sendMail(mailOptions);
-    }
+    await sendMail(mailOptions);
 
     return { success: true, message: "OTP sent successfully" };
 
@@ -160,38 +139,33 @@ export const verifyOtp = async (
       return { success: false, message: "Email and OTP required" };
     }
 
-    const otpDoc = await Otp.findOne({ email, organizationId });
+    const otpDoc = await Otp.findOneAndUpdate(
+      { email, organizationId, attempts: { $lt: MAX_ATTEMPTS } },
+      { $inc: { attempts: 1 } },
+      { returnDocument: 'after' }
+    );
 
     if (!otpDoc) {
+      return await Otp.exists({ email, organizationId })
+        ? { success: false, message: LOCKED_MESSAGE }
+        : { success: false, message: "OTP expired or not found" };
+    }
+
+    if (Date.now() - otpDoc.createdAt.getTime() > VALID_MS) {
+      return { success: false, message: "OTP expired. Please login again." };
+    }
+
+    if (!await bcrypt.compare(otp, otpDoc.otp)) {
+      const remainingAttempts = MAX_ATTEMPTS - otpDoc.attempts;
+      return remainingAttempts > 0
+        ? { success: false, message: "Invalid OTP", remainingAttempts }
+        : { success: false, message: LOCKED_MESSAGE };
+    }
+
+    const used = await Otp.deleteOne({ _id: otpDoc._id });
+    if (used.deletedCount === 0) {
       return { success: false, message: "OTP expired or not found" };
     }
-
-    // Check Block
-    if (otpDoc.attempts >= MAX_ATTEMPTS) {
-      return { success: false, message: "Too many attempts. Maximum limit reached. Please Login again." };
-    }
-
-    const isMatch = await bcrypt.compare(otp, otpDoc.otp);
-
-    if (!isMatch) {
-      const updatedOtp = await Otp.findOneAndUpdate(
-        { _id: otpDoc._id },
-        { $inc: { attempts: 1 } },
-        { new: true }
-      );
-
-      if (updatedOtp && updatedOtp.attempts >= MAX_ATTEMPTS) {
-        return { success: false, message: "Too many attempts. Maximum limit reached. Please Login again." };
-      }
-
-      return {
-        success: false,
-        message: "Invalid OTP",
-        remainingAttempts: updatedOtp ? (MAX_ATTEMPTS - updatedOtp.attempts) : 0,
-      };
-    }
-
-    await Otp.deleteOne({ email, organizationId });
 
     return { success: true, message: "OTP verified successfully", userId: otpDoc.userId, onModel: otpDoc.onModel };
 
@@ -216,7 +190,7 @@ export const resendOtp = async (email: string, organizationId: string) => {
     if (existingOtp.attempts >= MAX_ATTEMPTS) {
       return {
         success: false,
-        message: "Maximum attempts reached. You cannot resend. Please Login again."
+        message: LOCKED_MESSAGE
       };
     }
 
@@ -228,10 +202,9 @@ export const resendOtp = async (email: string, organizationId: string) => {
       };
     }
 
-    const otp = authenticator.generate(email + process.env.OTP_SECRET);
+    const otp = newCode();
     const hashedOtp = await bcrypt.hash(otp, 10);
 
-    // Update OTP but KEEP attempts count (so security isn't bypassed)
     existingOtp.otp = hashedOtp;
     existingOtp.createdAt = new Date();
 
@@ -244,14 +217,10 @@ export const resendOtp = async (email: string, organizationId: string) => {
       from: mailFrom(orgName),
       to: email,
       subject: "Your New Verification Code",
-      html: getEmailTemplate(otp, true, existingOtp.attempts, orgName),
+      html: getEmailTemplate(otp, true, existingOtp.attempts, escapeHtml(orgName)),
     };
 
-    const queued = await sendEmailJob(mailOptions);
-    if (!queued) {
-      console.log('[OTP] Sending email directly (Redis bypassed)');
-      await sendMail(mailOptions);
-    }
+    await sendMail(mailOptions);
 
     return { success: true, message: "OTP resent successfully" };
 

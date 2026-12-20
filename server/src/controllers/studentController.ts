@@ -1,66 +1,54 @@
 import { Response } from 'express';
-import { AuthRequest } from '../middlewares/verifyAuth';
-import Student from "../models/Student";
-import Subject from "../models/Subject";
-import Stream from "../models/Stream";       // Imported
-import TargetExam from "../models/TargetExam"; // Imported
-import Counter from "../models/Counter"; // Imported
 import bcrypt from 'bcryptjs';
+import { AuthRequest } from '../middlewares/verifyAuth';
+import Attendance from '../models/Attendance';
+import Counter from '../models/Counter';
+import FeePayment from '../models/FeePayment';
+import Organization from '../models/Organization';
+import Result from '../models/Result';
+import Stream from '../models/Stream';
+import Student from '../models/Student';
+import StudentFee from '../models/StudentFee';
+import Subject from '../models/Subject';
+import TargetExam from '../models/TargetExam';
+import { FOREIGN_REF_MESSAGE, ownsRefs } from '../utils/ownRefs';
+import { escapeRegex, pageParams } from '../utils/parseInput';
+import { endSessions } from '../utils/sessions';
+import { getFreeStudentPlaces, STUDENT_LIMIT_MESSAGE } from '../utils/studentLimit';
 
+const MAX_STUDENTS_PER_IMPORT = 2000;
+const SAVE_TOGETHER = 20;
+const MIN_PASSWORD_LENGTH = 6;
 
-// Helper to hash passwords
-const hashPassword = async (password: string) => {
-    return await bcrypt.hash(password, 10);
-};
+const hashPassword = (password: string) => bcrypt.hash(password, 10);
 
+const toNames = (input: unknown): string[] =>
+    (Array.isArray(input) ? input : String(input ?? '').split(/[|,]/)).map((n) => String(n).trim()).filter(Boolean);
 
-// Helper: Map Subject Names -> ObjectIds
-const getSubjectIds = async (subjectInput: string | string[], organizationId?: string) => {
-    if (!subjectInput) return [];
-    const names = Array.isArray(subjectInput) ? subjectInput : String(subjectInput).split(',');
-    if (names.length === 0) return [];
-    const subjects = await Subject.find({ name: { $in: names }, organizationId });
-    return subjects.map(s => s._id);
-};
+const getSubjectIds = async (input: unknown, organizationId?: string) =>
+    (await Subject.find({ name: { $in: toNames(input) }, organizationId }).select('_id').lean()).map((s) => s._id);
 
 const getStreamId = async (streamName: string, organizationId?: string) => {
     if (!streamName || streamName.toUpperCase() === 'N/A') return null;
-    const streamDoc = await Stream.findOne({ name: streamName, organizationId });
+    const streamDoc = await Stream.findOne({ name: streamName, organizationId }).select('_id').lean();
     return streamDoc ? streamDoc._id : null;
 };
 
-const getTargetExamIds = async (examNames: string | string[], organizationId?: string) => {
-    if (!examNames) return [];
-    const names = Array.isArray(examNames) ? examNames : String(examNames).split(',');
-    if (names.length === 0) return [];
+const getTargetExamIds = async (input: unknown, organizationId?: string) =>
+    (await TargetExam.find({ name: { $in: toNames(input) }, organizationId }).select('_id').lean()).map((e) => e._id);
 
-    const exams = await TargetExam.find({ name: { $in: names }, organizationId });
-    return exams.map(e => e._id);
-};
-
-import Organization from '../models/Organization';
-import { getFreeStudentPlaces, STUDENT_LIMIT_MESSAGE } from '../utils/studentLimit';
-
-const getNextEnrollmentNumber = async (organizationId: string) => {
-    // 1. Fetch organization to get the slug for the prefix
-    const org = await Organization.findById(organizationId);
-    let prefix = 'STU'; // Default fallback
-    if (org && org.slug) {
-        prefix = org.slug.substring(0, 3).toUpperCase();
-    }
-
-    // 2. Increment counter safely per-organization
+const reserveEnrollmentNumbers = async (organizationId: string, count: number): Promise<string[]> => {
+    const org = await Organization.findById(organizationId).select('slug').lean();
+    const prefix = org?.slug ? org.slug.substring(0, 3).toUpperCase() : 'STU';
     const counter = await Counter.findByIdAndUpdate(
         `enrollmentNumber_${organizationId}`,
-        { $inc: { sequence_value: 1 } },
-        { new: true, upsert: true }
+        { $inc: { sequence_value: count } },
+        { returnDocument: 'after', upsert: true }
     );
-    
-    const seq = counter.sequence_value;
-    return `${prefix}${String(seq).padStart(7, '0')}`;
+    const first = counter.sequence_value - count + 1;
+    return Array.from({ length: count }, (_, i) => `${prefix}${String(first + i).padStart(7, '0')}`);
 };
 
-// --- READ ---
 export const getAllStudents = async (req: AuthRequest, res: Response) => {
     try {
         const { page, limit, search, currentClass, stream, targetExams, isActive } = req.query;
@@ -68,28 +56,28 @@ export const getAllStudents = async (req: AuthRequest, res: Response) => {
         const filterQuery: any = { organizationId: req.user?.organizationId };
 
         if (search) {
+            const term = escapeRegex(String(search).slice(0, 100));
             filterQuery.$or = [
-                { name: { $regex: search, $options: 'i' } },
-                { enrollmentNumber: { $regex: search, $options: 'i' } },
-                { phoneNumber: { $regex: search, $options: 'i' } },
-                { email: { $regex: search, $options: 'i' } }
+                { name: { $regex: term, $options: 'i' } },
+                { enrollmentNumber: { $regex: term, $options: 'i' } },
+                { phoneNumber: { $regex: term, $options: 'i' } },
+                { email: { $regex: term, $options: 'i' } }
             ];
         }
 
         if (currentClass) {
-            filterQuery.currentClass = currentClass;
+            filterQuery.currentClass = String(currentClass);
         }
 
         if (stream) {
-            const streamId = await getStreamId(stream as string, req.user?.organizationId);
+            const streamId = await getStreamId(String(stream), req.user?.organizationId);
             if (streamId) {
                 filterQuery.stream = streamId;
             }
         }
 
         if (targetExams) {
-            const examsArr = (targetExams as string).split(',');
-            const targetExamIds = await getTargetExamIds(examsArr, req.user?.organizationId);
+            const targetExamIds = await getTargetExamIds(targetExams, req.user?.organizationId);
             if (targetExamIds.length > 0) {
                 filterQuery.targetExams = { $in: targetExamIds };
             }
@@ -105,18 +93,16 @@ export const getAllStudents = async (req: AuthRequest, res: Response) => {
                 model: Subject,
                 select: 'name stream'
             })
-            .populate('stream', 'name')        // Populate Stream Name
-            .populate('targetExams', 'name')   // Populate Exam Names
+            .populate('stream', 'name')
+            .populate('targetExams', 'name')
             .select('-password -createdAt -updatedAt')
-            .sort({ admissionDate: -1 });
+            .sort({ admissionDate: -1, _id: -1 });
 
         if (page && limit) {
-            const pageNum = parseInt(page as string, 10);
-            const limitNum = parseInt(limit as string, 10);
+            const { pageNum, limitNum } = pageParams(page, limit);
             query = query.skip((pageNum - 1) * limitNum).limit(limitNum);
             
-            const total = await Student.countDocuments(filterQuery);
-            const students = await query.exec();
+            const [total, students] = await Promise.all([Student.countDocuments(filterQuery), query.lean().exec()]);
             
             return res.status(200).json({ 
                 success: true,
@@ -125,7 +111,7 @@ export const getAllStudents = async (req: AuthRequest, res: Response) => {
             });
         }
 
-        const students = await query.exec();
+        const students = await query.lean().exec();
         res.status(200).json({ success: true, data: students });
     } catch (error) {
         console.error("Error fetching students:", error);
@@ -147,166 +133,142 @@ export const getStudentById = async (req: AuthRequest, res: Response) => {
     }
 }
 
-// --- CREATE ---
-export const addStudent = async (req: AuthRequest, res: Response) => {
-    try {
-        const organizationId = req.user?.organizationId;
-        let students = [];
-        if (req.body.students && Array.isArray(req.body.students)) {
-            students = req.body.students;
-        } else if (req.body.name || req.body.phoneNumber) {
-            students = [req.body];
-        } else {
-            return res.status(400).json({ message: "Invalid data: No student data found." });
-        }
+const createStudents = async (rows: any[], organizationId: string) => {
+    const [streams, exams, subjects, freePlaces] = await Promise.all([
+        Stream.find({ organizationId }).select('name').lean(),
+        TargetExam.find({ organizationId }).select('name').lean(),
+        Subject.find({ organizationId }).select('name').lean(),
+        getFreeStudentPlaces(organizationId),
+    ]);
+    const idsByName = (docs: any[]) => new Map<string, any>(docs.map((d) => [d.name, d._id]));
+    const streamIds = idsByName(streams);
+    const examIds = idsByName(exams);
+    const subjectIds = idsByName(subjects);
+    const pick = (names: string[], ids: Map<string, any>) => names.map((n) => ids.get(n)).filter(Boolean);
 
-        const addedStudents = [];
-        const failedStudents = [];
-        let freePlaces = await getFreeStudentPlaces(organizationId as string);
+    const addedStudents: any[] = [];
+    const failedStudents: { name: string; phoneNumber: string; reason: string }[] = [];
+    const ready: { student: any; password: string }[] = [];
 
-        for (const student of students) {
-            const { name, phoneNumber, dob, email } = student;
-            const currentClass = student.currentClass || student.studentClass || student.class || student.standard;
-            const academicSession = student.academicSession;
+    const existing = await Student.find({
+        organizationId,
+        phoneNumber: { $in: rows.map((r) => String(r?.phoneNumber ?? '').trim()) }
+    }).select('phoneNumber').lean();
+    const takenPhones = new Set(existing.map((s) => s.phoneNumber));
 
-            // Raw Inputs
-            const rawStream = student.stream ? String(student.stream).trim() : null;
-            const rawTargetExams = student.targetExams || [];
+    for (const row of rows) {
+        const r = row && typeof row === 'object' ? row : {};
+        const name = String(r.name ?? '').trim();
+        const phoneNumber = String(r.phoneNumber ?? '').trim();
+        const currentClass = String(r.currentClass || r.studentClass || r.class || r.standard || '').trim();
+        const academicSession = String(r.academicSession ?? '').trim().replace(/^(\d{2})(\d{2})-(\d{2})$/, '$1$2-$1$3');
+        const targetExams = toNames(r.targetExams);
+        const dob = new Date(r.dob);
+        const fail = (reason: string) =>
+            failedStudents.push({ name: name || 'Unknown', phoneNumber: phoneNumber || 'N/A', reason });
 
-            const missingFields = [];
-            if (!name) missingFields.push('name');
-            if (!phoneNumber) missingFields.push('phoneNumber');
-            if (!dob) missingFields.push('dob');
-            if (!currentClass) missingFields.push('currentClass');
-            if (!academicSession) missingFields.push('academicSession');
-            if (!rawTargetExams || rawTargetExams.length === 0) missingFields.push('targetExams');
+        const missing = Object.entries({ name, phoneNumber, dob: r.dob, currentClass, academicSession, targetExams: targetExams.length })
+            .filter(([, value]) => !value)
+            .map(([key]) => key);
 
-            if (missingFields.length > 0) {
-                failedStudents.push({
-                    name: name || 'Unknown',
-                    phoneNumber: phoneNumber || 'N/A',
-                    reason: `Missing required fields: ${missingFields.join(', ')}`
-                });
-                continue;
-            }
+        if (missing.length > 0) { fail(`Missing required fields: ${missing.join(', ')}`); continue; }
+        if (isNaN(dob.getTime())) { fail('Invalid Date of Birth format'); continue; }
+        if (takenPhones.has(phoneNumber)) { fail('A student with this phone number already exists.'); continue; }
+        if (ready.length >= freePlaces) { fail(STUDENT_LIMIT_MESSAGE); continue; }
 
-            const dobDate = new Date(dob);
-            if (isNaN(dobDate.getTime())) {
-                failedStudents.push({ name, phoneNumber, reason: "Invalid Date of Birth format" });
-                continue;
-            }
-
-            // Use provided URL from frontend directly (uploaded to Cloudinary)
-            const profilePhotoUrl = student.profilePhoto || '';
-
-            // --- RESOLVE IDS ---
-            let subjectIds: any[] = [];
-            let streamId: any = null;
-            let targetExamIds: any[] = [];
-
-            try {
-                // 1. Resolve Subjects
-                subjectIds = await getSubjectIds(student.enrolledSubjects, organizationId);
-
-                // 2. Resolve Stream
-                if (rawStream) {
-                    streamId = await getStreamId(rawStream, organizationId);
-                    // Optional: If stream provided but not found, you might want to warn or fail
-                }
-
-                // 3. Resolve Target Exams
-                targetExamIds = await getTargetExamIds(rawTargetExams, organizationId);
-
-            } catch (err) {
-                console.error("Reference lookup failed", err);
-            }
-
-            const passwordToHash = student.password || phoneNumber;
-            const hashedPassword = await hashPassword(String(passwordToHash));
-
-            const existingStudent = await Student.findOne({
-                name: name,
-                phoneNumber: phoneNumber,
-                currentClass: currentClass,
-                dob: dobDate,
-                organizationId
-            });
-
-            if (existingStudent) {
-                failedStudents.push({
-                    name,
-                    phoneNumber,
-                    reason: "Duplicate: Name, Phone, Class & DOB match an existing student."
-                });
-            } else if (freePlaces <= 0) {
-                failedStudents.push({ name, phoneNumber, reason: STUDENT_LIMIT_MESSAGE });
-            } else {
-                try {
-                    const newStudent = await Student.create({
-                        name,
-                        phoneNumber,
-                        profilePhoto: profilePhotoUrl,
-                        dob: dobDate,
-                        currentClass,
-                        academicSession,
-                        password: hashedPassword,
-                        organizationId,
-
-                        // Pass RESOLVED IDs here, not strings
-                        targetExams: targetExamIds,
-                        enrolledSubjects: subjectIds,
-                        stream: streamId,
-
-                        email: email || undefined, // undefined prevents storing 'N/A' strings
-                        parentPhoneNumber: student.parentPhoneNumber || undefined,
-                        isActive: true,
-                        admissionDate: new Date(),
-                        enrollmentNumber: await getNextEnrollmentNumber(organizationId as string)
-                    });
-
-                    addedStudents.push(newStudent);
-                    freePlaces--;
-                } catch (createError: any) {
-                    failedStudents.push({
-                        name,
-                        phoneNumber,
-                        reason: createError.message.includes('E11000')
-                            ? "Phone number or Email already exists."
-                            : `Database Error: ${createError.message}`
-                    });
-                }
-            }
-        }
-
-        return res.status(200).json({
-            message: "Process completed",
-            addedCount: addedStudents.length,
-            failedCount: failedStudents.length,
-            addedStudents,
-            failedStudents,
-        });
-
-    } catch (error) {
-        console.error("Error in addStudent controller:", error);
-        return res.status(500).json({
-            message: "Server error",
-            error: error instanceof Error ? error.message : "Unknown error"
+        takenPhones.add(phoneNumber);
+        ready.push({
+            password: String(r.password || phoneNumber),
+            student: {
+                organizationId,
+                name,
+                phoneNumber,
+                profilePhoto: r.profilePhoto ? String(r.profilePhoto) : '',
+                dob,
+                currentClass,
+                academicSession,
+                targetExams: pick(targetExams, examIds),
+                enrolledSubjects: pick(toNames(r.enrolledSubjects), subjectIds),
+                stream: streamIds.get(String(r.stream ?? '').trim()) ?? null,
+                email: String(r.email ?? '').trim() || undefined,
+                parentPhoneNumber: String(r.parentPhoneNumber ?? '').trim() || undefined,
+                isActive: true,
+                admissionDate: new Date(),
+            },
         });
     }
+
+    if (ready.length > 0) {
+        const numbers = await reserveEnrollmentNumbers(organizationId, ready.length);
+        for (let start = 0; start < ready.length; start += SAVE_TOGETHER) {
+            await Promise.all(ready.slice(start, start + SAVE_TOGETHER).map(async ({ student, password }, i) => {
+                try {
+                    addedStudents.push(await Student.create({
+                        ...student,
+                        password: await hashPassword(password),
+                        enrollmentNumber: numbers[start + i],
+                    }));
+                } catch (error: any) {
+                    failedStudents.push({
+                        name: student.name,
+                        phoneNumber: student.phoneNumber,
+                        reason: error?.code === 11000 ? 'A student with this phone number already exists.' : error.message,
+                    });
+                }
+            }));
+        }
+    }
+
+    return {
+        message: 'Process completed',
+        addedCount: addedStudents.length,
+        failedCount: failedStudents.length,
+        addedStudents,
+        failedStudents,
+    };
 };
+
+const importStudents = async (rows: any[], req: AuthRequest, res: Response) => {
+    if (rows.length > MAX_STUDENTS_PER_IMPORT) {
+        return res.status(400).json({ message: `Add at most ${MAX_STUDENTS_PER_IMPORT} students at a time.` });
+    }
+    try {
+        return res.status(200).json(await createStudents(rows, req.user?.organizationId as string));
+    } catch (error) {
+        console.error('Error adding students:', error);
+        return res.status(500).json({ message: 'Server error' });
+    }
+};
+
+export const addStudent = async (req: AuthRequest, res: Response) => {
+    if (Array.isArray(req.body.students)) return importStudents(req.body.students, req, res);
+    if (req.body.name || req.body.phoneNumber) return importStudents([req.body], req, res);
+    return res.status(400).json({ message: 'Invalid data: No student data found.' });
+};
+
+export const bulkAddStudents = async (req: AuthRequest, res: Response) => {
+    const { students } = req.body;
+    if (!Array.isArray(students) || students.length === 0) {
+        return res.status(400).json({ message: "Invalid data format: 'students' array is required." });
+    }
+    return importStudents(students, req, res);
+};
+
+const EDITABLE_FIELDS = [
+    'name', 'dob', 'phoneNumber', 'parentPhoneNumber', 'email', 'currentClass', 'password', 'stream', 'targetExams',
+    'enrolledSubjects', 'academicSession', 'admissionDate', 'isActive', 'profilePhoto', 'enrollmentNumber'
+];
 
 export const updateStudent = async (req: AuthRequest, res: Response) => {
     try {
         const { id } = req.params;
-        const updates = req.body;
+        const updates: any = Object.fromEntries(
+            EDITABLE_FIELDS.filter((field) => req.body[field] !== undefined).map((field) => [field, req.body[field]])
+        );
         const organizationId = req.user?.organizationId;
 
 
-        // --- RESOLVE REFERENCES IF UPDATING ---
-
-        // 1. Resolve Subjects
         if (updates.enrolledSubjects && Array.isArray(updates.enrolledSubjects)) {
-            // Check if it looks like names (strings) instead of ObjectIds
             const firstItem = updates.enrolledSubjects[0];
             const isName = typeof firstItem === 'string' && !firstItem.match(/^[0-9a-fA-F]{24}$/);
 
@@ -315,18 +277,12 @@ export const updateStudent = async (req: AuthRequest, res: Response) => {
             }
         }
 
-        // 2. Resolve Stream
-        if (updates.stream && typeof updates.stream === 'string') {
-            // Only resolve if it's not already an ObjectId
-            if (!updates.stream.match(/^[0-9a-fA-F]{24}$/)) {
-                updates.stream = await getStreamId(updates.stream, organizationId);
-            }
-        }
-        else {
+        if (updates.currentClass === '9' || updates.currentClass === '10') {
             updates.stream = null;
+        } else if (updates.stream !== undefined && !/^[0-9a-fA-F]{24}$/.test(String(updates.stream))) {
+            updates.stream = updates.stream ? await getStreamId(String(updates.stream), organizationId) : null;
         }
 
-        // 3. Resolve Target Exams
         if (updates.targetExams && Array.isArray(updates.targetExams)) {
             const firstItem = updates.targetExams[0];
             const isName = typeof firstItem === 'string' && !firstItem.match(/^[0-9a-fA-F]{24}$/);
@@ -336,36 +292,42 @@ export const updateStudent = async (req: AuthRequest, res: Response) => {
             }
         }
 
-        // 4. Hash Password if provided
-        if (updates.password && updates.password.trim() !== "") {
-            updates.password = await hashPassword(updates.password.trim());
-        } else {
-            // Delete password from updates if it's empty or not provided to avoid overwriting with null/empty
-            delete updates.password;
+        if (!await ownsRefs(organizationId, {
+            streams: updates.stream, targetExams: updates.targetExams, subjects: updates.enrolledSubjects
+        })) {
+            return res.status(400).json({ success: false, message: FOREIGN_REF_MESSAGE });
         }
 
-        // A student can never be moved to another institute through this endpoint
-        delete updates.organizationId;
+        const newPassword = String(updates.password ?? '').trim();
+        if (newPassword) updates.password = await hashPassword(newPassword);
+        else delete updates.password;
 
         if (updates.isActive && await Student.exists({ _id: id, organizationId, isActive: false })
             && await getFreeStudentPlaces(organizationId as string) <= 0) {
             return res.status(409).json({ success: false, message: STUDENT_LIMIT_MESSAGE });
         }
 
-        const updatedStudent = await Student.findOneAndUpdate({ _id: id, organizationId }, updates, { new: true })
+        const updatedStudent = await Student.findOneAndUpdate({ _id: id, organizationId }, { $set: updates }, { returnDocument: 'after', runValidators: true })
             .populate('enrolledSubjects', 'name')
             .populate('stream', 'name')
             .populate('targetExams', 'name');
 
         if (!updatedStudent) return res.status(404).json({ message: "Student not found" });
+        if (newPassword || updates.isActive === false) await endSessions(updatedStudent._id);
 
         res.status(200).json({ success: true, message: "Student updated", student: updatedStudent });
-    } catch (error) {
+    } catch (error: any) {
+        if (error?.code === 11000) {
+            return res.status(409).json({ success: false, message: 'Another student already has this phone number or enrollment number.' });
+        }
+        if (error?.name === 'ValidationError' || error?.name === 'CastError') {
+            return res.status(400).json({ success: false, message: 'Please check the details and try again.' });
+        }
+        console.error('Error updating student:', error);
         res.status(500).json({ message: 'Error updating student' });
     }
 }
 
-// --- DELETE (Soft Delete) ---
 export const toggleStudentStatus = async (req: AuthRequest, res: Response) => {
     try {
         const { id } = req.params;
@@ -373,13 +335,13 @@ export const toggleStudentStatus = async (req: AuthRequest, res: Response) => {
 
         if (!student) return res.status(404).json({ message: "Student not found" });
 
-        // Toggle Status
         if (!student.isActive && await getFreeStudentPlaces(String(student.organizationId)) <= 0) {
             return res.status(409).json({ success: false, message: STUDENT_LIMIT_MESSAGE });
         }
 
         student.isActive = !student.isActive;
         await student.save();
+        if (!student.isActive) await endSessions(student._id);
 
         res.status(200).json({ success: true, message: `Student marked as ${student.isActive ? 'Active' : 'Inactive'}` });
     } catch (error) {
@@ -387,172 +349,22 @@ export const toggleStudentStatus = async (req: AuthRequest, res: Response) => {
     }
 }
 
-// --- BULK IMPORT ---
-
-export const bulkAddStudents = async (req: AuthRequest, res: Response) => {
-    try {
-        const organizationId = req.user?.organizationId;
-        const { students } = req.body;
-
-        if (!Array.isArray(students) || students.length === 0) {
-            return res.status(400).json({ message: "Invalid data format: 'students' array is required." });
-        }
-
-        const addedStudents: any = [];
-        const failedStudents = [];
-        let freePlaces = await getFreeStudentPlaces(organizationId as string);
-
-        for (const s of students) {
-            try {
-                // --- 1. Safe Type Conversion & Sanitization ---
-
-                const name = s.name ? String(s.name).trim() : "";
-                const phoneNumber = s.phoneNumber ? String(s.phoneNumber).trim() : "";
-                const email = s.email ? String(s.email).trim() : undefined;
-                const dobRaw = s.dob;
-
-                // Handle Class Aliases
-                const rawClass = s.currentClass || s.studentClass || s.class || s.standard;
-                const currentClass = rawClass ? String(rawClass).trim() : "";
-
-                // "2026-27" is stored as "2026-2027", the one format sessions and fees are matched on
-                const academicSession = s.academicSession
-                    ? String(s.academicSession).trim().replace(/^(\d{2})(\d{2})-(\d{2})$/, '$1$2-$1$3')
-                    : "";
-                const parentPhoneNumber = s.parentPhoneNumber ? String(s.parentPhoneNumber).trim() : undefined;
-
-                // Raw Inputs for References
-                const rawStream = s.stream ? String(s.stream).trim() : null;
-                let rawTargetExams: string[] = [];
-                if (typeof s.targetExams === 'string') {
-                    rawTargetExams = s.targetExams.split(/[|,]/).map((t: string) => t.trim()).filter((t: string) => t);
-                } else if (Array.isArray(s.targetExams)) {
-                    rawTargetExams = s.targetExams;
-                }
-
-                // --- 2. Validation ---
-                const missingFields = [];
-                if (!name) missingFields.push('name');
-                if (!phoneNumber) missingFields.push('phoneNumber');
-                if (!dobRaw) missingFields.push('dob');
-                if (!currentClass) missingFields.push('currentClass');
-                if (!academicSession) missingFields.push('academicSession');
-                if (rawTargetExams.length === 0) missingFields.push('targetExams');
-
-                if (missingFields.length > 0) {
-                    throw new Error(`Missing required fields: ${missingFields.join(', ')}`);
-                }
-
-                // --- 3. Date Parsing ---
-                const dobDate = new Date(dobRaw);
-                if (isNaN(dobDate.getTime())) {
-                    throw new Error("Invalid Date of Birth format");
-                }
-
-                // --- 4. Resolve References (IDs) ---
-
-                // A. Subjects
-                let subjectIds: any[] = [];
-                try {
-                    let subjectInput = s.enrolledSubjects;
-                    if (typeof subjectInput === 'string') {
-                        subjectInput = subjectInput.split(/[|,]/).map((sub: string) => sub.trim());
-                    }
-                    subjectIds = await getSubjectIds(subjectInput || [], organizationId);
-                } catch (err) {
-                    console.error(`Subject lookup warning for ${name}:`, err);
-                }
-
-                // B. Stream
-                let streamId = null;
-                if (rawStream) {
-                    streamId = await getStreamId(rawStream, organizationId);
-                }
-
-                // C. Target Exams
-                const targetExamIds = await getTargetExamIds(rawTargetExams, organizationId);
-
-                // --- 5. Password Hashing ---
-                const passwordToHash = s.password || phoneNumber;
-                const hashedPassword = await hashPassword(String(passwordToHash));
-
-                // --- 6. Duplicate Check ---
-                const existingStudent = await Student.findOne({
-                    name: name,
-                    phoneNumber: phoneNumber,
-                    currentClass: currentClass,
-                    dob: dobDate,
-                    organizationId
-                });
-
-                if (existingStudent) {
-                    throw new Error("Duplicate: Name, Phone, Class & DOB match an existing student.");
-                }
-                if (freePlaces <= 0) {
-                    throw new Error(STUDENT_LIMIT_MESSAGE);
-                }
-
-                // --- 7. Database Creation ---
-                const newStudent = await Student.create({
-                    name,
-                    phoneNumber,
-                    dob: dobDate,
-                    currentClass,
-                    academicSession,
-                    password: hashedPassword,
-                    organizationId,
-
-                    // Use Resolved IDs
-                    targetExams: targetExamIds,
-                    enrolledSubjects: subjectIds,
-                    stream: streamId ?? undefined,
-
-                    email,
-                    parentPhoneNumber,
-                    isActive: true,
-                    admissionDate: new Date(),
-                    enrollmentNumber: await getNextEnrollmentNumber(organizationId as string)
-                });
-
-                addedStudents.push(newStudent);
-                freePlaces--;
-
-            } catch (err: any) {
-                let reason = err.message;
-                if (err.message && err.message.includes('E11000')) {
-                    reason = "Phone number or Email already exists.";
-                }
-                failedStudents.push({
-                    name: s.name || 'Unknown',
-                    phoneNumber: s.phoneNumber || 'N/A',
-                    reason: reason
-                });
-            }
-        }
-
-        return res.status(200).json({
-            message: "Process completed",
-            addedCount: addedStudents.length,
-            failedCount: failedStudents.length,
-            addedStudents,
-            failedStudents,
-        });
-
-    } catch (error: any) {
-        console.error("Error in bulkAddStudents controller:", error);
-        return res.status(500).json({
-            message: "Server error",
-            error: error.message || "Unknown error"
-        });
-    }
-};
-
 export const deleteStudent = async (req: AuthRequest, res: Response) => {
     try {
         const { id } = req.params;
         if (!id) return res.status(400).json({ success: false, message: 'ID required' });
         const deletedStudent = await Student.findOneAndDelete({ _id: id, organizationId: req.user?.organizationId });
         if (!deletedStudent) return res.status(404).json({ success: false, message: 'Not found' });
+
+        const byStudent = { studentId: deletedStudent._id, organizationId: req.user?.organizationId };
+        const paidFees = await FeePayment.distinct('studentFeeId', byStudent);
+        await Promise.all([
+            endSessions(deletedStudent._id),
+            Attendance.deleteMany(byStudent),
+            Result.deleteMany(byStudent),
+            StudentFee.deleteMany({ ...byStudent, _id: { $nin: paidFees } }),
+        ]);
+
         return res.status(200).json({ success: true, message: 'Student deleted', deletedStudent });
     } catch (error) {
         return res.status(500).json({ success: false, message: 'Server Error' });
@@ -569,18 +381,16 @@ export const getAllActiveStudents = async (req: AuthRequest, res: Response) => {
                 model: Subject,
                 select: 'name stream'
             })
-            .populate('stream', 'name')        // Populate Stream Name
-            .populate('targetExams', 'name')   // Populate Exam Names
+            .populate('stream', 'name')
+            .populate('targetExams', 'name')
             .select('-password -createdAt -updatedAt')
-            .sort({ admissionDate: -1 });
+            .sort({ admissionDate: -1, _id: -1 });
 
         if (page && limit) {
-            const pageNum = parseInt(page as string, 10);
-            const limitNum = parseInt(limit as string, 10);
+            const { pageNum, limitNum } = pageParams(page, limit);
             query = query.skip((pageNum - 1) * limitNum).limit(limitNum);
             
-            const total = await Student.countDocuments({ isActive: true, organizationId: req.user?.organizationId });
-            const students = await query.exec();
+            const [total, students] = await Promise.all([Student.countDocuments({ isActive: true, organizationId: req.user?.organizationId }), query.lean().exec()]);
             
             return res.status(200).json({ 
                 data: students, 
@@ -588,7 +398,7 @@ export const getAllActiveStudents = async (req: AuthRequest, res: Response) => {
             });
         }
 
-        const students = await query.exec();
+        const students = await query.lean().exec();
         res.status(200).json(students);
     } catch (error) {
         console.error("Error fetching students:", error);
@@ -599,7 +409,8 @@ export const getAllActiveStudents = async (req: AuthRequest, res: Response) => {
 
 export const changePassword = async (req: AuthRequest, res: Response) => {
     try {
-        const { current, new: newPassword } = req.body;
+        const current = String(req.body.current ?? '');
+        const newPassword = String(req.body.new ?? '');
         const userId = req.user?.id;
 
         if (!userId) {
@@ -610,6 +421,10 @@ export const changePassword = async (req: AuthRequest, res: Response) => {
             return res.status(400).json({ message: "Please provide both current and new passwords." });
         }
 
+        if (newPassword.length < MIN_PASSWORD_LENGTH) {
+            return res.status(400).json({ message: `New password must have at least ${MIN_PASSWORD_LENGTH} characters.` });
+        }
+
         const student = await Student.findOne({ _id: userId, organizationId: req.user?.organizationId });
 
         if (!student) {
@@ -617,7 +432,6 @@ export const changePassword = async (req: AuthRequest, res: Response) => {
         }
 
         const isMatch = await bcrypt.compare(current, student.password);
-        //const isMatch = current == student.password;
         if (!isMatch) {
             return res.status(400).json({ message: "Incorrect current password." });
         }
@@ -626,6 +440,7 @@ export const changePassword = async (req: AuthRequest, res: Response) => {
 
         student.password = hashedPassword;
         await student.save();
+        await endSessions(student._id, req.cookies?.refreshToken);
 
         return res.status(200).json({
             success: true,
@@ -641,14 +456,6 @@ export const changePassword = async (req: AuthRequest, res: Response) => {
     }
 };
 
-export const getStudentCount = async (organizationId: string) => {
-    try {
-        const count = await Student.countDocuments({ organizationId });
-        return count;
-    } catch (error) {
-        return { message: "Error fetching student count", error };
-    }
-};
 export const getActiveStudentCount = async (organizationId: string) => {
     try {
         const count = await Student.countDocuments({ isActive: true, organizationId });

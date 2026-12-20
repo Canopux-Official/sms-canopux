@@ -1,5 +1,3 @@
-// pages/StudentAttendance.tsx
-
 import PageTitle from '../../../PageTitle';
 import React, { useState, useEffect } from 'react';
 import {
@@ -22,21 +20,18 @@ const StudentAttendance: React.FC = () => {
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
 
-  // Fetch available years on component mount
   useEffect(() => {
     const fetchYears = async () => {
       try {
         const response = await attendanceService.getAvailableYears();
         if (response.success) {
           setAvailableYears(response.data.years);
-          // If current year not in available years, use the most recent one
           if (!response.data.years.includes(selectedYear) && response.data.years.length > 0) {
             setSelectedYear(response.data.years[0]);
           }
         }
       } catch (err) {
         console.error('Failed to fetch years:', err);
-        // Fallback to current year
         setAvailableYears([selectedYear]);
       }
     };
@@ -44,7 +39,6 @@ const StudentAttendance: React.FC = () => {
     fetchYears();
   }, []);
 
-  // Fetch attendance data when year changes
   useEffect(() => {
     const fetchAttendance = async () => {
       if (!selectedYear) return;
@@ -78,12 +72,10 @@ const StudentAttendance: React.FC = () => {
   return (
     <Container maxWidth={false} disableGutters
     >
-      {/* Page Header */}
       <Box sx={{ mb: 3 }}>
         <PageTitle title="Attendance" subtitle="Track your attendance throughout the year" />
       </Box>
 
-      {/* Year Selector */}
       {availableYears.length > 0 && (
         <YearSelector
           availableYears={availableYears}
@@ -92,7 +84,6 @@ const StudentAttendance: React.FC = () => {
         />
       )}
 
-      {/* Loading State */}
       {loading && (
         <Box 
           sx={{ 
@@ -106,7 +97,6 @@ const StudentAttendance: React.FC = () => {
         </Box>
       )}
 
-      {/* Error State */}
       {error && !loading && (
         <Alert 
           severity="error" 
@@ -119,18 +109,14 @@ const StudentAttendance: React.FC = () => {
         </Alert>
       )}
 
-      {/* Attendance Data */}
       {!loading && !error && attendanceData && (
         <>
-          {/* Statistics */}
           <AttendanceStats stats={attendanceData.overallStats} />
 
-          {/* Calendar */}
           <AttendanceCalendar attendanceData={attendanceData} />
         </>
       )}
 
-      {/* No Data State */}
       {!loading && !error && !attendanceData && (
         <Alert 
           severity="info"

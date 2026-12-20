@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect, useMemo } from 'react';
 import { Box, Button, Typography, Snackbar, Alert, Fade, LinearProgress } from '@mui/material';
 import type { Node } from '../types/node';
@@ -18,7 +17,6 @@ interface ShowSubnodeProps {
   onNodesUpdate?: (nodes: Node[]) => void;
 }
 
-// Helper function to get display heading
 const getDisplayHeading = (node: Node): string => {
   if (node.subject && typeof node.subject === 'object' && node.subject.name) {
     return node.subject.name;
@@ -39,22 +37,18 @@ const ShowSubnode: React.FC<ShowSubnodeProps> = ({
   const [isInitialLoad, setIsInitialLoad] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
 
-  // Dialog states
   const [openCreateDialog, setOpenCreateDialog] = useState(false);
   const [openEditDialog, setOpenEditDialog] = useState(false);
   const [editingNode, setEditingNode] = useState<Node | null>(null);
   const [openDeleteDialog, setOpenDeleteDialog] = useState(false);
   const [deletingNode, setDeletingNode] = useState<Node | null>(null);
 
-  // Custom hook for node operations
   const { snackbar, setSnackbar, isSaving, handleCreateNode, handleSaveEdit, handleConfirmDelete } =
     useNodeOperations(localNodes, setLocalNodes, currentNodeId, onNodesUpdate);
-  // Sync with parent nodes
   useEffect(() => {
     setLocalNodes(initialNodes);
   }, [initialNodes]);
 
-  // Fetch child nodes
   useEffect(() => {
     const fetchChildNodes = async () => {
       if (!currentNodeId) return;
@@ -62,7 +56,6 @@ const ShowSubnode: React.FC<ShowSubnodeProps> = ({
       setIsLoadingChildren(true);
 
       try {
-        // Nodes are returned with populated subject from backend
         const children = await getChildrenByParentId(currentNodeId);
 
         setLocalNodes((prevNodes) => {
@@ -87,11 +80,9 @@ const ShowSubnode: React.FC<ShowSubnodeProps> = ({
     fetchChildNodes();
   }, [currentNodeId]);
 
-  // Derived state
   const currentNode = localNodes.find((node) => node._id === currentNodeId);
   const childNodes = localNodes.filter((node) => node.parentId === currentNodeId);
 
-  // Filter nodes based on search query
   const filteredNodes = useMemo(() => {
     if (!searchQuery.trim()) return childNodes;
 
@@ -112,9 +103,6 @@ const ShowSubnode: React.FC<ShowSubnodeProps> = ({
   }, [childNodes, searchQuery]);
 
 
-  // console.log(filteredNodes);
-
-  // Breadcrumb path from backend - use display heading
   const breadcrumbPath = currentNode
     ? [
       ...(currentNode.path || []),
@@ -122,13 +110,12 @@ const ShowSubnode: React.FC<ShowSubnodeProps> = ({
     ]
     : [];
 
-  // Handlers
   const handleNodeClick = (childId: string) => {
     const childNode = localNodes.find((n) => n._id === childId);
     if (childNode?.type === 'folder') {
       setCurrentNodeId(childId);
       setNavigationStack([...navigationStack, childId]);
-      setSearchQuery(''); // Clear search when navigating
+      setSearchQuery('');
     }
   };
 
@@ -139,7 +126,7 @@ const ShowSubnode: React.FC<ShowSubnodeProps> = ({
       const newStack = breadcrumbPath.slice(0, pathIndex + 1).map((p) => p.id);
       setNavigationStack(newStack);
       setCurrentNodeId(nodeId);
-      setSearchQuery(''); // Clear search when navigating
+      setSearchQuery('');
     }
   };
 
@@ -186,7 +173,6 @@ const ShowSubnode: React.FC<ShowSubnodeProps> = ({
       }}
     >
       <Box sx={{ maxWidth: '1600px', margin: '0 auto' }}>
-        {/* Header Component */}
         <SubnodeHeader
           currentNode={currentNode}
           breadcrumbPath={breadcrumbPath}
@@ -199,7 +185,6 @@ const ShowSubnode: React.FC<ShowSubnodeProps> = ({
           onSearchChange={setSearchQuery}
         />
 
-        {/* Content Area */}
         {isLoadingChildren && childNodes.length === 0 ? (
           <SubnodeTableSkeleton rows={6} />
         ) : filteredNodes.length > 0 ? (
@@ -219,7 +204,6 @@ const ShowSubnode: React.FC<ShowSubnodeProps> = ({
         )}
       </Box>
 
-      {/* Dialogs */}
       <NodeDialogForm
         open={openCreateDialog}
         onClose={() => setOpenCreateDialog(false)}
@@ -257,7 +241,6 @@ const ShowSubnode: React.FC<ShowSubnodeProps> = ({
         loading={isSaving}
       />
 
-      {/* Snackbar */}
       <Snackbar
         open={snackbar.open}
         autoHideDuration={6000}

@@ -1,4 +1,3 @@
-// AdminHeader.tsx
 import React from 'react';
 import {
   Typography, IconButton, Avatar, Box, Button,
@@ -11,7 +10,6 @@ import { StyledAppBar, HeaderContent, ProfileSection } from './AdminHeader.style
 import { useLocation, useNavigate } from 'react-router-dom';
 import { logoutUser } from '../../api/apiFunctions';
 
-// The same names as in the sidebar
 const PAGE_NAMES: Record<string, string> = {
   students: 'Students Directory',
   streams: 'Streams Manager',
@@ -47,7 +45,6 @@ const AdminHeader: React.FC<AdminHeaderProps> = ({ handleDrawerToggle, adminName
   return (
     <StyledAppBar position="sticky" elevation={0}>
       <HeaderContent>
-        {/* ── Left: hamburger + page title ── */}
         <Box display="flex" alignItems="center" gap={1} sx={{ minWidth: 0 }}>
           <IconButton
             color="inherit"
@@ -68,10 +65,8 @@ const AdminHeader: React.FC<AdminHeaderProps> = ({ handleDrawerToggle, adminName
           </Typography>
         </Box>
 
-        {/* ── Right: logout + profile ── */}
         <Box display="flex" alignItems="center" gap={{ xs: 0.75, sm: 1.5 }} sx={{ flexShrink: 0 }}>
 
-          {/* Logout — icon only on mobile, full button on sm+ */}
           {isMobile ? (
             <IconButton
               size="small"
@@ -100,7 +95,6 @@ const AdminHeader: React.FC<AdminHeaderProps> = ({ handleDrawerToggle, adminName
             </Button>
           )}
 
-          {/* Profile */}
           <ProfileSection>
             <Box textAlign="right" sx={{ display: { xs: 'none', sm: 'block' } }}>
               <Typography variant="subtitle2" fontWeight={700} noWrap>
@@ -124,7 +118,6 @@ const AdminHeader: React.FC<AdminHeaderProps> = ({ handleDrawerToggle, adminName
         </Box>
       </HeaderContent>
 
-      {/* Logout Dialog */}
       <Dialog
         open={logoutOpen}
         onClose={() => setLogoutOpen(false)}

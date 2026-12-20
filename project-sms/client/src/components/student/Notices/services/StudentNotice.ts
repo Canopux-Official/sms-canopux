@@ -1,5 +1,3 @@
-// Updated services/StudentNotice.ts
-
 import { getAuthHeaders } from "../../../../utils/authHeader";
 import type { Notice } from "../../../admin/Notice/types/types"
 
@@ -21,7 +19,6 @@ export const getNoticesForStudent = async (): Promise<Notice[]> => {
       headers: getAuthHeaders(),
     });
 
-    // Handle HTTP errors
     if (!response.ok) {
       if (response.status === 401) {
         throw new Error('Unauthorized. Please log in again.');
@@ -38,29 +35,24 @@ export const getNoticesForStudent = async (): Promise<Notice[]> => {
 
     const data: ApiResponse = await response.json();
 
-    // Handle API-level errors (success: false)
     if (!data.success) {
       throw new Error(data.message || data.error || 'Failed to fetch notices');
     }
 
-    // Handle missing data
     if (!data.data) {
       throw new Error('No notice data received from server');
     }
 
     return data.data;
   } catch (error) {
-    // Re-throw known errors
     if (error instanceof Error) {
       throw error;
     }
 
-    // Handle network errors
     if (error instanceof TypeError && error.message.includes('fetch')) {
       throw new Error('Network error. Please check your internet connection.');
     }
 
-    // Fallback for unknown errors
     throw new Error('An unexpected error occurred while fetching notices.');
   }
 };

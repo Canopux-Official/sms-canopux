@@ -1,6 +1,3 @@
-
-
-
 import React, { useState, useEffect } from 'react';
 import {
   Dialog,
@@ -63,10 +60,8 @@ const EditClassDialog: React.FC<EditClassDialogProps> = ({
   const [selectedTargetExamId, setSelectedTargetExamId] = useState<string>('');
   const [selectedStreamId, setSelectedStreamId] = useState<string>('');
 
-  // Initialize form values when dialog opens or initial values change
   useEffect(() => {
     if (open) {
-      // Find the class option value that matches the initial class type
       const classOption = CLASS_OPTIONS.find(opt => opt.label === initialClassType);
       setSelectedClassType(classOption?.value || initialClassType);
       setSelectedTargetExamId(initialTargetExamId);

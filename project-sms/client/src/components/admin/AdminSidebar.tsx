@@ -1,7 +1,3 @@
-
-
-
-
 import React from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
@@ -37,7 +33,6 @@ interface AdminSidebarProps {
   onAdminLoaded: (name: string) => void;
 }
 
-// Single source of truth — AdminDashboard.tsx no longer needs its own copy
 export const DRAWER_WIDTH = SIDEBAR_WIDTH;
 
 const AdminSidebar: React.FC<AdminSidebarProps> = ({ mobileOpen, handleDrawerToggle, onAdminLoaded }) => {
@@ -47,18 +42,6 @@ const AdminSidebar: React.FC<AdminSidebarProps> = ({ mobileOpen, handleDrawerTog
   const [role, setRole] = React.useState('');
   const [permissions, setPermissions] = React.useState<Record<string, boolean> | null>(null);
   const [organization, setOrganization] = React.useState<OrganizationInfo | null>(null);
-
-  // React.useEffect(() => {
-  //   const fetchProfile = async () => {
-  //     const res = await getAdminProfile();
-  //     if (res.success && res.admin) {
-  //       const adminData = res.admin as { role: string; permissions?: Record<string, boolean> };
-  //       setRole(adminData.role);
-  //       setPermissions(adminData.permissions || {});
-  //     }
-  //   };
-  //   fetchProfile();
-  // }, []);
 
   React.useEffect(() => {
     const fetchProfile = async () => {
@@ -145,9 +128,7 @@ const AdminSidebar: React.FC<AdminSidebarProps> = ({ mobileOpen, handleDrawerTog
   );
 
   return (
-    // This Box IS the nav — AdminDashboard should NOT wrap this in another Box nav
     <Box component="nav" sx={{ width: { sm: DRAWER_WIDTH }, flexShrink: { sm: 0 } }}>
-      {/* Mobile: temporary */}
       <Drawer
         variant="temporary"
         open={mobileOpen}
@@ -162,7 +143,6 @@ const AdminSidebar: React.FC<AdminSidebarProps> = ({ mobileOpen, handleDrawerTog
         {drawerContent}
       </Drawer>
 
-      {/* Tablet + Desktop: permanent */}
       <Drawer
         variant="permanent"
         sx={{

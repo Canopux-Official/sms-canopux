@@ -18,7 +18,6 @@ import {
 
 import type { SelectChangeEvent } from '@mui/material';
 
-// Icons
 import AddIcon from '@mui/icons-material/Add';
 import CloudUploadIcon from '@mui/icons-material/CloudUpload';
 import SearchIcon from '@mui/icons-material/Search';
@@ -31,13 +30,11 @@ import FileDownloadIcon from '@mui/icons-material/FileDownload';
 import InsertDriveFileIcon from '@mui/icons-material/InsertDriveFile';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 
-// Styles
 import {
   PageContainer, PageHeader, FilterToolbar,
   SearchInput, FilterSelect, ActionButtonContainer
 } from './StudentPage.styles';
 
-// API
 import {
   getStudents,
   addStudent,
@@ -52,8 +49,6 @@ import {
 
 import { uploadImageToCloudinary } from '../landing_new/service/cloudinary_service';
 import { getCurrentAcademicSession } from '../../utils/session';
-
-// --- Interfaces ---
 
 interface StudentImportResult {
   addedCount?: number;
@@ -103,17 +98,14 @@ const CLASS_OPTIONS = ['9', '10', '11', '12', 'dropper-1', 'dropper-2'];
 const StudentsPage: React.FC = () => {
   const queryClient = useQueryClient();
 
-  // Dialogs
   const [openDialog, setOpenDialog] = useState(false);
   const [openImportDialog, setOpenImportDialog] = useState(false);
   const [editingStudentId, setEditingStudentId] = useState<string | null>(null);
 
-  // Import State
   const [importData, setImportData] = useState<Record<string, unknown>[]>([]);
   const [importFileName, setImportFileName] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // Filters
   const [searchTerm, setSearchTerm] = useState('');
   const [classFilter, setClassFilter] = useState('All');
   const [streamFilter, setStreamFilter] = useState('All');
@@ -121,16 +113,13 @@ const StudentsPage: React.FC = () => {
   const [examFilter, setExamFilter] = useState<string[]>([]);
   const [statusFilter, setStatusFilter] = useState('All');
 
-  // Pagination
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [showPassword, setShowPassword] = useState(false);
 
-  // Upload state
   const [imageUploading, setImageUploading] = useState(false);
   const [imageUploadProgress, setImageUploadProgress] = useState(0);
 
-  // Queries
   const { data: studentsResponse, isLoading: studentsLoading } = useQuery({
     queryKey: ['students', page, rowsPerPage, searchTerm, classFilter, streamFilter, examFilter, statusFilter],
     queryFn: () => getStudents({
@@ -159,7 +148,6 @@ const StudentsPage: React.FC = () => {
     queryFn: getActiveTargetExams
   });
 
-  // Derived Native State
   const paginatedStudents = useMemo(() =>
     studentsResponse?.success ? (studentsResponse.data as IStudentUI[]) : [],
     [studentsResponse]);
@@ -182,17 +170,13 @@ const StudentsPage: React.FC = () => {
 
   const loading = studentsLoading || subjectsLoading || streamsLoading || examsLoading;
 
-  // Form State
   const [formData, setFormData] = useState<IStudentFormData>({
     name: '', phoneNumber: '', parentPhoneNumber: '', email: '', dob: '',
     currentClass: '', stream: '', targetExams: [], enrolledSubjects: [],
     academicSession: getCurrentAcademicSession(), isActive: true, password: '', profilePhoto: ''
   });
 
-  // Check if Stream is applicable (Class 11, 12, or Droppers)
   const isStreamApplicable = ['11', '12', 'dropper-1', 'dropper-2'].includes(formData.currentClass);
-
-  // --- Handlers ---
 
   const handleOpenDialog = (student?: IStudentUI) => {
     if (student) {
@@ -258,7 +242,6 @@ const StudentsPage: React.FC = () => {
   const addStudentMutation = useMutation({
     mutationFn: (payload: IStudentFormData) => addStudent(payload),
     onSuccess: (res) => {
-      // The server answers 200 even when it rejects the student, and says why in failedStudents
       const failed = (res.data as StudentImportResult | undefined)?.failedStudents?.[0];
       if (res.success && failed) {
         alert("Student not added: " + failed.reason);
@@ -351,8 +334,6 @@ const StudentsPage: React.FC = () => {
     }
   };
 
-  // --- Import Logic ---
-
   const handleDownloadTemplate = () => {
     const link = document.createElement("a");
     link.href = "/Student_Import_Template.xlsx";
@@ -419,8 +400,6 @@ const StudentsPage: React.FC = () => {
     if (fileInputRef.current) fileInputRef.current.value = "";
   };
 
-  // --- Filter Logic Handlers ---
-
   const handleExamFilterChange = (event: SelectChangeEvent<unknown>) => {
     const value = event.target.value;
     setExamFilter(typeof value === 'string' ? value.split(',') : (value as string[]));
@@ -430,8 +409,6 @@ const StudentsPage: React.FC = () => {
     const value = event.target.value;
     setSubjectFilter(typeof value === 'string' ? value.split(',') : (value as string[]));
   };
-
-  // --- Filtering & Pagination ---
 
   const handleResetFilters = () => {
     setClassFilter('All');
@@ -547,7 +524,6 @@ const StudentsPage: React.FC = () => {
         </Tooltip>
       </FilterToolbar>
 
-      {/* TABLE */}
       <Box sx={{ border: '1px solid #e0e0e0', borderRadius: 2, overflow: 'hidden', bgcolor: 'white' }}>
         <TableContainer>
           {loading ? (
@@ -648,7 +624,6 @@ const StudentsPage: React.FC = () => {
         />
       </Box>
 
-      {/* --- ADD / EDIT DIALOG --- */}
       <Dialog open={openDialog} onClose={() => setOpenDialog(false)} maxWidth="md" fullWidth>
         <DialogTitle sx={{ bgcolor: '#f8fafc', fontWeight: 600 }}>
           {editingStudentId ? 'Edit Student Details' : 'Add New Student'}
@@ -657,7 +632,6 @@ const StudentsPage: React.FC = () => {
 
           <Stack spacing={3} pt={1}>
 
-            {/* Section 1: Personal Details */}
             <Box>
               <Typography variant="subtitle2" color="primary" gutterBottom sx={{ fontWeight: 600 }}>
                 Personal Information
@@ -741,7 +715,6 @@ const StudentsPage: React.FC = () => {
               </Stack>
             </Box>
 
-            {/* Section 2: Academic Details */}
             <Box>
               <Typography variant="subtitle2" color="primary" gutterBottom sx={{ fontWeight: 600 }}>
                 Academic Details
@@ -749,7 +722,6 @@ const StudentsPage: React.FC = () => {
               <Divider sx={{ mb: 2 }} />
 
               <Stack spacing={2}>
-                {/* Row 1: Session, Class, Stream */}
                 <Box display="flex" flexDirection={{ xs: 'column', sm: 'row' }} gap={2}>
                   <MuiTextField
                     label="Academic Session" required fullWidth
@@ -766,7 +738,6 @@ const StudentsPage: React.FC = () => {
                         setFormData({
                           ...formData,
                           currentClass: newClass,
-                          // Reset stream if not Class 11, 12, or Dropper
                           stream: ['11', '12', 'dropper-1', 'dropper-2'].includes(newClass) ? formData.stream : ''
                         });
                       }}
@@ -775,7 +746,6 @@ const StudentsPage: React.FC = () => {
                     </Select>
                   </FormControl>
 
-                  {/* Stream (Disabled for Class 9/10) */}
                   <FormControl
                     fullWidth
                     required={isStreamApplicable}
@@ -790,7 +760,6 @@ const StudentsPage: React.FC = () => {
                   </FormControl>
                 </Box>
 
-                {/* Row 2: Targets */}
                 <FormControl fullWidth required>
                   <InputLabel>Target Exams</InputLabel>
                   <Select
@@ -809,7 +778,6 @@ const StudentsPage: React.FC = () => {
                   </Select>
                 </FormControl>
 
-                {/* Row 3: Subjects */}
                 <FormControl fullWidth required>
                   <InputLabel>Enrolled Subjects</InputLabel>
                   <Select
@@ -849,7 +817,6 @@ const StudentsPage: React.FC = () => {
         </DialogActions>
       </Dialog>
 
-      {/* --- IMPORT DIALOG --- */}
       <Dialog open={openImportDialog} onClose={handleCloseImport} maxWidth="sm" fullWidth>
         <DialogTitle>Import Students</DialogTitle>
         <DialogContent dividers>

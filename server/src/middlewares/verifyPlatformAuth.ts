@@ -1,14 +1,6 @@
-// server/src/middlewares/verifyPlatformAuth.ts
-//
-// Auth guard for the /platform/* namespace (Canopux Admin App / master-admin-sms).
-// This is intentionally a SEPARATE middleware from verifyAuth.ts, not an extension of it:
-// institute tokens (role 'admin' | 'superadmin' | 'student', carrying organizationId) and
-// platform tokens (role 'platform-superadmin', no organizationId) must never be usable for
-// each other's routes. Both middlewares currently verify against the same process.env.JWT_SECRET,
-// so the separation is enforced purely by checking the decoded role below — do not remove that
-// check when touching this file.
 import { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
+import PlatformAdmin from '../models/PlatformAdmin';
 
 export interface PlatformAuthRequest extends Request {
   platformUser?: {
@@ -19,11 +11,11 @@ export interface PlatformAuthRequest extends Request {
   };
 }
 
-const verifyPlatformAuth = (
+const verifyPlatformAuth = async (
   req: PlatformAuthRequest,
   res: Response,
   next: NextFunction
-): void => {
+): Promise<void> => {
   try {
     const authHeader = req.headers.authorization;
 
@@ -57,16 +49,21 @@ const verifyPlatformAuth = (
       throw new Error('JWT_SECRET missing');
     }
 
-    const decoded = jwt.verify(
-      token,
-      process.env.JWT_SECRET
-    ) as PlatformAuthRequest['platformUser'];
+    let decoded: PlatformAuthRequest['platformUser'];
+    try {
+      decoded = jwt.verify(token, process.env.JWT_SECRET, { algorithms: ['HS256'] }) as PlatformAuthRequest['platformUser'];
+    } catch {
+      res.status(401).json({ success: false, message: 'Invalid or Expired Token' });
+      return;
+    }
 
     if (!decoded || decoded.role !== 'platform-superadmin') {
-      res.status(403).json({
-        success: false,
-        message: 'Forbidden: Platform admin access required'
-      });
+      res.status(403).json({ success: false, message: 'Forbidden: Platform admin access required' });
+      return;
+    }
+
+    if (!await PlatformAdmin.exists({ _id: decoded.id })) {
+      res.status(401).json({ success: false, message: 'Session expired. Please login again.' });
       return;
     }
 
@@ -74,10 +71,8 @@ const verifyPlatformAuth = (
     next();
 
   } catch (error) {
-    res.status(401).json({
-      success: false,
-      message: 'Invalid or Expired Token'
-    });
+    console.error('Platform auth check failed:', error);
+    res.status(503).json({ success: false, message: 'Could not check your login. Please try again.' });
   }
 };
 

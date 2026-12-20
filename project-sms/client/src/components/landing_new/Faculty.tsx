@@ -14,7 +14,6 @@ interface FacultyMember {
   initials: string; image: string; bio: string
 }
 
-/** Institutes type "10", "10+" or "10 years"; all of them read "10 years of experience". */
 function experienceText(value: string) {
   const text = (value ?? '').trim()
   if (/experience/i.test(text)) return text
@@ -72,8 +71,8 @@ export default function Faculty({ data, stats }: { data?: (Omit<FacultyMember, '
             borderRadius: { xs: '16px', sm: '24px' },
             overflow: 'hidden',
             boxShadow: '0 32px 80px rgba(0,0,0,0.18)',
-            margin: { xs: '16px', sm: '32px' },  // breathing room on mobile
-            maxHeight: { xs: 'calc(100vh - 32px)', sm: 'calc(100vh - 64px)' }, // limit height
+            margin: { xs: '16px', sm: '32px' },
+            maxHeight: { xs: 'calc(100vh - 32px)', sm: 'calc(100vh - 64px)' },
           }
         }}
       >
@@ -82,13 +81,12 @@ export default function Faculty({ data, stats }: { data?: (Omit<FacultyMember, '
             display: 'flex',
             flexDirection: { xs: 'column', sm: 'row' },
             height: { sm: '100%' },
-            overflow: { xs: 'auto', sm: 'hidden' }, // mobile scrollable
+            overflow: { xs: 'auto', sm: 'hidden' },
           }}>
 
-            {/* TOP on mobile / LEFT on desktop — Image */}
             <Box sx={{
               width: { xs: '100%', sm: 280 },
-              height: { xs: 260, sm: 'auto' },   // fixed height on mobile
+              height: { xs: 260, sm: 'auto' },
               flexShrink: 0,
               position: 'relative',
               overflow: 'hidden',
@@ -105,7 +103,6 @@ export default function Faculty({ data, stats }: { data?: (Omit<FacultyMember, '
                   display: 'block',
                 }}
               />
-              {/* Close button over image — visible on both */}
               <IconButton
                 onClick={() => setSelected(null)}
                 size="small"
@@ -121,14 +118,13 @@ export default function Faculty({ data, stats }: { data?: (Omit<FacultyMember, '
               </IconButton>
             </Box>
 
-            {/* BOTTOM on mobile / RIGHT on desktop — Details */}
             <Box sx={{
               flex: 1,
               px: { xs: 2.5, sm: 3 },
               py: { xs: 2.5, sm: 3 },
               display: 'flex',
               flexDirection: 'column',
-              overflowY: { xs: 'visible', sm: 'auto' }, // desktop scrollable if content tall
+              overflowY: { xs: 'visible', sm: 'auto' },
             }}>
               <Typography sx={{
                 fontWeight: 700,

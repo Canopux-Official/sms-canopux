@@ -3,12 +3,7 @@ import defaultLogo from '../../../../assets/brand/vidyorbit-icon.png';
 import { PAGE_H, PAGE_W, drawReportCard } from './reportCardRenderer';
 import type { ReportCardData } from './reportCardRenderer';
 
-/** The canvas is drawn at 2x the logical page size (~190 dpi on A4). */
 const RENDER_SCALE = 2;
-
-/* -------------------------------------------------------------------------- */
-/*  Asset loading                                                             */
-/* -------------------------------------------------------------------------- */
 
 const loadImage = (src: string, crossOrigin = false): Promise<HTMLImageElement> =>
   new Promise((resolve, reject) => {
@@ -19,7 +14,6 @@ const loadImage = (src: string, crossOrigin = false): Promise<HTMLImageElement> 
     img.src = src;
   });
 
-/** Resolves to null (instead of rejecting / hanging) if the image cannot be loaded in time. */
 const loadImageSafe = async (src: string | undefined, crossOrigin: boolean, timeoutMs: number): Promise<HTMLImageElement | null> => {
   if (!src) return null;
   try {
@@ -40,14 +34,10 @@ const ensureFonts = async (): Promise<void> => {
       document.fonts.load('600 12px "Anek Latin"'),
       document.fonts.load('700 12px "Anek Latin"'),
     ]);
-  } catch {
-    /* fall back to system fonts */
+  } catch (error) {
+    console.error('Could not load the report card font:', error);
   }
 };
-
-/* -------------------------------------------------------------------------- */
-/*  Rendering                                                                 */
-/* -------------------------------------------------------------------------- */
 
 export const renderReportCardCanvas = async (data: ReportCardData): Promise<HTMLCanvasElement> => {
   await ensureFonts();
@@ -55,11 +45,8 @@ export const renderReportCardCanvas = async (data: ReportCardData): Promise<HTML
   const orgLogoUrl = data.institute?.logoUrl;
 
   const [orgCrest, photo, signature] = await Promise.all([
-    // The organization's own logo. crossOrigin is required so the canvas is not
-    // tainted (the logo server must send CORS headers, e.g. Cloudinary does).
     loadImageSafe(orgLogoUrl, true, 10000),
 
-    // crossOrigin is required so the canvas is not tainted (Cloudinary sends CORS headers).
     loadImageSafe(data.student?.profilePhoto, true, 8000),
     loadImageSafe(productLogo, false, 8000),
   ]);
@@ -68,7 +55,6 @@ export const renderReportCardCanvas = async (data: ReportCardData): Promise<HTML
     console.warn('Organization logo could not be loaded (check URL / CORS), using the default logo:', orgLogoUrl);
   }
 
-  // Fall back to the product's logo only if the org logo is missing or failed.
   const crest = orgCrest ?? (await loadImageSafe(defaultLogo, false, 10000));
 
   const canvas = document.createElement('canvas');
@@ -90,10 +76,6 @@ export const canvasToBlob = (canvas: HTMLCanvasElement, type: 'image/jpeg' | 'im
       quality
     );
   });
-
-/* -------------------------------------------------------------------------- */
-/*  PDF (single A4 page holding the rendered JPEG) — no external library      */
-/* -------------------------------------------------------------------------- */
 
 const A4_W_PT = 595.28;
 const A4_H_PT = 841.89;
@@ -125,7 +107,6 @@ export const buildPdfFromJpeg = (jpeg: Uint8Array, imgW: number, imgH: number, t
     push(`${n} 0 obj\n`);
   };
 
-  // Header + binary marker comment (tells tools the file contains binary data)
   push('%PDF-1.4\n');
   push(new Uint8Array([0x25, 0xe2, 0xe3, 0xcf, 0xd3, 0x0a]));
 
@@ -172,10 +153,6 @@ export const buildPdfFromJpeg = (jpeg: Uint8Array, imgW: number, imgH: number, t
   }
   return new Blob([out], { type: 'application/pdf' });
 };
-
-/* -------------------------------------------------------------------------- */
-/*  Download helpers                                                          */
-/* -------------------------------------------------------------------------- */
 
 export const downloadBlob = (blob: Blob, filename: string): void => {
   const url = URL.createObjectURL(blob);

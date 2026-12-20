@@ -12,6 +12,10 @@ const router = express.Router();
 
 router.get('/getAdminDashboardDetails', verifyAuth, async (req: AuthRequest, res: Response): Promise<any> => {
     try {
+        if (req.user?.role === 'student') {
+            return res.status(403).json({ success: false, message: 'Forbidden' });
+        }
+
         const organizationId = req.user?.organizationId;
         const [
             activeStudentCount,

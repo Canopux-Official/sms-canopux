@@ -7,7 +7,6 @@ import {
 const CHECK_EVERY_MS = 5_000;
 const GIVE_UP_AFTER_MS = 120_000;
 
-/** Shows whether the institute's web address opens yet, and finishes setting it up if it does not. */
 export default function InstituteAddress({ organizationId, slug }: { organizationId: string; slug: string }) {
   const [status, setStatus] = useState<InstituteAddressStatus | 'checking' | 'failed'>('checking');
   const [message, setMessage] = useState('');

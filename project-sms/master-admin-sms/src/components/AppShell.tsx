@@ -42,7 +42,6 @@ export default function AppShell({ title, subtitle, actions, children }: AppShel
 
   return (
     <Box sx={{ minHeight: '100vh', display: 'flex', bgcolor: 'background.default' }}>
-      {/* Sidebar */}
       <Box
         component="nav"
         sx={{
@@ -109,9 +108,7 @@ export default function AppShell({ title, subtitle, actions, children }: AppShel
         </Box>
       </Box>
 
-      {/* Main content */}
       <Box sx={{ flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
-        {/* Phones have no sidebar, so the logos sit on top */}
         <Box sx={{ display: { xs: 'flex', sm: 'none' }, alignItems: 'center', justifyContent: 'space-between', px: 2, py: 1.5, bgcolor: 'primary.main' }}>
           <VidyorbitLogo on="dark" height={24} />
           <CanopuxCredit on="dark" />

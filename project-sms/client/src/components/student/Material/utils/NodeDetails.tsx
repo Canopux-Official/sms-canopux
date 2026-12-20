@@ -26,15 +26,11 @@ import {
 import type { Node } from "../../../admin/Material/types/node";
 import { formatDate, getDisplayHeading } from "./nodeHelpers";
 
-// ─── Types ────────────────────────────────────────────────────────────────────
-
 interface NodeDetailModalProps {
     node: Node;
     open: boolean;
     onClose: () => void;
 }
-
-// ─── Section Label ────────────────────────────────────────────────────────────
 
 const SectionLabel: React.FC<{ icon: React.ReactNode; label: string; count?: number }> = ({
     icon,
@@ -76,8 +72,6 @@ const SectionLabel: React.FC<{ icon: React.ReactNode; label: string; count?: num
     </Box>
 );
 
-// ─── Content ──────────────────────────────────────────────────────────────────
-
 const ModalContent: React.FC<NodeDetailModalProps & { isMobile: boolean }> = ({
     node,
     onClose,
@@ -107,7 +101,6 @@ const ModalContent: React.FC<NodeDetailModalProps & { isMobile: boolean }> = ({
                 overflow: "hidden",
             }}
         >
-            {/* Mobile drag handle */}
             {isMobile && (
                 <Box sx={{ display: "flex", justifyContent: "center", pt: 1.5, pb: 0.5 }}>
                     <Box
@@ -121,7 +114,6 @@ const ModalContent: React.FC<NodeDetailModalProps & { isMobile: boolean }> = ({
                 </Box>
             )}
 
-            {/* Header */}
             <Box
                 sx={{
                     px: { xs: 2.5, sm: 3 },
@@ -196,19 +188,16 @@ const ModalContent: React.FC<NodeDetailModalProps & { isMobile: boolean }> = ({
                 </Box>
             </Box>
 
-            {/* Body — scrollable */}
             <Box
                 sx={{
                     px: { xs: 2.5, sm: 3 },
                     py: 2.5,
                     overflowY: "auto",
                     flex: 1,
-                    // iOS momentum scroll
                     WebkitOverflowScrolling: "touch",
                 }}
             >
                 <Stack spacing={2.5}>
-                    {/* Description */}
                     {node.description && (
                         <Box>
                             <SectionLabel icon={<Description sx={{ fontSize: 16 }} />} label="Description" />
@@ -230,7 +219,6 @@ const ModalContent: React.FC<NodeDetailModalProps & { isMobile: boolean }> = ({
                         <Divider sx={{ borderColor: "#f3f4f6" }} />
                     )}
 
-                    {/* Tags */}
                     {hasTags && (
                         <Box>
                             <SectionLabel icon={<LocalOffer sx={{ fontSize: 16 }} />} label="Tags" />
@@ -254,7 +242,6 @@ const ModalContent: React.FC<NodeDetailModalProps & { isMobile: boolean }> = ({
                         </Box>
                     )}
 
-                    {/* Date */}
                     {createdDate && (
                         <Box>
                             <SectionLabel icon={<CalendarToday sx={{ fontSize: 16 }} />} label="Created Date" />
@@ -279,7 +266,6 @@ const ModalContent: React.FC<NodeDetailModalProps & { isMobile: boolean }> = ({
                         </Box>
                     )}
 
-                    {/* Files */}
                     {hasFiles && (
                         <>
                             <Divider sx={{ borderColor: "#f3f4f6" }} />
@@ -304,7 +290,6 @@ const ModalContent: React.FC<NodeDetailModalProps & { isMobile: boolean }> = ({
                                                 borderRadius: 2,
                                                 cursor: "pointer",
                                                 transition: "all 0.15s",
-                                                // Larger tap target on mobile
                                                 minHeight: { xs: 48, sm: 40 },
                                                 "&:hover": { bgcolor: "#eff6ff", borderColor: "#93c5fd" },
                                                 "&:active": { bgcolor: "#dbeafe" },
@@ -335,7 +320,6 @@ const ModalContent: React.FC<NodeDetailModalProps & { isMobile: boolean }> = ({
                         </>
                     )}
 
-                    {/* References */}
                     {hasReferences && (
                         <>
                             <Divider sx={{ borderColor: "#f3f4f6" }} />
@@ -390,7 +374,6 @@ const ModalContent: React.FC<NodeDetailModalProps & { isMobile: boolean }> = ({
                         </>
                     )}
 
-                    {/* Bottom padding for mobile safe area */}
                     {<Box sx={{ height: { xs: 16, sm: 4 } }} />}
                 </Stack>
             </Box>
@@ -398,13 +381,10 @@ const ModalContent: React.FC<NodeDetailModalProps & { isMobile: boolean }> = ({
     );
 };
 
-// ─── Main Export ──────────────────────────────────────────────────────────────
-
 export const NodeDetailModal: React.FC<NodeDetailModalProps> = ({ node, open, onClose }) => {
     const theme = useTheme();
     const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
 
-    // Mobile: bottom sheet drawer
     if (isMobile) {
         return (
             <SwipeableDrawer
@@ -426,7 +406,6 @@ export const NodeDetailModal: React.FC<NodeDetailModalProps> = ({ node, open, on
         );
     }
 
-    // Desktop: centered modal
     return (
         <Modal open={open} onClose={onClose}>
             <Box

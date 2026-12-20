@@ -1,5 +1,3 @@
-// attendance.types.ts
-
 export interface Student {
   studentId: string;
   name: string;
@@ -42,12 +40,12 @@ export interface TargetExam {
 
 export interface AttendanceDay {
   day: number;
-  status: boolean | null; // true = Present, false = Absent, null = No record
+  status: boolean | null;
 }
 
 export interface StudentWithDirtyFlag extends Student {
   isDirty?: boolean;
-  dirtyDays?: Set<number>; // Track which specific days are dirty
+  dirtyDays?: Set<number>;
 }
 
 export interface AttendanceFilters {

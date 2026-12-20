@@ -51,8 +51,8 @@ const AdminMarks: React.FC = () => {
   const [editingTest, setEditingTest] = useState<Test | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [classFilter, setClassFilter] = useState('All');
-  const [streamFilter, setStreamFilter] = useState('All'); // 'All' | 'none' | stream _id
-  const [examFilter, setExamFilter] = useState('All'); // 'All' | target exam _id
+  const [streamFilter, setStreamFilter] = useState('All');
+  const [examFilter, setExamFilter] = useState('All');
   const [statusFilter, setStatusFilter] = useState('All');
   const [snackbar, setSnackbar] = useState<{ open: boolean; message: string; severity: 'success' | 'error' }>({
     open: false,

@@ -1,7 +1,5 @@
-/** Product name and contact details, in one place. Contact details match canopux.org. */
 export const PRODUCT = {
   name: 'Vidyorbit',
-  /** This page. Institutes are served from <slug>.host. */
   host: 'vidyorbit.canopux.org',
 };
 

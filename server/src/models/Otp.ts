@@ -27,7 +27,6 @@ const OtpSchema: Schema = new Schema({
     default: 0,
   },
 
-  // Dynamic Reference Logic
   userId: {
     type: Schema.Types.ObjectId,
     required: true,
@@ -38,14 +37,16 @@ const OtpSchema: Schema = new Schema({
   onModel: {
     type: String,
     required: true,
-    enum: ['student', 'admin'], // Must match your export names in Student.ts and Admin.ts
+    enum: ['student', 'admin'],
   },
 
   createdAt: {
     type: Date,
     default: Date.now,
-    expires: 300, // 5 minutes TTL
+    expires: 300,
   },
 });
+
+OtpSchema.index({ organizationId: 1, email: 1 });
 
 export default mongoose.model<IOtp>("Otp", OtpSchema);

@@ -1,14 +1,9 @@
-// server/src/controllers/platform/platformAuthController.ts
 import { Request, Response } from 'express';
 import jwt from 'jsonwebtoken';
 import bcrypt from 'bcryptjs';
 import PlatformAdmin from '../../models/PlatformAdmin';
+import { TOO_MANY_LOGINS, clearLoginAttempts, isLoginBlocked } from '../../utils/loginLimit';
 
-// POST /platform/auth/login
-// Matches the shared contract exactly:
-//   Request:  { email, password }
-//   Response: { success: true, token, user: { id, name, email, role: "platform-superadmin" } }
-//   Errors:   401 { success: false, message: "Invalid credentials" }
 export const platformLogin = async (req: Request, res: Response) => {
   try {
     const { email, password } = req.body;
@@ -27,18 +22,25 @@ export const platformLogin = async (req: Request, res: Response) => {
       });
     }
 
-    const admin = await PlatformAdmin.findOne({ email: String(email).toLowerCase().trim() });
+    const loginEmail = String(email).toLowerCase().trim();
+    const account = `platform:${loginEmail}`;
+    const ip = req.ip || 'unknown';
+    if (await isLoginBlocked(ip, account)) {
+      return res.status(429).json({ success: false, message: TOO_MANY_LOGINS });
+    }
 
-    // Deliberately the same generic message whether the email doesn't exist or the
-    // password is wrong — don't leak which platform admin emails exist.
+    const admin = await PlatformAdmin.findOne({ email: loginEmail });
+
     if (!admin) {
       return res.status(401).json({ success: false, message: 'Invalid credentials' });
     }
 
-    const isMatch = await bcrypt.compare(password, admin.password);
+    const isMatch = await bcrypt.compare(String(password), admin.password);
     if (!isMatch) {
       return res.status(401).json({ success: false, message: 'Invalid credentials' });
     }
+
+    await clearLoginAttempts(ip, account);
 
     const token = jwt.sign(
       {
@@ -48,7 +50,7 @@ export const platformLogin = async (req: Request, res: Response) => {
         email: admin.email
       },
       process.env.JWT_SECRET,
-      { expiresIn: '12h' } // shorter-lived than institute tokens (30d) — this account can touch every org
+      { expiresIn: '12h' }
     );
 
     return res.status(200).json({

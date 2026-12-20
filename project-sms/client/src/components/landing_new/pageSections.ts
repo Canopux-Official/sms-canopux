@@ -6,7 +6,6 @@ interface PageContent {
   gallery?: unknown[];
 }
 
-/** Links to the sections the page really has. Empty sections are not shown, so menus skip them. */
 export const pageSections = (data?: PageContent | null): string[] =>
   [
     '#hero',

@@ -14,39 +14,6 @@ import {
 import type { Node } from "../../../admin/Material/types/node";
 import { formatDate, getNameLabel } from "../utils/nodeHelpers";
 
-// Helper to get subject name
-// const getSubjectName = (node: Node): string => {
-//   if ((node as any).subject) {
-//     return typeof (node as any).subject === "object"
-//       ? (node as any).subject.name
-//       : (node as any).subject;
-//   }
-//   return node.heading || "Course";
-// };
-
-// const extractClassInfo = (heading: string | null | undefined): string => {
-//   // Handle null or undefined heading
-//   if (!heading || typeof heading !== 'string') {
-//     return "CLS";
-//   }
-
-//   const patterns = [
-//     /class\s*(\d+)/i,
-//     /grade\s*(\d+)/i,
-//     /(\d+)(?:st|nd|rd|th)\s*(?:class|grade|standard)?/i,
-//     /std\s*(\d+)/i,
-//   ];
-
-//   for (const pattern of patterns) {
-//     const match = heading.match(pattern);
-//     if (match) {
-//       return `Class ${match[1]}`;
-//     }
-//   }
-
-//   return "CLS";
-// };
-
 export const MobileClassCard: React.FC<{
   node: Node;
   onClick: () => void;
@@ -80,7 +47,6 @@ export const MobileClassCard: React.FC<{
         },
       }}
     >
-      {/* Folder Icon - Grey */}
       <Box
         sx={{
           width: 48,
@@ -96,9 +62,7 @@ export const MobileClassCard: React.FC<{
         <Folder sx={{ color: "#757575", fontSize: 28 }} />
       </Box>
 
-      {/* Content */}
       <Box sx={{ flex: 1, minWidth: 0 }}>
-        {/* Name */}
         <Typography
           variant="body1"
           sx={{
@@ -114,7 +78,6 @@ export const MobileClassCard: React.FC<{
           {node.heading}
         </Typography>
 
-        {/* Metadata Row */}
         <Box sx={{ display: "flex", alignItems: "center", gap: 1, flexWrap: "wrap" }}>
           {createdDate && (
             <>
@@ -137,7 +100,6 @@ export const MobileClassCard: React.FC<{
           )}
         </Box>
 
-        {/* Stream and Target Exam */}
         {(streamLabel || examLabel) && (
           <Box sx={{ display: "flex", alignItems: "center", gap: 1, mt: 0.5, flexWrap: "wrap" }}>
             {streamLabel && (
@@ -169,12 +131,10 @@ export const MobileClassCard: React.FC<{
         )}
       </Box>
 
-      {/* More Options Button */}
       <IconButton
         size="small"
         onClick={(e) => {
           e.stopPropagation();
-          // Handle more options
         }}
         sx={{
           flexShrink: 0,

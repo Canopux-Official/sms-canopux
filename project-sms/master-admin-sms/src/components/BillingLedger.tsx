@@ -11,15 +11,11 @@ import BulkPaymentDialog from './BulkPaymentDialog';
 import VoidChargeDialog from './VoidChargeDialog';
 
 interface BillingLedgerProps {
-  subscriptions: SubscriptionSummary[]; // newest first
+  subscriptions: SubscriptionSummary[];
   invoices: InvoiceSummary[];
-  /** Invoice currently being downloaded (shows a spinner instead of its download button). */
   busyInvoiceId: string | null;
-  /** Downloads the invoice PDF directly. */
   onDownload: (invoice: InvoiceSummary) => void;
-  /** Refresh the page's numbers after something changed. */
   onChanged: () => Promise<void> | void;
-  /** Called when a ledger action gets a 401 so the page can log out. */
   onSessionExpired?: () => void;
 }
 
@@ -28,7 +24,6 @@ const money = (n: number | undefined | null, currency = 'INR') =>
 const shortDate = (d: string | Date | null | undefined) =>
   d ? new Date(d).toLocaleDateString(undefined, { day: '2-digit', month: 'short', year: 'numeric' }) : '—';
 
-// --- due-date classification (mirrors the server: whole UTC days) ---
 const DAY_MS = 24 * 60 * 60 * 1000;
 const todayStartUTC = () => {
   const n = new Date();
@@ -81,7 +76,6 @@ const sortLines = (a: InvoiceSummary, b: InvoiceSummary) => {
   return new Date(a.dueDate || a.issueDate).getTime() - new Date(b.dueDate || b.issueDate).getTime();
 };
 
-// Ledger order: month by month (the one-time fee and month 1 are both due on day one).
 const sortByDueThenSequence = (a: InvoiceSummary, b: InvoiceSummary) => {
   const da = new Date(a.dueDate || a.issueDate).getTime();
   const db = new Date(b.dueDate || b.issueDate).getTime();
@@ -105,7 +99,6 @@ export default function BillingLedger({ subscriptions, invoices, busyInvoiceId, 
     return list;
   }, [subscriptions, invoices]);
 
-  // Only unpaid, issued charges can be ticked. Always read from the latest invoices so numbers stay fresh.
   const payable = (i: InvoiceSummary) => i.status === 'issued' && i.balanceDue > 0;
   const selected = invoices.filter((i) => selectedIds.has(i.id) && payable(i)).sort(sortByDueThenSequence);
   const selectedTotal = selected.reduce((a, i) => a + i.balanceDue, 0);
@@ -296,7 +289,6 @@ export default function BillingLedger({ subscriptions, invoices, busyInvoiceId, 
         onClose={() => setVoidTarget(null)}
         onSessionExpired={onSessionExpired}
         onDone={async () => {
-          // A voided line can no longer be ticked for payment.
           setSelectedIds(new Set());
           await onChanged();
         }}

@@ -5,7 +5,6 @@ import { ALL_DEMOS } from '../../../data/videoManifest';
 import { PRODUCT } from '../../../data/site';
 import { DemoPlayer } from '../DemoPlayer/DemoPlayer';
 
-/** Full-screen playlist of every recording, with one progress segment per chapter. */
 export default function ProductTour({ onClose }: { onClose: () => void }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const barRef = useRef<HTMLSpanElement>(null);
@@ -16,8 +15,8 @@ export default function ProductTour({ onClose }: { onClose: () => void }) {
 
   useEffect(() => {
     const dialog = dialogRef.current;
-    dialog?.showModal(); // Native modal: traps focus, closes on Escape, hides the page behind it.
-    dialog?.focus(); // Otherwise focus lands on the first chapter button.
+    dialog?.showModal();
+    dialog?.focus();
     document.documentElement.style.overflow = 'hidden';
     return () => {
       dialog?.close();

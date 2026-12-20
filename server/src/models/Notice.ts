@@ -62,6 +62,6 @@ const NoticeSchema = new Schema<INotice>(
   }
 );
 
-// No custom indexes - MongoDB will only use the default _id index
+NoticeSchema.index({ organizationId: 1, createdAt: -1 });
 
 export default mongoose.model<INotice>('Notice', NoticeSchema);

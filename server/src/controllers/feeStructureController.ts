@@ -1,23 +1,14 @@
 import { Response } from 'express';
 import { AuthRequest } from '../middlewares/verifyAuth';
 import FeeStructure from '../models/FeeStructure';
-import Stream from '../models/Stream';
-import TargetExam from '../models/TargetExam';
+import { ownsRefs } from '../utils/ownRefs';
 
-// Helper: derive totalAmount from the installment list so it can never drift.
 const sumInstallments = (installments: any[]): number =>
   (installments || []).reduce((sum, i) => sum + Number(i.amount || 0), 0);
 
-// The stream and exam must belong to the same institute as the fee structure.
-const hasForeignRefs = async (organizationId: any, stream: any, targetExam: any): Promise<boolean> => {
-  const [streamOk, examOk] = await Promise.all([
-    !stream || Stream.exists({ _id: stream, organizationId }),
-    !targetExam || TargetExam.exists({ _id: targetExam, organizationId })
-  ]);
-  return !streamOk || !examOk;
-};
+const hasForeignRefs = async (organizationId: any, stream: any, targetExam: any): Promise<boolean> =>
+  !await ownsRefs(organizationId, { streams: stream, targetExams: targetExam });
 
-// --- READ ---
 export const getAllFeeStructures = async (req: AuthRequest, res: Response) => {
   try {
     const structures = await FeeStructure.find({ organizationId: req.user?.organizationId })
@@ -46,7 +37,6 @@ export const getActiveFeeStructures = async (req: AuthRequest, res: Response) =>
   }
 };
 
-// --- CREATE ---
 export const addFeeStructure = async (req: AuthRequest, res: Response) => {
   try {
     const { classType, stream, targetExam, academicSession, installments } = req.body;
@@ -64,7 +54,6 @@ export const addFeeStructure = async (req: AuthRequest, res: Response) => {
       });
     }
 
-    // Class 9/10 has no stream in this system; enforce the same rule Material/Attendance use.
     const resolvedStream = ['9', '10'].includes(classType) ? null : (stream || null);
 
     const organizationId = req.user?.organizationId;
@@ -116,14 +105,14 @@ export const addFeeStructure = async (req: AuthRequest, res: Response) => {
   }
 };
 
-// --- UPDATE ---
 export const updateFeeStructure = async (req: AuthRequest, res: Response) => {
   try {
     const { id } = req.params;
     const organizationId = req.user?.organizationId;
-    const updates: any = { ...req.body };
-    delete updates.organizationId;
-    delete updates.totalAmount; // always derived from the installments
+    const { classType, stream, targetExam, academicSession, installments, isActive } = req.body;
+    const updates: any = Object.fromEntries(
+      Object.entries({ classType, stream, targetExam, academicSession, installments, isActive }).filter(([, v]) => v !== undefined)
+    );
 
     if (Array.isArray(updates.installments)) {
       updates.totalAmount = sumInstallments(updates.installments);
@@ -137,8 +126,8 @@ export const updateFeeStructure = async (req: AuthRequest, res: Response) => {
       return res.status(400).json({ success: false, message: 'Unknown stream or target exam' });
     }
 
-    const updated = await FeeStructure.findOneAndUpdate({ _id: id, organizationId }, updates, {
-      new: true,
+    const updated = await FeeStructure.findOneAndUpdate({ _id: id, organizationId }, { $set: updates }, {
+      returnDocument: 'after',
       runValidators: true
     })
       .populate('stream', 'name')
@@ -163,7 +152,6 @@ export const updateFeeStructure = async (req: AuthRequest, res: Response) => {
   }
 };
 
-// --- DELETE ---
 export const deleteFeeStructure = async (req: AuthRequest, res: Response) => {
   try {
     const { id } = req.params;

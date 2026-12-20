@@ -42,13 +42,11 @@ export const createOrFetchClass = async (className: string, targetExam: string, 
 
 export const createFolder = async (parentId: string, folderData: Partial<Node>): Promise<unknown> => {
   try {
-    // Send the data as-is, backend will handle validation
     const response = await axios.post(
       `${host}/admin/material/create-sub-folder/${parentId}`,
       folderData,
       { headers: getAuthHeaders() }
     );
-    // console.log(folderData);
     return response.data;
   } catch (error) {
     console.error('Error creating folder:', error);
@@ -58,7 +56,6 @@ export const createFolder = async (parentId: string, folderData: Partial<Node>):
 
 export const updateFolder = async (folderId: string, folderData: Partial<Node>): Promise<unknown> => {
   try {
-    // Send the data as-is, backend will handle validation
     const response = await axios.patch(
       `${host}/admin/material/update-sub-folder/${folderId}`,
       folderData,
@@ -79,8 +76,6 @@ export const getChildrenByParentId = async (parentId: string): Promise<Node[]> =
     );
 
     if (response.data.success) {
-      // The data now includes populated subject with name
-      // Frontend should use: material.subject ? material.subject.name : material.heading
       return response.data.data;
     } else {
       throw new Error(response.data.message || 'Failed to fetch child nodes');
@@ -134,12 +129,9 @@ export const getAllExistingFiles = async (
       headers: getAuthHeaders()
     });
 
-    // Files response now includes populated subject data in materials
     return response.data;
   } catch (error) {
     console.error('Error fetching existing files:', error);
     throw error;
   }
 };
-
-

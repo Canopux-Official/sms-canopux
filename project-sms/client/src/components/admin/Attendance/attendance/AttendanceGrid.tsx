@@ -1,4 +1,3 @@
-
 import React from 'react';
 import {
   Box,
@@ -94,7 +93,7 @@ export const AttendanceGrid: React.FC<AttendanceGridProps> = ({
     const beforeEnrollment = isBeforeEnrollment(student, day);
 
     if (beforeEnrollment) {
-      return 'rgba(158, 158, 158, 0.1)'; // Gray for disabled
+      return 'rgba(158, 158, 158, 0.1)';
     }
     if (isTodayCell) {
       return isDirtyDay ? 'rgba(255, 193, 7, 0.15)' : 'rgba(33, 150, 243, 0.08)';
@@ -182,7 +181,7 @@ export const AttendanceGrid: React.FC<AttendanceGridProps> = ({
                     fontWeight: 'bold',
                     position: 'sticky',
                     left: 0,
-                    zIndex: 400,  // bump this up from 3
+                    zIndex: 400,
                     backgroundColor: 'background.paper',
                     minWidth: 200,
                     borderRight: 2,
@@ -280,8 +279,8 @@ export const AttendanceGrid: React.FC<AttendanceGridProps> = ({
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            height: '200%',        // fill the parent's height
-            minHeight: 20,        // fallback if parent has no fixed height
+            height: '200%',
+            minHeight: 20,
           }}
         >
           <Typography variant="body1" color="text.secondary">

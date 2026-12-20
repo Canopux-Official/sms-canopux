@@ -97,7 +97,6 @@ const CollectPaymentPage: React.FC = () => {
       return;
     }
 
-    // The API wraps its result in { success, data }
     setLastReceipt((res.data as any).data.payment);
     setInstallmentId('');
     setAmount('');

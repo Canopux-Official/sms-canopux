@@ -39,7 +39,9 @@ const formatYoutubeLink = (url?: string) => {
       const videoId = urlObj.searchParams.get('v')
       return `https://www.youtube.com/embed/${videoId}`
     }
-  } catch { /* empty */ }
+  } catch {
+    return url
+  }
   return url
 }
 
@@ -99,7 +101,6 @@ export default function Results({ data }: { data?: Student[] | unknown[] }) {
         ))}
       </Box>
 
-      {/* The full story */}
       <Dialog
         open={Boolean(selectedStudent)}
         onClose={handleClose}
@@ -122,7 +123,6 @@ export default function Results({ data }: { data?: Student[] | unknown[] }) {
         {selectedStudent && (
           <Box sx={{ display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, bgcolor: '#fff', minHeight: { sm: 480 } }}>
 
-            {/* ── LEFT PANEL: Image / Video ── */}
             <Box sx={{
               position: 'relative',
               width: { xs: '100%', sm: 300 },
@@ -130,7 +130,6 @@ export default function Results({ data }: { data?: Student[] | unknown[] }) {
               bgcolor: '#111',
               minHeight: { xs: 260, sm: 'auto' },
             }}>
-              {/* Image */}
               <Box
                 component="img"
                 src={selectedStudent.image}
@@ -148,7 +147,6 @@ export default function Results({ data }: { data?: Student[] | unknown[] }) {
                 }}
               />
 
-              {/* Gradient overlay on image */}
               {!isPlayingVideo && (
                 <Box sx={{
                   position: 'absolute', bottom: 0, left: 0, right: 0, height: '45%',
@@ -157,7 +155,6 @@ export default function Results({ data }: { data?: Student[] | unknown[] }) {
                 }} />
               )}
 
-              {/* Video iframe */}
               {selectedStudent.youtubeLink && isPlayingVideo && (
                 <Box sx={{ position: 'absolute', inset: 0, zIndex: 3 }}>
                   <iframe
@@ -171,7 +168,6 @@ export default function Results({ data }: { data?: Student[] | unknown[] }) {
                 </Box>
               )}
 
-              {/* Play button overlay */}
               {selectedStudent.youtubeLink && !isPlayingVideo && (
                 <Box
                   onClick={(e) => { e.stopPropagation(); setIsPlayingVideo(true) }}
@@ -202,8 +198,6 @@ export default function Results({ data }: { data?: Student[] | unknown[] }) {
                 </Box>
               )}
 
-              {/* Score badge pinned bottom-left */}
-              {/* first score badge on image */}
               {!isPlayingVideo && selectedStudent.scores?.[0] && (
                 <Box sx={{ position: 'absolute', bottom: 16, left: 16, zIndex: 3 }}>
                   <Box sx={{ bgcolor: '#9a6b00', borderRadius: '8px', px: 1.5, py: 0.5 }}>
@@ -214,12 +208,10 @@ export default function Results({ data }: { data?: Student[] | unknown[] }) {
                 </Box>
               )}
             </Box>
-            {/* ── RIGHT PANEL: Details ── */}
             <Box sx={{
               flex: 1, display: 'flex', flexDirection: 'column',
               position: 'relative', overflow: 'hidden', bgcolor: '#fff',
             }}>
-              {/* Close button */}
               <IconButton onClick={handleClose} size="small" sx={{
                 position: 'absolute', top: 14, right: 14, zIndex: 10,
                 color: '#546e7a', bgcolor: '#f9fafb', border: '1px solid #e5e7eb',
@@ -230,9 +222,7 @@ export default function Results({ data }: { data?: Student[] | unknown[] }) {
                 <CloseIcon sx={{ fontSize: 16 }} />
               </IconButton>
 
-              {/* TOP SECTION */}
               <Box sx={{ px: { xs: 3, sm: 3.5 }, pt: { xs: 3, sm: 3.5 }, pb: 2.5 }}>
-                {/* Show all exam tags as pills */}
                 <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.8, mb: 2 }}>
                   {(selectedStudent.scores || []).map((entry, i) => (
                     <Box key={i} sx={{
@@ -252,7 +242,6 @@ export default function Results({ data }: { data?: Student[] | unknown[] }) {
                   ))}
                 </Box>
 
-                {/* Student name */}
                 <Typography sx={{
                   fontWeight: 800,
                   fontSize: { xs: '1.65rem', sm: '1.9rem' }, color: '#0f2027',
@@ -264,7 +253,6 @@ export default function Results({ data }: { data?: Student[] | unknown[] }) {
 
               <Box sx={{ height: '1px', bgcolor: '#f0f0f0', mx: { xs: 3, sm: 3.5 } }} />
 
-              {/* SCORES STRIP — multiple scores */}
               <Box sx={{ px: { xs: 3, sm: 3.5 }, py: 2, display: 'flex', flexWrap: 'wrap', gap: 0 }}>
                 {(selectedStudent.scores || []).map((entry, i, arr) => (
                   <Box key={i} sx={{ display: 'flex', alignItems: 'stretch' }}>
@@ -283,14 +271,12 @@ export default function Results({ data }: { data?: Student[] | unknown[] }) {
                         {entry.score}
                       </Typography>
                     </Box>
-                    {/* vertical divider between scores */}
                     {i < arr.length - 1 && (
                       <Box sx={{ width: '1px', bgcolor: '#f0f0f0', alignSelf: 'stretch', mr: 2.5 }} />
                     )}
                   </Box>
                 ))}
 
-                {/* Program — always last after scores */}
                 {selectedStudent.scores?.length > 0 && (
                   <Box sx={{ width: '1px', bgcolor: '#f0f0f0', alignSelf: 'stretch', mr: 2.5 }} />
                 )}
@@ -312,7 +298,6 @@ export default function Results({ data }: { data?: Student[] | unknown[] }) {
 
               <Box sx={{ height: '1px', bgcolor: '#f0f0f0', mx: { xs: 3, sm: 3.5 } }} />
 
-              {/* CURRENT STATUS — multiple lines */}
               {selectedStudent.currentStatus?.length > 0 && (
                 <>
                   <Box sx={{ px: { xs: 3, sm: 3.5 }, pt: 2, pb: 1.5 }}>
@@ -343,7 +328,6 @@ export default function Results({ data }: { data?: Student[] | unknown[] }) {
                 </>
               )}
 
-              {/* QUOTE BLOCK */}
               <Box sx={{
                 flex: 1, px: { xs: 3, sm: 3.5 }, pt: 2.5, pb: { xs: 3, sm: 3.5 },
                 display: 'flex', flexDirection: 'column', justifyContent: 'center',

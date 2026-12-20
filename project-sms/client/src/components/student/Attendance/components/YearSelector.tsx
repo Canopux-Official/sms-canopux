@@ -1,5 +1,3 @@
-// components/YearSelector.tsx
-
 import React from 'react';
 import { 
   FormControl, 

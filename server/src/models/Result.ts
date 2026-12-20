@@ -6,8 +6,8 @@ export interface IResult extends Document {
   studentId: mongoose.Types.ObjectId;
   marksObtained: number | null;
   isAbsent: boolean;
-  percentage: number | null; // computed at publish time, null until then / if absent
-  rank: number | null;       // computed at publish time, null until then / if absent
+  percentage: number | null;
+  rank: number | null;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -35,7 +35,6 @@ const ResultSchema: Schema = new Schema(
   { timestamps: true }
 );
 
-// A student can only have one result row per test.
 ResultSchema.index({ testId: 1, studentId: 1 }, { unique: true });
 
 export default mongoose.model<IResult>('Result', ResultSchema);

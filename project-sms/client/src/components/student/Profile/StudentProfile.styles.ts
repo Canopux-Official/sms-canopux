@@ -54,13 +54,12 @@ export const Badge = styled('span')<{ colorType?: string }>(({colorType }) => ({
   border: `1px solid ${colorType === 'active' ? '#c8e6c9' : '#bbdefb'}`,
 }));
 
-// Added ActionButton here to fix the error
 export const ActionButton = styled(Button)(() => ({
-  background: 'linear-gradient(45deg, #FFD700 30%, #66bb6a 90%)', // Gold to Green
+  background: 'linear-gradient(45deg, #FFD700 30%, #66bb6a 90%)',
   border: 0,
   borderRadius: 8,
   boxShadow: '0 3px 5px 2px rgba(102, 187, 106, .3)',
-  color: '#0b2021', // Dark Text
+  color: '#0b2021',
   height: 40,
   padding: '0 20px',
   fontWeight: 700,

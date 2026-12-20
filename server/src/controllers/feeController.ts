@@ -7,40 +7,30 @@ import Counter from '../models/Counter';
 import Student from '../models/Student';
 import { AuthRequest } from '../middlewares/verifyAuth';
 
-// ------------------------------------------------------------------
-// Helpers
-// ------------------------------------------------------------------
-
-// Recompute installment statuses + running totals on a StudentFee doc.
-// Called any time an installment's paidAmount changes.
 const recomputeStudentFee = (fee: IStudentFee) => {
   let totalPaid = 0;
 
   fee.installments.forEach((inst: IInstallment) => {
-    if (inst.paidAmount >= inst.amount) inst.status = 'paid'; // includes installments a discount brought to zero
+    if (inst.paidAmount >= inst.amount) inst.status = 'paid';
     else if (inst.paidAmount > 0) inst.status = 'partial';
     else inst.status = 'pending';
     totalPaid += inst.paidAmount;
   });
 
   fee.totalPaid = totalPaid;
-  fee.totalDue = Math.max(fee.netPayable - totalPaid, 0);
+  fee.totalDue = Math.max(Math.round((fee.netPayable - totalPaid) * 100) / 100, 0);
   fee.isFullyPaid = fee.totalDue <= 0;
 };
 
-// Reuses the same Counter collection the enrollment-number generator uses,
-// just with its own counter id, so receipt numbers survive server restarts
-// and are safe under concurrent requests.
 const getNextReceiptNumber = async (organizationId: string): Promise<string> => {
   const counter = await Counter.findByIdAndUpdate(
     `receiptNumber_${organizationId}`,
     { $inc: { sequence_value: 1 } },
-    { new: true, upsert: true }
+    { returnDocument: 'after', upsert: true }
   );
   return `RCPT${String(counter.sequence_value).padStart(7, '0')}`;
 };
 
-// Takes a discount off the last installments first, so what is billed always adds up to netPayable.
 const applyDiscount = <T extends { amount: number }>(installments: T[], discount: number): T[] => {
   let left = discount;
   return [...installments].reverse().map((inst) => {
@@ -50,9 +40,6 @@ const applyDiscount = <T extends { amount: number }>(installments: T[], discount
   }).reverse();
 };
 
-// ------------------------------------------------------------------
-// ASSIGN FEE (single student or bulk — mirrors bulkAddStudents pattern)
-// ------------------------------------------------------------------
 export const assignFee = async (req: AuthRequest, res: Response) => {
   try {
     const organizationId = req.user?.organizationId;
@@ -72,7 +59,6 @@ export const assignFee = async (req: AuthRequest, res: Response) => {
       return res.status(400).json({ success: false, message: 'academicSession is required' });
     }
 
-    // Resolve the installment schedule: either from a template, or fully custom.
     let baseInstallments: { label: string; dueDate: Date; amount: number }[] = [];
     let originalAmount = 0;
 
@@ -174,9 +160,6 @@ export const assignFee = async (req: AuthRequest, res: Response) => {
   }
 };
 
-// ------------------------------------------------------------------
-// ADMIN: view a single student's fee ledger(s) + payment history
-// ------------------------------------------------------------------
 export const getStudentFeeByAdmin = async (req: AuthRequest, res: Response) => {
   try {
     const { studentId } = req.params;
@@ -205,9 +188,6 @@ export const getPaymentsByStudent = async (req: AuthRequest, res: Response) => {
   }
 };
 
-// ------------------------------------------------------------------
-// RECORD PAYMENT — the core money-moving endpoint
-// ------------------------------------------------------------------
 export const recordPayment = async (req: AuthRequest, res: Response) => {
   try {
     const { studentFeeId, installmentId, amount, mode, transactionRef, remarks } = req.body;
@@ -219,7 +199,7 @@ export const recordPayment = async (req: AuthRequest, res: Response) => {
       });
     }
 
-    const numericAmount = Number(amount);
+    const numericAmount = Math.round(Number(amount) * 100) / 100;
     if (!numericAmount || numericAmount <= 0) {
       return res.status(400).json({ success: false, message: 'Amount must be greater than zero' });
     }
@@ -239,7 +219,7 @@ export const recordPayment = async (req: AuthRequest, res: Response) => {
       return res.status(404).json({ success: false, message: 'Installment not found' });
     }
 
-    const remainingOnInstallment = installment.amount - installment.paidAmount;
+    const remainingOnInstallment = Math.round((installment.amount - installment.paidAmount) * 100) / 100;
     if (numericAmount > remainingOnInstallment) {
       return res.status(400).json({
         success: false,
@@ -247,13 +227,11 @@ export const recordPayment = async (req: AuthRequest, res: Response) => {
       });
     }
 
-    installment.paidAmount += numericAmount;
+    installment.paidAmount = Math.round((installment.paidAmount + numericAmount) * 100) / 100;
     recomputeStudentFee(fee);
 
     const receiptNumber = await getNextReceiptNumber(String(fee.organizationId));
 
-    // The receipt is written first and removed if the ledger cannot be saved, so money is never
-    // marked as paid without a receipt.
     const payment = await FeePayment.create({
       organizationId: fee.organizationId,
       studentFeeId: fee._id,
@@ -296,14 +274,10 @@ export const recordPayment = async (req: AuthRequest, res: Response) => {
   }
 };
 
-// ------------------------------------------------------------------
-// DUES / DEFAULTERS VIEW (aggregation, same style as attendance view)
-// ------------------------------------------------------------------
 export const getDues = async (req: AuthRequest, res: Response) => {
   try {
     const { currentClass, streamId, academicSession, status } = req.query;
 
-    // Aggregations do not convert string ids by themselves
     const feeMatch: any = { organizationId: new mongoose.Types.ObjectId(req.user?.organizationId) };
     if (academicSession) feeMatch.academicSession = academicSession;
     if (status === 'due') feeMatch.totalDue = { $gt: 0 };
@@ -350,9 +324,6 @@ export const getDues = async (req: AuthRequest, res: Response) => {
   }
 };
 
-// ------------------------------------------------------------------
-// REPORTS — collection totals, by mode, overall pending
-// ------------------------------------------------------------------
 export const getFeeReports = async (req: AuthRequest, res: Response) => {
   try {
     const { academicSession, from, to } = req.query;
@@ -361,8 +332,8 @@ export const getFeeReports = async (req: AuthRequest, res: Response) => {
     const paymentMatch: any = { status: 'success', organizationId };
     if (from || to) {
       paymentMatch.paidAt = {};
-      if (from) paymentMatch.paidAt.$gte = new Date(from as string);
-      if (to) paymentMatch.paidAt.$lte = new Date(`${to}T23:59:59.999Z`);
+      if (from) paymentMatch.paidAt.$gte = new Date(`${from}T00:00:00+05:30`);
+      if (to) paymentMatch.paidAt.$lte = new Date(`${to}T23:59:59.999+05:30`);
     }
 
     const feeMatch: any = { organizationId };
@@ -411,9 +382,6 @@ export const getFeeReports = async (req: AuthRequest, res: Response) => {
   }
 };
 
-// ------------------------------------------------------------------
-// STUDENT SELF-SERVICE
-// ------------------------------------------------------------------
 export const getMyFee = async (req: AuthRequest, res: Response) => {
   try {
     const studentId = req.user?.id;

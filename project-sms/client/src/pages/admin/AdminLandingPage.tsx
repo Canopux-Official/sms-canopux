@@ -51,7 +51,6 @@ import { hasOwnContent, landingSeo, type SeoOrg } from '../../seo/instituteSeo';
 
 
 
-// Define Interfaces for Type Safety
 interface Stat {
     target: number;
     label: string;
@@ -101,25 +100,13 @@ interface ScoreEntry {
 
 interface Result {
     name: string;
-    scores: ScoreEntry[];        // ✅ multiple exam scores
+    scores: ScoreEntry[];
     course: string;
     image: string;
     bio: string;
-    currentStatus: string[];     // ✅ multiple status lines
+    currentStatus: string[];
     youtubeLink?: string;
 }
-
-// interface Result {
-//     name: string;
-//     score: string;
-//     scoreLabel: string;
-//     exam: string;
-//     course: string;
-//     image: string;
-//     bio: string;
-//     achievement: string;
-//     youtubeLink?: string;
-// }
 
 interface FAQ {
     q: string;
@@ -182,22 +169,18 @@ const AdminLandingPage: React.FC = () => {
 
     const [browseModal, setBrowseModal] = useState<{ open: boolean; targetIndex: number } | null>(null)
 
-    // New state for Edit Mode and Resizing
     const [isEditing, setIsEditing] = useState(false);
-    const [leftWidth, setLeftWidth] = useState(50); // percentage 0-100
+    const [leftWidth, setLeftWidth] = useState(50);
     const [isDragging, setIsDragging] = useState(false);
 
-    // Unsaved changes tracking
     const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
     const isFirstLoad = useRef(true);
 
     const [imageUploading, setImageUploading] = useState(false);
     const [imageUploadProgress, setImageUploadProgress] = useState(0);
 
-    // Publish confirmation dialog
     const [publishDialogOpen, setPublishDialogOpen] = useState(false);
 
-    // Refs for drag logic
     const containerRef = useRef<HTMLDivElement>(null);
 
     const handleMouseDown = (e: React.MouseEvent) => {
@@ -209,7 +192,6 @@ const AdminLandingPage: React.FC = () => {
         if (!isDragging || !containerRef.current) return;
         const containerRect = containerRef.current.getBoundingClientRect();
         const newWidth = ((e.clientX - containerRect.left) / containerRect.width) * 100;
-        // Constrain width between 20% and 80%
         if (newWidth >= 20 && newWidth <= 80) {
             setLeftWidth(newWidth);
         }
@@ -237,7 +219,6 @@ const AdminLandingPage: React.FC = () => {
         fetchData();
     }, []);
 
-    // Mark dirty whenever landingData changes after initial fetch
     useEffect(() => {
         if (isFirstLoad.current) {
             isFirstLoad.current = false;
@@ -246,7 +227,6 @@ const AdminLandingPage: React.FC = () => {
         setHasUnsavedChanges(true);
     }, [landingData]);
 
-    // Warn on browser refresh / tab close
     useEffect(() => {
         const handleBeforeUnload = (e: BeforeUnloadEvent) => {
             if (!hasUnsavedChanges) return;
@@ -267,7 +247,6 @@ const AdminLandingPage: React.FC = () => {
                 if (data) {
                     setLandingData(data);
                 } else {
-                    // Initialize empty state if no data exists
                     setLandingData({
                         hero: { heading: '', subheading: '', stats: [] },
                         courses: [],
@@ -360,7 +339,7 @@ const AdminLandingPage: React.FC = () => {
                     const imageUrl = await uploadImageToCloudinary(file, (progress) => {
                         setImageUploadProgress(progress);
                     });
-                    handleNestedChange('hero.image', imageUrl); // ✅ direct URL, works in <img src> instantly
+                    handleNestedChange('hero.image', imageUrl);
                 } catch (err: any) {
                     setError(`Upload failed: ${err.message}`);
                 } finally {
@@ -425,7 +404,6 @@ const AdminLandingPage: React.FC = () => {
 
     if (loading) return <Box sx={{ display: 'flex', justifyContent: 'center', p: 5 }}><CircularProgress /></Box>;
 
-    // default stats
     const defaultStats = [
         { value: '6+', label: 'Expert Educators' },
         { value: '88 yrs', label: 'Combined Experience' },
@@ -440,12 +418,10 @@ const AdminLandingPage: React.FC = () => {
                 display: 'flex',
                 height: 'calc(100vh - 64px)',
                 overflow: 'hidden',
-                // Change cursor globally while resizing to prevent text selection cursor
                 cursor: isDragging ? 'col-resize' : 'default',
                 userSelect: isDragging ? 'none' : 'auto'
             }}
         >
-            {/* Left Side: Editor */}
             {isEditing && (
                 <Box sx={{
                     width: { xs: '100%', md: `${leftWidth}%` },
@@ -518,13 +494,12 @@ const AdminLandingPage: React.FC = () => {
                             <Tab label="Course List" />
                             <Tab label="Faculty Team" />
                             <Tab label="FAQs" />
-                            <Tab label="Gallery" />   {/* ✅ add this */}
+                            <Tab label="Gallery" />
                             <Tab label="Footer & Social" />
                             <Tab label="Google Search" />
 
                         </Tabs>
 
-                        {/* Tab Panels */}
                         {activeTab === 0 && (
                             <Stack spacing={4}>
                                 <Card variant="outlined" sx={{ borderRadius: '12px' }}>
@@ -558,7 +533,6 @@ const AdminLandingPage: React.FC = () => {
                                                 </Typography>
 
                                                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 3, flexWrap: 'wrap' }}>
-                                                    {/* Preview */}
                                                     <Box
                                                         component="img"
                                                         src={landingData?.hero?.image}
@@ -574,7 +548,6 @@ const AdminLandingPage: React.FC = () => {
                                                     />
 
                                                     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
-                                                        {/* Upload button */}
                                                         <Button
                                                             variant="outlined"
                                                             component="label"
@@ -585,7 +558,6 @@ const AdminLandingPage: React.FC = () => {
                                                             <input type="file" hidden accept="image/*" onChange={handleImageUpload} />
                                                         </Button>
 
-                                                        {/* Progress bar — only visible while uploading */}
                                                         {imageUploading && (
                                                             <LinearProgress
                                                                 variant="determinate"
@@ -594,7 +566,6 @@ const AdminLandingPage: React.FC = () => {
                                                             />
                                                         )}
 
-                                                        {/* Stored link — visible once image is set */}
                                                         {landingData?.hero?.image && !imageUploading && (
                                                             <Typography
                                                                 variant="caption"
@@ -684,105 +655,6 @@ const AdminLandingPage: React.FC = () => {
                             </Stack>
                         )}
 
-                        {/* {activeTab === 1 && (
-                            <Card variant="outlined" sx={{ borderRadius: '12px' }}>
-                                <CardContent sx={{ p: 3 }}>
-                                    <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 3 }}>
-                                        <Box>
-                                            <Typography variant="h6" fontWeight={700}>Success Stories</Typography>
-                                            <Typography variant="body2" color="text.secondary">Showcase student achievements and ranks.</Typography>
-                                        </Box>
-                                        <Button variant="outlined" startIcon={<AddIcon />} onClick={() => addItem('results', { name: '', score: '', scoreLabel: '', exam: '', course: '', image: '', bio: '', achievement: '', youtubeLink: '' })}>Add Story</Button>
-                                    </Box>
-                                    <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 3 }}>
-                                        {landingData?.results?.map((student: Result, index: number) => (
-                                            <Paper key={index} variant="outlined" sx={{ p: 3, borderRadius: '8px' }}>
-                                                <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 2 }}>
-                                                    <Typography variant="subtitle1" fontWeight={700}>Student: {student.name || `New Entry ${index + 1}`}</Typography>
-                                                    <IconButton color="error" onClick={() => removeItem('results', index)}><DeleteIcon /></IconButton>
-                                                </Box>
-                                                <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 2 }}>
-                                                    <TextField size="small" label="Student Name" fullWidth value={student.name} onChange={(e) => handleArrayItemChange('results', index, 'name', e.target.value)} />
-                                                    <TextField size="small" label="Course (e.g. JEE Main)" fullWidth value={student.course} onChange={(e) => handleArrayItemChange('results', index, 'course', e.target.value)} />
-                                                    <TextField size="small" label="Exam (e.g. IIT-JEE '24)" fullWidth value={student.exam} onChange={(e) => handleArrayItemChange('results', index, 'exam', e.target.value)} />
-                                                    <TextField size="small" label="Final Achievement" fullWidth value={student.achievement} onChange={(e) => handleArrayItemChange('results', index, 'achievement', e.target.value)} />
-                                                    <TextField size="small" label="Score/Rank Value" fullWidth value={student.score} onChange={(e) => handleArrayItemChange('results', index, 'score', e.target.value)} />
-                                                    <TextField size="small" label="Label (e.g. AIR 42)" fullWidth value={student.scoreLabel} onChange={(e) => handleArrayItemChange('results', index, 'scoreLabel', e.target.value)} />
-                                                    <Box sx={{ gridColumn: 'span 2' }}>
-                                                        <TextField
-                                                            size="small"
-                                                            label="Youtube Link (Optional)"
-                                                            fullWidth
-                                                            value={student.youtubeLink || ''}
-                                                            onChange={(e) => handleArrayItemChange('results', index, 'youtubeLink', e.target.value)}
-                                                            sx={{ mb: 2 }}
-                                                            helperText="⚠️ Only 9:16 vertical videos (YouTube Shorts) are supported. Landscape videos will appear distorted."
-                                                            FormHelperTextProps={{ sx: { color: 'warning.main', fontWeight: 500 } }}
-                                                        />
-                                                        <Box sx={{ mb: 2, p: 2, border: '1px solid #e0e0e0', borderRadius: 1, bgcolor: '#fafafa' }}>
-                                                            <Typography variant="caption" color="text.secondary" display="block" sx={{ mb: 1 }}>
-                                                                Upload Image (Replaces Photo URL)
-                                                            </Typography>
-                                                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                                                                <Box
-                                                                    component="img"
-                                                                    src={student.image || NO_IMAGE}
-                                                                    sx={{ width: 60, height: 60, objectFit: 'cover', borderRadius: 1, border: '1px solid #ddd' }}
-                                                                />
-                                                                <Button
-                                                                    variant="outlined"
-                                                                    component="label"
-                                                                    size="small"
-                                                                    startIcon={imageUploading ? <CircularProgress size={14} /> : <CloudUploadIcon />}
-                                                                    disabled={imageUploading}
-                                                                >
-                                                                    {imageUploading ? `${imageUploadProgress}%` : 'Upload Image'}
-                                                                    <input type="file" hidden accept="image/*" onChange={async (e) => {
-                                                                        const file = e.target.files?.[0];
-                                                                        if (!file) return;
-                                                                        if (!file.type.startsWith('image/')) {
-                                                                            setError('Please select a valid image file');
-                                                                            return;
-                                                                        }
-
-                                                                        setImageUploading(true);
-                                                                        setImageUploadProgress(0);
-
-                                                                        try {
-                                                                            const imageUrl = await uploadImageToCloudinary(file, (progress) => {
-                                                                                setImageUploadProgress(progress);
-                                                                            });
-                                                                            handleArrayItemChange('results', index, 'image', imageUrl);
-                                                                            setError(null);
-                                                                        } catch (err: any) {
-                                                                            setError(`Upload failed: ${err.message}`);
-                                                                        } finally {
-                                                                            setImageUploading(false);
-                                                                            setImageUploadProgress(0);
-                                                                            e.target.value = '';
-                                                                        }
-                                                                    }} />
-                                                                </Button>
-
-                                                                {imageUploading && (
-                                                                    <LinearProgress
-                                                                        variant="determinate"
-                                                                        value={imageUploadProgress}
-                                                                        sx={{ mt: 1, borderRadius: 1, height: 5 }}
-                                                                    />
-                                                                )}
-                                                            </Box>
-                                                        </Box>
-                                                        <TextField size="small" label="Testimonial / Bio" multiline rows={3} fullWidth value={student.bio} onChange={(e) => handleArrayItemChange('results', index, 'bio', e.target.value)} />
-                                                    </Box>
-                                                </Box>
-                                            </Paper>
-                                        ))}
-                                    </Box>
-                                </CardContent>
-                            </Card>
-                        )} */}
-
                         {activeTab === 1 && (
                             <Card variant="outlined" sx={{ borderRadius: '12px' }}>
                                 <CardContent sx={{ p: 3 }}>
@@ -821,7 +693,6 @@ const AdminLandingPage: React.FC = () => {
                                                         onChange={(e) => handleArrayItemChange('results', index, 'course', e.target.value)}
                                                     />
 
-                                                    {/* ── Scores Section ── */}
                                                     <Box sx={{ gridColumn: 'span 2' }}>
                                                         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1.5 }}>
                                                             <Typography variant="subtitle2" fontWeight={700}>
@@ -887,7 +758,6 @@ const AdminLandingPage: React.FC = () => {
                                                         </Stack>
                                                     </Box>
 
-                                                    {/* ── Current Status Section ── */}
                                                     <Box sx={{ gridColumn: 'span 2' }}>
                                                         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1.5 }}>
                                                             <Box>
@@ -943,7 +813,6 @@ const AdminLandingPage: React.FC = () => {
                                                         </Stack>
                                                     </Box>
 
-                                                    {/* ── Image + Bio ── (unchanged) */}
                                                     <Box sx={{ gridColumn: 'span 2' }}>
                                                         <TextField
                                                             size="small" label="Youtube Link (Optional)" fullWidth
@@ -953,42 +822,6 @@ const AdminLandingPage: React.FC = () => {
                                                             helperText="⚠️ Only 9:16 vertical videos (YouTube Shorts) are supported."
                                                             FormHelperTextProps={{ sx: { color: 'warning.main', fontWeight: 500 } }}
                                                         />
-                                                        {/* <Box sx={{ mb: 2, p: 2, border: '1px solid #e0e0e0', borderRadius: 1, bgcolor: '#fafafa' }}>
-                                                            <Typography variant="caption" color="text.secondary" display="block" sx={{ mb: 1 }}>
-                                                                Upload Image
-                                                            </Typography>
-                                                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                                                                <Box component="img"
-                                                                    src={student.image || NO_IMAGE}
-                                                                    sx={{ width: 60, height: 60, objectFit: 'cover', borderRadius: 1, border: '1px solid #ddd' }}
-                                                                />
-                                                                <Button variant="outlined" component="label" size="small"
-                                                                    startIcon={imageUploading ? <CircularProgress size={14} /> : <CloudUploadIcon />}
-                                                                    disabled={imageUploading}
-                                                                >
-                                                                    {imageUploading ? `${imageUploadProgress}%` : 'Upload Image'}
-                                                                    <input type="file" hidden accept="image/*" onChange={async (e) => {
-                                                                        const file = e.target.files?.[0];
-                                                                        if (!file || !file.type.startsWith('image/')) return;
-                                                                        setImageUploading(true); setImageUploadProgress(0);
-                                                                        try {
-                                                                            const imageUrl = await uploadImageToCloudinary(file, (p) => setImageUploadProgress(p));
-                                                                            handleArrayItemChange('results', index, 'image', imageUrl);
-                                                                        } catch (err: any) {
-                                                                            setError(`Upload failed: ${err.message}`);
-                                                                        } finally {
-                                                                            setImageUploading(false); setImageUploadProgress(0); e.target.value = '';
-                                                                        }
-                                                                    }} />
-                                                                </Button>
-                                                                {imageUploading && (
-                                                                    <LinearProgress variant="determinate" value={imageUploadProgress}
-                                                                        sx={{ mt: 1, borderRadius: 1, height: 5 }} />
-                                                                )}
-                                                            </Box>
-                                                        </Box> */}
-                                                        {/* ── Image Section with Browse + Upload ── */}
-                                                        {/* ── Image Section ── */}
                                                         <Box sx={{ gridColumn: 'span 2' }}>
                                                             <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 2 }}>
                                                                 <Box
@@ -1056,7 +889,6 @@ const AdminLandingPage: React.FC = () => {
                             </Card>
                         )}
 
-                        {/* Tab 2: Course List */}
                         {activeTab === 2 && (
                             <Card variant="outlined" sx={{ borderRadius: '12px' }}>
                                 <CardContent sx={{ p: 3 }}>
@@ -1112,7 +944,6 @@ const AdminLandingPage: React.FC = () => {
                                                         </FormControl>
                                                     </Box>
 
-                                                    {/* Course Features */}
                                                     <Box sx={{ gridColumn: 'span 12', mt: 1 }}>
                                                         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
                                                             <Typography variant="subtitle2" fontWeight={600}>Key Features</Typography>
@@ -1135,12 +966,10 @@ const AdminLandingPage: React.FC = () => {
                             </Card>
                         )}
 
-                        {/* Tab 3: Faculty Team */}
                         {activeTab === 3 && (
                             <Card variant="outlined" sx={{ borderRadius: '12px' }}>
                                 <CardContent sx={{ p: 3 }}>
 
-                                    {/* Faculty Stats Section */}
                                     <Box sx={{ mb: 5, pb: 4, borderBottom: '1px solid #eaeaea' }}>
                                         <Box sx={{ mb: 3 }}>
                                             <Typography variant="h6" fontWeight={700}>Faculty Page Stats</Typography>
@@ -1156,21 +985,10 @@ const AdminLandingPage: React.FC = () => {
                                                     <Paper key={`fstat-${idx}`} variant="outlined" sx={{ p: 2, borderRadius: '8px' }}>
                                                         <Typography variant="subtitle2" sx={{ mb: 1.5, color: '#555' }}>Stat Box #{idx + 1}</Typography>
                                                         <Box sx={{ display: 'flex', gap: 2 }}>
-                                                            {/* <TextField
-                                                                size="small"
-                                                                label="Value (e.g. 6+)"
-                                                                sx={{ width: '40%' }}
-                                                                value={stat.value}
-                                                                onChange={(e) => {
-                                                                    const newStats = [...statsArray];
-                                                                    newStats[idx] = { ...newStats[idx], value: e.target.value };
-                                                                    setLandingData(prev => prev ? ({ ...prev, facultyStats: newStats }) : prev);
-                                                                }}
-                                                            /> */}
                                                             <TextField
                                                                 value={stat.value}
                                                                 onChange={(e) => {
-                                                                    const newStats = statsArray.map((s, i) =>   // ← use .map, safer than spread+index
+                                                                    const newStats = statsArray.map((s, i) =>
                                                                         i === idx ? { ...s, value: e.target.value } : s
                                                                     );
                                                                     setLandingData(prev => prev ? { ...prev, facultyStats: newStats } : prev);
@@ -1194,7 +1012,6 @@ const AdminLandingPage: React.FC = () => {
                                         </Box>
                                     </Box>
 
-                                    {/* Faculty Members Array */}
                                     <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 3 }}>
                                         <Box>
                                             <Typography variant="h6" fontWeight={700}>Our Faculty</Typography>
@@ -1277,7 +1094,6 @@ const AdminLandingPage: React.FC = () => {
                             </Card>
                         )}
 
-                        {/* Tab 4: FAQs */}
                         {activeTab === 4 && (
                             <Card variant="outlined" sx={{ borderRadius: '12px' }}>
                                 <CardContent sx={{ p: 3 }}>
@@ -1321,7 +1137,6 @@ const AdminLandingPage: React.FC = () => {
                             </Card>
                         )}
 
-                        {/* Tab 6: Gallery */}
                         {activeTab === 5 && (
                             <Card variant="outlined" sx={{ borderRadius: '12px' }}>
                                 <CardContent sx={{ p: 3 }}>
@@ -1333,7 +1148,6 @@ const AdminLandingPage: React.FC = () => {
                                             </Typography>
                                         </Box>
 
-                                        {/* Upload Button */}
                                         <Button
                                             variant="outlined"
                                             component="label"
@@ -1360,7 +1174,6 @@ const AdminLandingPage: React.FC = () => {
                                                             const file = files[i];
                                                             if (!file.type.startsWith('image/')) continue;
                                                             const url = await uploadImageToCloudinary(file, (progress) => {
-                                                                // Show overall progress across all files
                                                                 const overall = Math.round(((i / files.length) * 100) + (progress / files.length));
                                                                 setImageUploadProgress(overall);
                                                             });
@@ -1384,7 +1197,6 @@ const AdminLandingPage: React.FC = () => {
                                         </Button>
                                     </Box>
 
-                                    {/* Upload progress bar */}
                                     {imageUploading && (
                                         <LinearProgress
                                             variant="determinate"
@@ -1393,7 +1205,6 @@ const AdminLandingPage: React.FC = () => {
                                         />
                                     )}
 
-                                    {/* Empty state */}
                                     {(!landingData?.gallery || landingData.gallery.length === 0) && !imageUploading && (
                                         <Box sx={{
                                             border: '2px dashed rgba(15,32,39,0.2)',
@@ -1408,7 +1219,6 @@ const AdminLandingPage: React.FC = () => {
                                         </Box>
                                     )}
 
-                                    {/* Masonry Collage Grid */}
                                     {landingData?.gallery && landingData.gallery.length > 0 && (() => {
                                         const cols: GalleryImage[][] = [[], [], []]
                                         landingData.gallery.forEach((img, i) => cols[i % 3].push(img))
@@ -1423,7 +1233,7 @@ const AdminLandingPage: React.FC = () => {
                                                 {cols.map((col, colIdx) => (
                                                     <Box key={colIdx} sx={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                                                         {col.map((img, imgIdx) => {
-                                                            const realIdx = imgIdx * 3 + colIdx  // recover original index
+                                                            const realIdx = imgIdx * 3 + colIdx
                                                             return (
                                                                 <Box
                                                                     key={realIdx}
@@ -1441,11 +1251,10 @@ const AdminLandingPage: React.FC = () => {
                                                                         alt=""
                                                                         sx={{
                                                                             width: '100%',
-                                                                            height: 'auto',        // ✅ never crop
+                                                                            height: 'auto',
                                                                             display: 'block',
                                                                         }}
                                                                     />
-                                                                    {/* Delete overlay */}
                                                                     <Box
                                                                         className="gallery-delete"
                                                                         sx={{
@@ -1486,11 +1295,9 @@ const AdminLandingPage: React.FC = () => {
                             </Card>
                         )}
 
-                        {/* Tab 5: Footer & Social */}
                         {activeTab === 6 && (
                             <Stack spacing={4}>
 
-                                {/* Card 1: Contact Info */}
                                 <Card variant="outlined" sx={{ borderRadius: '12px' }}>
                                     <CardContent sx={{ p: 3 }}>
                                         <Typography variant="h6" fontWeight={700} gutterBottom>Contact Information</Typography>
@@ -1539,7 +1346,6 @@ const AdminLandingPage: React.FC = () => {
                                     </CardContent>
                                 </Card>
 
-                                {/* Card 3: Social & Copyright */}
                                 <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '7fr 5fr' }, gap: 4 }}>
                                     <Card variant="outlined" sx={{ borderRadius: '12px' }}>
                                         <CardContent sx={{ p: 3 }}>
@@ -1575,7 +1381,6 @@ const AdminLandingPage: React.FC = () => {
 
 
 
-                        {/* Tab 7: Google Search */}
                         {activeTab === 7 && org && (() => {
                             const listing = landingSeo(org, landingData);
                             const automatic = landingSeo(org, landingData && { ...landingData, seo: undefined });
@@ -1617,7 +1422,6 @@ const AdminLandingPage: React.FC = () => {
                             );
                         })()}
 
-                        {/* Publish Confirmation Dialog */}
                         <Dialog
                             open={publishDialogOpen}
                             onClose={() => setPublishDialogOpen(false)}
@@ -1665,7 +1469,6 @@ const AdminLandingPage: React.FC = () => {
                 </Box>
             )}
 
-            {/* Draggable Divider (Hidden on Mobile) */}
             {isEditing && (
                 <Box
                     onMouseDown={handleMouseDown}
@@ -1683,7 +1486,6 @@ const AdminLandingPage: React.FC = () => {
                 />
             )}
 
-            {/* Right Side: Live Preview */}
             <Box sx={{
                 display: { xs: isEditing ? 'none' : 'block', md: 'block' },
                 width: { xs: '100%', md: isEditing ? `calc(${100 - leftWidth}% - 8px)` : '100%' },
@@ -1692,16 +1494,14 @@ const AdminLandingPage: React.FC = () => {
                 bgcolor: '#fff'
             }}>
                 <Box sx={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, overflowY: 'auto', WebkitOverflowScrolling: 'touch' }}>
-                    {/* Scale down slightly more when editing to fit more content */}
                     <Box sx={{
                         transform: isEditing ? 'scale(0.85)' : 'scale(1)',
                         transformOrigin: 'top left',
-                        width: isEditing ? '117.6%' : '100%', // 100 / 0.85 = 117.6%
+                        width: isEditing ? '117.6%' : '100%',
                         transition: 'all 0.3s ease'
                     }}>
                         <ThemeProvider theme={theme}>
                             <CssBaseline />
-                            {/* Disabled pointer events on header to prevent navigation away in preview */}
                             <Box sx={{ pointerEvents: 'none', position: 'relative', zIndex: 1000 }}>
                                 <Header sections={pageSections(landingData)} orgName={org?.name} logoUrl={org?.branding?.logoUrl} />
                             </Box>
@@ -1709,7 +1509,7 @@ const AdminLandingPage: React.FC = () => {
                             <Hero sections={pageSections(landingData)} data={landingData?.hero} orgName={org?.name} />
                             <Results data={landingData?.results} />
                             <Courses data={landingData?.courses} />
-                            <Faculty data={landingData?.faculty} />
+                            <Faculty data={landingData?.faculty} stats={landingData?.facultyStats} />
                             <FAQ data={landingData?.faqs} />
                             <Gallery data={landingData?.gallery} orgName={org?.name} />
                             <Footer sections={pageSections(landingData)} data={landingData?.footer} orgName={org?.name} logoUrl={org?.branding?.logoUrl} />
@@ -1717,7 +1517,6 @@ const AdminLandingPage: React.FC = () => {
                     </Box>
                 </Box>
 
-                {/* Floating Edit Button (Only visible when NOT editing) */}
                 {!isEditing && (
                     <Box sx={{
                         position: 'absolute',

@@ -1,7 +1,5 @@
 import mongoose, { Schema, Document } from 'mongoose';
 
-// A single installment on a student's actual ledger (copied from the
-// FeeStructure template at assignment time, then tracked independently).
 export interface IInstallment {
   _id?: mongoose.Types.ObjectId;
   label: string;
@@ -17,15 +15,15 @@ export interface IStudentFee extends Document {
   feeStructureId?: mongoose.Types.ObjectId | null;
   academicSession: string;
 
-  originalAmount: number;   // total before discount
-  discountAmount: number;   // scholarship / concession
+  originalAmount: number;
+  discountAmount: number;
   discountReason?: string;
-  netPayable: number;       // originalAmount - discountAmount
+  netPayable: number;
 
   installments: IInstallment[];
 
-  totalPaid: number;        // derived, kept in sync on every payment
-  totalDue: number;         // derived: netPayable - totalPaid
+  totalPaid: number;
+  totalDue: number;
   isFullyPaid: boolean;
 }
 
@@ -52,7 +50,6 @@ const StudentFeeSchema: Schema = new Schema({
     type: Schema.Types.ObjectId,
     ref: 'FeeStructure',
     default: null
-    // Comment: null when the fee was fully custom-entered (no template used).
   },
   academicSession: { type: String, required: true },
 
@@ -72,10 +69,10 @@ const StudentFeeSchema: Schema = new Schema({
   totalPaid: { type: Number, default: 0, min: 0 },
   totalDue: { type: Number, required: true, min: 0 },
   isFullyPaid: { type: Boolean, default: false }
-  // optimisticConcurrency: two payments saved at the same moment must not overwrite each other
 }, { timestamps: true, optimisticConcurrency: true });
 
-// One fee ledger per student per academic session.
 StudentFeeSchema.index({ studentId: 1, academicSession: 1 }, { unique: true });
+
+StudentFeeSchema.index({ organizationId: 1, academicSession: 1, totalDue: -1 });
 
 export default mongoose.model<IStudentFee>('StudentFee', StudentFeeSchema);

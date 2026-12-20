@@ -1,20 +1,12 @@
-
-
-
-
 import express from 'express';
 import verifyAuth, { AuthRequest } from '../../middlewares/verifyAuth';
 import requireSuperAdmin from '../../middlewares/requireSuperAdmin';
 import Admin from '../../models/Admin';
 import bcrypt from 'bcryptjs';
+import { endSessions } from '../../utils/sessions';
 
 const router = express.Router();
 
-/**
- * @route   GET /admin/control/getAllAdmins
- * @desc    Fetch all standard admins and their permissions
- * @access  SuperAdmin Only
- */
 router.get('/getAllAdmins', verifyAuth, requireSuperAdmin, async (req: AuthRequest, res: express.Response): Promise<void> => {
     try {
         const admins = await Admin.find({ role: { $in: ['admin', 'superadmin'] }, organizationId: req.user?.organizationId }).select('-password');
@@ -25,11 +17,6 @@ router.get('/getAllAdmins', verifyAuth, requireSuperAdmin, async (req: AuthReque
     }
 });
 
-/**
- * @route   PUT /admin/control/updatePermissions/:id
- * @desc    Update permissions for a specific admin
- * @access  SuperAdmin Only
- */
 router.put('/updatePermissions/:id', verifyAuth, requireSuperAdmin, async (req: AuthRequest, res: express.Response): Promise<void> => {
     try {
         const { id } = req.params;
@@ -43,7 +30,7 @@ router.put('/updatePermissions/:id', verifyAuth, requireSuperAdmin, async (req: 
         const updatedAdmin = await Admin.findOneAndUpdate(
             { _id: id, role: { $in: ['admin', 'superadmin'] }, organizationId: req.user?.organizationId },
             { $set: { permissions } },
-            { new: true }
+            { returnDocument: 'after' }
         ).select('-password');
 
         if (!updatedAdmin) {
@@ -58,11 +45,6 @@ router.put('/updatePermissions/:id', verifyAuth, requireSuperAdmin, async (req: 
     }
 });
 
-/**
- * @route   POST /admin/control/addAdmin
- * @desc    Create a new admin/superadmin user
- * @access  SuperAdmin Only
- */
 router.post('/addAdmin', verifyAuth, requireSuperAdmin, async (req: AuthRequest, res: express.Response): Promise<void> => {
     try {
         const { name, phoneNumber, email, password, role, permissions } = req.body;
@@ -103,11 +85,6 @@ router.post('/addAdmin', verifyAuth, requireSuperAdmin, async (req: AuthRequest,
     }
 });
 
-/**
- * @route   PUT /admin/control/updateAdmin/:id
- * @desc    Update admin details
- * @access  SuperAdmin Only
- */
 router.put('/updateAdmin/:id', verifyAuth, requireSuperAdmin, async (req: AuthRequest, res: express.Response): Promise<void> => {
     try {
         const { id } = req.params;
@@ -130,6 +107,13 @@ router.put('/updateAdmin/:id', verifyAuth, requireSuperAdmin, async (req: AuthRe
             return;
         }
 
+        if (role && role !== admin.role && id === req.user?.id) {
+            res.status(400).json({ success: false, message: 'You cannot change your own role.' });
+            return;
+        }
+
+        const mustLoginAgain = Boolean(password) || (role && role !== admin.role);
+
         if (name) admin.name = name;
         if (phoneNumber) admin.phoneNumber = phoneNumber;
         if (email) admin.email = email;
@@ -150,6 +134,7 @@ router.put('/updateAdmin/:id', verifyAuth, requireSuperAdmin, async (req: AuthRe
         }
 
         await admin.save();
+        if (mustLoginAgain) await endSessions(admin._id);
         res.status(200).json({ success: true, message: 'Admin updated successfully.', admin });
     } catch (error) {
         console.error("Error updating admin:", error);
@@ -157,11 +142,6 @@ router.put('/updateAdmin/:id', verifyAuth, requireSuperAdmin, async (req: AuthRe
     }
 });
 
-/**
- * @route   DELETE /admin/control/deleteAdmin/:id
- * @desc    Delete an admin user
- * @access  SuperAdmin Only
- */
 router.delete('/deleteAdmin/:id', verifyAuth, requireSuperAdmin, async (req: AuthRequest, res: express.Response): Promise<void> => {
     try {
         const { id } = req.params;
@@ -178,6 +158,7 @@ router.delete('/deleteAdmin/:id', verifyAuth, requireSuperAdmin, async (req: Aut
             return;
         }
 
+        await endSessions(deletedAdmin._id);
         res.status(200).json({ success: true, message: 'Admin deleted successfully.' });
     } catch (error) {
         console.error("Error deleting admin:", error);

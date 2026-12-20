@@ -1,7 +1,6 @@
 import { useEffect } from 'react';
 
 export function useOrgBranding(orgName?: string, FaviconUrl?: string, titleSuffix = '') {
-    // Tab title
     useEffect(() => {
         if (!orgName) return;
         const prev = document.title;
@@ -9,7 +8,6 @@ export function useOrgBranding(orgName?: string, FaviconUrl?: string, titleSuffi
         return () => { document.title = prev; };
     }, [orgName, titleSuffix]);
 
-    // Favicon
     useEffect(() => {
         if (!FaviconUrl) return;
         let link = document.querySelector<HTMLLinkElement>("link[rel~='icon']");

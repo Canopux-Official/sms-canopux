@@ -4,7 +4,6 @@ import vidyorbitOnLight from '../assets/brand/vidyorbit-on-light.png';
 import canopuxOnDark from '../assets/brand/canopux-on-dark.svg';
 import canopuxOnLight from '../assets/brand/canopux-on-light.svg';
 
-/** `on` is what the logo sits on; `height` is the height of the Vidyorbit logo. */
 export function VidyorbitLogo({ on, height = 30 }: { on: 'dark' | 'light'; height?: number }) {
   return (
     <Box component="img" src={on === 'dark' ? vidyorbitOnDark : vidyorbitOnLight} alt="Vidyorbit" sx={{ display: 'block', height, width: 'auto', alignSelf: 'flex-start' }} />

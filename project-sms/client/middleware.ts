@@ -1,8 +1,3 @@
-/**
- * Vercel Routing Middleware. Runs before the static files are served and gives every institute
- * address its own head tags, robots.txt, sitemap.xml and app manifest.
- * If the API cannot be reached the plain app is served, and the browser fills the tags in.
- */
 import {
   hasOwnContent,
   instituteOrigin,
@@ -91,7 +86,6 @@ export default async function middleware(request: Request): Promise<Response | u
     institute === 'missing'
       ? '<title data-seo>Institute not found</title>\n<meta data-seo name="robots" content="noindex">'
       : renderHead(url.pathname === '/login' ? loginSeo(institute.org) : landingSeo(institute.org, institute.data));
-  // A function, so that "$" in an institute's text is not read as a replacement pattern.
   const out = html.replace(/<!--seo-->[\s\S]*?<!--\/seo-->/, () => head);
   return reply(out, 'text/html', institute === 'missing' ? 404 : 200);
 }

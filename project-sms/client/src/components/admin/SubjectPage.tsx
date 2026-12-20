@@ -13,7 +13,6 @@ import EditIcon from '@mui/icons-material/Edit';
 import SearchIcon from '@mui/icons-material/Search'; 
 import { SubjectContainer, SubjectHeader, SubjectGrid, SubjectCard } from './SubjectsPage.styles';
 
-// Import API functions
 import { getAllSubjects, addSubject, updateSubject, deleteSubject } from '../../api/apiFunctions';
 
 interface ISubjectUI {

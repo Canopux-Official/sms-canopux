@@ -41,7 +41,6 @@ const MarksEntryPanel: React.FC<MarksEntryPanelProps> = ({ test, onBack }) => {
     queryFn: () => getMarksEntry(test._id),
   });
 
-  // Always trust the latest server test status (it can flip via publish/unpublish mutations below)
   const currentStatus = response?.success && response.data ? response.data.test.status : test.status;
   const isPublished = currentStatus === 'published';
 

@@ -12,7 +12,6 @@ const apiClient = axios.create({
   },
 });
 
-// Add auth token to requests
 apiClient.interceptors.request.use((config) => {
   const headers = getAuthHeaders();
   config.headers.Authorization = headers.Authorization;
@@ -21,7 +20,6 @@ apiClient.interceptors.request.use((config) => {
 });
 
 export const noticeService = {
-  // Admin APIs
   getAllNotices: async () => {
     const response = await apiClient.get('/admin/notice/all');
     return response.data;

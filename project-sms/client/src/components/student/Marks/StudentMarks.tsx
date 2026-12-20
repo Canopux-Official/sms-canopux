@@ -21,7 +21,6 @@ import { getStudent, getLandingPage } from '../../../api/apiFunctions';
 import { DEFAULT_INSTITUTE, type ReportInstitute, type ReportStudent } from './utils/reportCardRenderer';
 import ReportCardDialog from './ReportCardDialog';
 
-// Rejects if the promise takes too long, so a slow request can never block the "View Report" button.
 const withTimeout = <T,>(promise: Promise<T>, ms: number): Promise<T> =>
   Promise.race([
     promise,
@@ -35,7 +34,6 @@ const StudentMarks: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  // Report card: extra details (student profile + institute contact) and dialog state
   const [student, setStudent] = useState<ReportStudent | null>(null);
   const [contact, setContact] = useState<InstituteContact | null>(null);
   const [detailsLoading, setDetailsLoading] = useState(true);
@@ -58,7 +56,6 @@ const StudentMarks: React.FC = () => {
         const raw = studentRes.value;
         if (raw.success && 'data' in raw && raw.data) {
           const d = raw.data as ReportStudent;
-          // Only keep what the report card needs (the profile response also contains account fields).
           setStudent({
             name: d.name,
             enrollmentNumber: d.enrollmentNumber,

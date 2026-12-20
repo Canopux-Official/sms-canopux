@@ -13,7 +13,6 @@ interface DeleteOrganizationDialogProps {
   onCancel: () => void;
 }
 
-/** Irreversible-action guard: the slug has to be typed before the delete button unlocks. */
 export default function DeleteOrganizationDialog({
   open, organizationName, slug, loading = false, error, onConfirm, onCancel,
 }: DeleteOrganizationDialogProps) {

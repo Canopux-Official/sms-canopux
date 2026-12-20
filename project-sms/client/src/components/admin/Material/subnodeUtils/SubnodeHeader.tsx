@@ -57,7 +57,6 @@ const SubnodeHeader: React.FC<SubnodeHeaderProps> = ({
         border: '1px solid #e8eaed',
       }}
     >
-      {/* Breadcrumbs Row */}
       <Box
         sx={{
           display: 'flex',
@@ -127,7 +126,6 @@ const SubnodeHeader: React.FC<SubnodeHeaderProps> = ({
         </Breadcrumbs>
       </Box>
 
-      {/* Title, Search, and Add Button Row */}
       <Box
         sx={{
           display: 'flex',
@@ -136,7 +134,6 @@ const SubnodeHeader: React.FC<SubnodeHeaderProps> = ({
           flexWrap: { xs: 'wrap', md: 'nowrap' },
         }}
       >
-        {/* Title and Count */}
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap' }}>
           <Typography
             variant={isMobile ? 'h6' : 'h5'}
@@ -178,7 +175,6 @@ const SubnodeHeader: React.FC<SubnodeHeaderProps> = ({
           {isLoading && <LoadingSpinner text="Loading..." />}
         </Box>
 
-        {/* Search Bar */}
         <TextField
           placeholder="Search items..."
           value={searchQuery}
@@ -188,20 +184,19 @@ const SubnodeHeader: React.FC<SubnodeHeaderProps> = ({
             flex: { xs: '1 1 100%', sm: '1 1 300px' },
             '& .MuiOutlinedInput-root': {
               borderRadius: '8px',
-              backgroundColor: '#ffffff', // Changed background color to white
+              backgroundColor: '#ffffff',
             },
           }}
           InputProps={{
             startAdornment: (
               <InputAdornment position="start">
-                <SearchIcon sx={{ color: '#9e9e9e', fontSize: 20 }} /> {/* Adjusted color and size */}
+                <SearchIcon sx={{ color: '#9e9e9e', fontSize: 20 }} />
               </InputAdornment>
             ),
           }}
         />
 
 
-        {/* Add Button */}
         <Button
           variant="contained"
           startIcon={<AddIcon />}
@@ -231,7 +226,6 @@ const SubnodeHeader: React.FC<SubnodeHeaderProps> = ({
         </Button>
       </Box>
 
-      {/* Description */}
       {currentNode?.description && (
         <Typography
           variant="body2"

@@ -21,7 +21,7 @@ export const uploadImageToCloudinary = async (
     xhr.addEventListener('load', () => {
       if (xhr.status === 200) {
         const data = JSON.parse(xhr.responseText);
-        resolve(data.secure_url); // ✅ this is the direct image URL to store in DB
+        resolve(data.secure_url);
       } else {
         reject(new Error(`Upload failed: ${xhr.status}`));
       }

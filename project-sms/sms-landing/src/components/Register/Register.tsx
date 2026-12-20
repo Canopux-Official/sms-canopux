@@ -3,14 +3,11 @@ import './Register.css';
 
 type Mark = 'P' | 'A' | '';
 
-/** The week shown in the register: Monday 5 to Saturday 10 October 2026. */
 const WEEK: [string, number][] = [['Mon', 5], ['Tue', 6], ['Wed', 7], ['Thu', 8], ['Fri', 9], ['Sat', 10]];
 const TODAY = WEEK.length - 1;
-/** Class days earlier in the month, so the student's calendar is not empty. */
 const EARLIER = [1, 3];
-const FIRST_WEEKDAY = 3; // 1 October 2026 is a Thursday, in a week that starts on Monday.
+const FIRST_WEEKDAY = 3;
 
-/** Made-up names. Eight marks each: the two earlier days, then the week. */
 const CLASS: [string, string][] = [
   ['Ananya Das', 'PPPPPPP'],
   ['Rohan Gupta', 'PAPPAPP'],
@@ -28,7 +25,6 @@ export default function Register() {
 
   const markAll = () => setMarks((all) => all.map((row) => row.map((m, d) => (d === TODAY ? 'P' : m))));
 
-  // The one moment of motion on load: today's column gets filled in.
   useEffect(() => {
     const id = setTimeout(markAll, 900);
     return () => clearTimeout(id);

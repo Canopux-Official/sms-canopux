@@ -1,17 +1,12 @@
-// server/src/controllers/brandingController.ts
 import { Response } from 'express';
 import { AuthRequest } from '../middlewares/verifyAuth';
 import Organization from '../models/Organization';
 
-// ---------------------------------------------------------------------------
-// Defaults used when an organization hasn't customised its branding yet.
-// Stored values always win; defaults only fill the gaps in the GET response.
-// ---------------------------------------------------------------------------
 const DEFAULT_BRANDING = {
     logoUrl: '',
     faviconUrl: '',
-    primaryColor: '#2563EB',   // blue
-    secondaryColor: '#1E293B', // slate
+    primaryColor: '#2563EB',
+    secondaryColor: '#1E293B',
     fontFamily: 'Inter',
 };
 
@@ -28,11 +23,7 @@ const ALLOWED_FONTS = [
 
 const HEX_COLOR_REGEX = /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/;
 
-// ---------------------------------------------------------------------------
-// Helpers
-// ---------------------------------------------------------------------------
 const isValidUrl = (value: string): boolean => {
-    // allow relative upload paths (e.g. /uploads/logo.png) or absolute http(s) URLs
     if (value.startsWith('/')) return true;
     try {
         const u = new URL(value);
@@ -51,13 +42,12 @@ const withDefaults = (branding: any = {}) => ({
 });
 
 const formatOrg = (org: any) => ({
-    name: org.name,            // display name shown on the website (NOT legalName)
-    slug: org.slug,            // read-only
-    subdomain: org.subdomain,  // read-only
+    name: org.name,
+    slug: org.slug,
+    subdomain: org.subdomain,
     branding: withDefaults(org.branding),
 });
 
-// Get Branding (Admin)
 export const getBranding = async (req: AuthRequest, res: Response): Promise<void> => {
     try {
         const organizationId = req.user?.organizationId;
@@ -75,8 +65,8 @@ export const getBranding = async (req: AuthRequest, res: Response): Promise<void
         res.status(200).json({
             success: true,
             data: formatOrg(org),
-            defaults: DEFAULT_BRANDING,   // for the "Reset to default" button
-            allowedFonts: ALLOWED_FONTS   // for the font dropdown
+            defaults: DEFAULT_BRANDING,
+            allowedFonts: ALLOWED_FONTS
         });
     } catch (error: any) {
         console.error('Error fetching branding:', error);
@@ -88,10 +78,6 @@ export const getBranding = async (req: AuthRequest, res: Response): Promise<void
     }
 };
 
-// Update Branding (Admin)
-// Body (all optional): { name, branding: { logoUrl, faviconUrl, primaryColor, secondaryColor, fontFamily } }
-// An empty string for a branding field resets it to the default.
-// legalName, slug, subdomain, plan and billing are intentionally NOT editable here.
 export const updateBranding = async (req: AuthRequest, res: Response): Promise<void> => {
     try {
         const organizationId = req.user?.organizationId;
@@ -100,7 +86,6 @@ export const updateBranding = async (req: AuthRequest, res: Response): Promise<v
         const updates: Record<string, any> = {};
         const errors: string[] = [];
 
-        // --- Display name ---
         if (name !== undefined) {
             if (typeof name !== 'string' || name.trim().length < 2 || name.trim().length > 100) {
                 errors.push('name must be between 2 and 100 characters');
@@ -109,7 +94,6 @@ export const updateBranding = async (req: AuthRequest, res: Response): Promise<v
             }
         }
 
-        // --- Branding ---
         if (branding !== undefined) {
             if (typeof branding !== 'object' || branding === null || Array.isArray(branding)) {
                 errors.push('branding must be an object');
@@ -161,11 +145,10 @@ export const updateBranding = async (req: AuthRequest, res: Response): Promise<v
             return;
         }
 
-        // $set with dot-notation so untouched branding fields are preserved
         const org = await Organization.findByIdAndUpdate(
             organizationId,
             { $set: updates },
-            { new: true, runValidators: true }
+            { returnDocument: 'after', runValidators: true }
         ).select('name slug subdomain branding');
 
         if (!org) {

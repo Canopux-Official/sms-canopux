@@ -1,9 +1,3 @@
-// server/src/models/Invoice.ts
-//
-// Invoices are created by the platform admin (usually automatically as a DRAFT when a plan is
-// assigned), then edited freely, issued, and downloaded as PDF to hand over to the institute.
-// Every money field is recomputed server-side from `items`, `discountPercent` and `taxPercent`
-// on each save, so the numbers on the PDF can never disagree with the line items.
 import mongoose, { Schema, Document } from 'mongoose';
 
 export interface IInvoiceParty {
@@ -31,10 +25,9 @@ export interface IInvoicePayment {
     note?: string;
 }
 
-/** Set on invoices generated from a plan purchase's billing schedule (one-time fee / each month). */
 export interface IInvoiceInstallment {
     kind: 'one_time' | 'maintenance';
-    sequence: number; // 0 = the one-time fee, 1..n = month number
+    sequence: number;
     label: string;
 }
 
@@ -45,12 +38,12 @@ export interface IInvoice extends Document {
     status: 'draft' | 'issued' | 'paid' | 'void';
     issueDate: Date;
     dueDate?: Date;
-    paidAt?: Date; // date of the latest payment (kept for the PDF / older code)
-    paymentMethod?: string; // method of the latest payment
-    paymentReference?: string; // reference of the latest payment
-    installment?: IInvoiceInstallment; // present for scheduled plan charges, absent for manual/legacy invoices
-    voidReason?: string; // why the invoice was voided automatically (e.g. plan changed)
-    payments: IInvoicePayment[]; // every payment received against this invoice (partial payments allowed)
+    paidAt?: Date;
+    paymentMethod?: string;
+    paymentReference?: string;
+    installment?: IInvoiceInstallment;
+    voidReason?: string;
+    payments: IInvoicePayment[];
     seller: IInvoiceParty & { paymentInstructions?: string };
     billedTo: IInvoiceParty;
     periodStart?: Date;

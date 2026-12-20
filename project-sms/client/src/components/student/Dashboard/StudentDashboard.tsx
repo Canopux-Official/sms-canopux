@@ -37,11 +37,12 @@ const StudentDashboard: React.FC = () => {
           const d = (n.data as any)?.data;
           if (Array.isArray(d)) setNotices(d);
         }
-      } catch { }
+      } catch (error) {
+        console.error('Could not load notices:', error);
+      }
     })();
   }, []);
 
-  // The institute's own contact details, as set in its landing page editor
   useEffect(() => {
     (async () => {
       const res = await getLandingPage();
@@ -74,7 +75,6 @@ const StudentDashboard: React.FC = () => {
   return (
     <Box sx={{ minHeight: '100vh' }}>
 
-      {/* ── Top Header ──────────────────────────────────────────────────────── */}
       <Paper
         elevation={0}
         sx={{
@@ -123,13 +123,10 @@ const StudentDashboard: React.FC = () => {
         </Stack>
       </Paper>
 
-      {/* ── Page Body ───────────────────────────────────────────────────────── */}
       <Box sx={{ p: { xs: 2, md: 2.5 }, display: 'flex', flexDirection: 'column', gap: 2 }}>
 
-        {/* Stats */}
         <MaterialStatsCard />
 
-        {/* 70 / 30 grid */}
         <Box sx={{
           display: 'grid',
           gridTemplateColumns: { xs: '1fr', md: '7fr 3fr' },
@@ -137,12 +134,10 @@ const StudentDashboard: React.FC = () => {
           alignItems: 'start',
         }}>
 
-          {/* ── Study Materials ─────────────────────────────────────────── */}
           <Paper
             elevation={0}
             sx={{ border: '1px solid', borderColor: 'grey.200', borderRadius: 3, overflow: 'hidden' }}
           >
-            {/* Panel header */}
             <Box sx={{
               px: 2.5, py: 1.75,
               display: 'flex', alignItems: 'center', justifyContent: 'space-between',
@@ -176,7 +171,6 @@ const StudentDashboard: React.FC = () => {
               </Box>
             </Box>
 
-            {/* Materials grid */}
             <Box sx={{ p: 2 }}>
               <RecentlyAddedMaterials
                 onNavigateToMaterial={goToMaterial}
@@ -187,10 +181,8 @@ const StudentDashboard: React.FC = () => {
             </Box>
           </Paper>
 
-          {/* ── Right column ────────────────────────────────────────────── */}
           <Stack spacing={2}>
 
-            {/* Announcements */}
             <Paper
               elevation={0}
               sx={{ border: '1px solid', borderColor: 'grey.200', borderRadius: 3, overflow: 'hidden' }}
@@ -250,7 +242,6 @@ const StudentDashboard: React.FC = () => {
               </Box>
             </Paper>
 
-            {/* Support */}
             <Paper
               elevation={0}
               sx={{ border: '1px solid', borderColor: 'grey.200', borderRadius: 3, p: 2.5 }}

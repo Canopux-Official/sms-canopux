@@ -13,7 +13,6 @@ const ROLE_LABELS: [DemoRole, string][] = [
   ['student', 'Student portal'],
 ];
 
-/** Modules that exist but have no recording yet. */
 const NOT_RECORDED = [
   ['Fees', 'Fee structures, instalments, receipts and dues. There is a sample further down.'],
   ['Subjects', 'The list of subjects you teach, used in student profiles and study material.'],
@@ -39,7 +38,6 @@ export default function FeaturesSection() {
   const list = DEMO_LISTS[current.role];
   const next = list[(list.indexOf(current) + 1) % list.length];
 
-  /** Opens a demo by zooming it out of the element that was pressed, as the recordings do. */
   const open = (video: DemoVideo, from?: Element | null) => {
     if (video === current) return;
     const stage = stageRef.current?.getBoundingClientRect();
@@ -58,7 +56,6 @@ export default function FeaturesSection() {
   const railButton = (video: DemoVideo) => railRef.current?.querySelector(`[data-demo="${video.key}"]`);
 
   useLayoutEffect(() => {
-    // On phones the rail scrolls sideways; keep the active item in view without moving the page.
     const rail = railRef.current;
     const button = rail?.querySelector<HTMLElement>(`[data-demo="${current.key}"]`);
     if (rail && button && rail.scrollWidth > rail.clientWidth) {

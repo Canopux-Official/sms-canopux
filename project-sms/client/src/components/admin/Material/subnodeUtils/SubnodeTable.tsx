@@ -71,13 +71,12 @@ const SubnodeTable: React.FC<SubnodeTableProps> = ({
     const due = new Date(lastDate);
     due.setHours(23, 59, 59, 999);
     const days = (due.getTime() - Date.now()) / 86400000;
-    if (days < 0) return { color: '#d32f2f', fontWeight: 600 }; // overdue
-    if (days <= 3) return { color: '#ed6c02', fontWeight: 600 }; // due soon
+    if (days < 0) return { color: '#d32f2f', fontWeight: 600 };
+    if (days <= 3) return { color: '#ed6c02', fontWeight: 600 };
     return { color: '#2e7d32', fontWeight: 500 };
   };
 
 
-  // ── Mobile ────────────────────────────────────────────────────────────────
   if (isMobile) {
     return (
       <>
@@ -96,14 +95,12 @@ const SubnodeTable: React.FC<SubnodeTableProps> = ({
                 '&:hover': { backgroundColor: '#f8f9fa' },
               }}
             >
-              {/* Icon */}
               {node.type === 'folder' ? (
                 <FolderIcon sx={{ color: '#FFA726', fontSize: '1.5rem', flexShrink: 0 }} />
               ) : (
                 <FileIcon sx={{ color: '#42A5F5', fontSize: '1.5rem', flexShrink: 0 }} />
               )}
 
-              {/* Name and Date */}
               <Box sx={{ flex: 1, minWidth: 0 }}>
                 <Typography variant="body1" sx={{ fontWeight: 600, color: '#0f2027', fontSize: '0.95rem' }}>
                   {getNodeName(node)}
@@ -133,7 +130,6 @@ const SubnodeTable: React.FC<SubnodeTableProps> = ({
                 </Typography>
               </Box>
 
-              {/* View */}
               <IconButton
                 size="small"
                 onClick={(e) => handleViewClick(e, node)}
@@ -142,7 +138,6 @@ const SubnodeTable: React.FC<SubnodeTableProps> = ({
                 <VisibilityIcon fontSize="small" />
               </IconButton>
 
-              {/* Edit */}
               <IconButton
                 size="small"
                 onClick={(e) => { e.stopPropagation(); onEdit(node); }}
@@ -151,7 +146,6 @@ const SubnodeTable: React.FC<SubnodeTableProps> = ({
                 <EditIcon fontSize="small" />
               </IconButton>
 
-              {/* Delete */}
               <IconButton
                 size="small"
                 onClick={(e) => { e.stopPropagation(); onDelete(node._id); }}
@@ -174,7 +168,6 @@ const SubnodeTable: React.FC<SubnodeTableProps> = ({
     );
   }
 
-  // ── Desktop ───────────────────────────────────────────────────────────────
   return (
     <>
       <TableContainer
@@ -218,7 +211,6 @@ const SubnodeTable: React.FC<SubnodeTableProps> = ({
                   transition: 'background-color 0.2s ease',
                 }}
               >
-                {/* Name */}
                 <TableCell>
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
                     {node.type === 'folder' ? (
@@ -232,14 +224,12 @@ const SubnodeTable: React.FC<SubnodeTableProps> = ({
                   </Box>
                 </TableCell>
 
-                {/* Type */}
                 <TableCell sx={{ display: { xs: 'none', md: 'table-cell' } }}>
                   <Typography variant="body2" sx={{ color: '#546e7a', fontSize: '0.875rem' }}>
                     {node.type === 'folder' ? 'Folder' : 'File'}
                   </Typography>
                 </TableCell>
 
-                {/* Description */}
                 {!isTablet && (
                   <TableCell sx={{ display: { xs: 'none', md: 'table-cell' } }}>
                     <Typography
@@ -259,14 +249,12 @@ const SubnodeTable: React.FC<SubnodeTableProps> = ({
                   </TableCell>
                 )}
 
-                {/* Due Date */}
                 <TableCell sx={{ display: { xs: 'none', md: 'table-cell' } }}>
                   <Typography variant="body2" sx={{ ...getDueTone(node.lastDate), fontSize: '0.875rem' }}>
                     {formatDate(node.lastDate)}
                   </Typography>
                 </TableCell>
 
-                {/* Actions */}
                 <TableCell align="right">
                   <Box sx={{ display: 'flex', gap: 0.5, justifyContent: 'flex-end' }}>
                     <Tooltip title="View details">

@@ -1,4 +1,3 @@
-
 import React, { useState } from "react";
 import {
   TableRow,
@@ -61,7 +60,6 @@ export const SubfolderRow: React.FC<{
           },
         }}
       >
-        {/* Name */}
         <TableCell sx={{ py: 1.5 }}>
           <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
             {isFolder ? (
@@ -86,7 +84,6 @@ export const SubfolderRow: React.FC<{
           </Box>
         </TableCell>
 
-        {/* Type */}
         <TableCell sx={{ py: 1.5 }}>
           <Chip
             label={isFolder ? "Folder" : "File"}
@@ -101,7 +98,6 @@ export const SubfolderRow: React.FC<{
           />
         </TableCell>
 
-        {/* Attachments */}
         <TableCell sx={{ py: 1.5 }}>
           {fileCount > 0 || refCount > 0 ? (
             <Box sx={{ display: "flex", alignItems: "center", gap: 0.75 }}>
@@ -131,7 +127,6 @@ export const SubfolderRow: React.FC<{
           )}
         </TableCell>
 
-        {/* Due Date */}
         <TableCell sx={{ py: 1.5 }}>
           {dueDate ? (
             <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
@@ -155,7 +150,6 @@ export const SubfolderRow: React.FC<{
           )}
         </TableCell>
 
-        {/* View */}
         <TableCell sx={{ py: 1.5, textAlign: "right", width: 60 }}>
           <Tooltip title="View details">
             <IconButton

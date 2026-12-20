@@ -10,7 +10,6 @@ interface AssignPlanDialogProps {
   organizationId: string;
   organizationName: string;
   hasActiveSubscription: boolean;
-  /** Name of the plan being replaced, shown in the warning. */
   currentPlanName?: string;
   onClose: () => void;
   onAssigned: (result: AssignPlanResult) => void;

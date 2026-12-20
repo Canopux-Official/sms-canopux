@@ -21,7 +21,6 @@ function readStoredUser(): PlatformUser | null {
     const raw = window.localStorage.getItem(PLATFORM_USER_KEY);
     return raw ? (JSON.parse(raw) as PlatformUser) : null;
   } catch {
-    // Corrupt/old localStorage value — treat as logged out rather than crash the app.
     return null;
   }
 }
@@ -32,11 +31,6 @@ export function PlatformAuthProvider({ children }: { children: ReactNode }) {
   );
   const [user, setUser] = useState<PlatformUser | null>(() => readStoredUser());
 
-  // NOTE: the shared API contract has no "/platform/auth/verify" endpoint, so unlike the
-  // institute app (which re-verifies its token against the server on every navigation),
-  // this app trusts a stored token optimistically. If the token is expired/invalid, the
-  // first protected API call will come back 401 — every page that calls a protected
-  // endpoint checks for that and calls logout() + redirects to /login when it happens.
   const login = useCallback(async (email: string, password: string) => {
     const result = await apiPlatformLogin(email, password);
     if (result.success && result.data?.token) {

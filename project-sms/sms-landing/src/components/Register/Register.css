@@ -8,7 +8,6 @@
 .reg-top button:active { transform: scale(0.97); }
 .reg-sheet :focus-visible { outline-color: var(--pen-blue); outline-offset: -3px; }
 
-/* Ruled like a paper register: rows in green, one red margin line after the names. */
 .reg table { width: 100%; border-collapse: collapse; table-layout: fixed; }
 .reg thead th { height: 44px; font-size: 1rem; font-weight: 600; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
 .reg thead th:first-child { width: 34%; padding-left: 1.5rem; text-align: left; border-right: 2px solid #d9807b; }

@@ -50,8 +50,6 @@ const TestModal: React.FC<TestModalProps> = ({
 }) => {
   const [formData, setFormData] = useState<TestFormData>(emptyForm);
 
-  // Once a test moves past 'draft', students have already been filtered/assigned
-  // against its class/stream/exam/totalMarks — those fields are locked server-side too.
   const isLocked = !!test && test.status !== 'draft';
 
   useEffect(() => {

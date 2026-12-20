@@ -6,20 +6,18 @@ export const loginStyles: Record<string, SxProps<Theme>> = {
     display: 'flex',
     overflow: 'hidden',
   },
-  // Left Side (Branded Visual)
   leftSection: {
-    flex: 1.2, // Slightly wider to show off the branding
+    flex: 1.2,
     display: { xs: 'none', md: 'flex' },
     flexDirection: 'column',
     justifyContent: 'center',
-    alignItems: 'center', // Center text
+    alignItems: 'center',
     position: 'relative',
     bgcolor: '#081a1bff',
     color: 'white',
     p: 6,
     zIndex: 1,
     overflow: 'hidden',
-    // A subtle pattern overlay instead of a random photo
     '&::before': {
       content: '""',
       position: 'absolute',
@@ -38,7 +36,7 @@ export const loginStyles: Record<string, SxProps<Theme>> = {
     lineHeight: 1.1,
     mb: 2,
     textAlign: 'center',
-    background: 'linear-gradient(45deg, #ffffff 30%, #FFD700 100%)', // White to Gold
+    background: 'linear-gradient(45deg, #ffffff 30%, #FFD700 100%)',
     WebkitBackgroundClip: 'text',
     WebkitTextFillColor: 'transparent',
   },
@@ -49,7 +47,6 @@ export const loginStyles: Record<string, SxProps<Theme>> = {
     maxWidth: '80%',
   },
 
-  // Right Side (Form)
   rightSection: {
     flex: { xs: 1, md: 0.8 },
     display: 'flex',
@@ -65,12 +62,10 @@ export const loginStyles: Record<string, SxProps<Theme>> = {
     maxWidth: '400px',
     textAlign: 'center',
   },
-  // The Logo on the Form Side
-  // Find 'brandLogo' in your existing styles and update it:
   brandLogo: {
     
     fontWeight: 800,
-    fontSize: { xs: '1.8rem', md: '2rem' }, // Responsive font size
+    fontSize: { xs: '1.8rem', md: '2rem' },
     mb: 1,
     color: '#0b2021',
     letterSpacing: '-1px',
@@ -80,7 +75,7 @@ export const loginStyles: Record<string, SxProps<Theme>> = {
     mb: 3,
     '& .MuiOutlinedInput-root': {
       borderRadius: 3,
-      bgcolor: '#f8f9fa', // Light grey bg for inputs
+      bgcolor: '#f8f9fa',
     },
   },
   actionBtn: {
@@ -100,7 +95,7 @@ export const loginStyles: Record<string, SxProps<Theme>> = {
     textTransform: 'none',
     mb: 3,
     boxShadow: '0 8px 16px rgba(0,0,0,0.1)',
-    backgroundColor: '#0b2021', // Dark teal matching the left section
+    backgroundColor: '#0b2021',
     color: 'white',
     '&:hover': {
       backgroundColor: '#113335',
@@ -114,7 +109,7 @@ export const loginStyles: Record<string, SxProps<Theme>> = {
     textTransform: 'none',
     mb: 3,
     boxShadow: '0 8px 16px rgba(0,0,0,0.2)',
-    backgroundColor: '#8b0000', // Deep red for super admin
+    backgroundColor: '#8b0000',
     color: 'white',
     '&:hover': {
       backgroundColor: '#a50000',

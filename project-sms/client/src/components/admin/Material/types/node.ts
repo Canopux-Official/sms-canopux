@@ -17,7 +17,7 @@ export interface Node {
   _id: string;
   heading: string;
   targetExam: NamedEntity | string;
-  subject?: Subject | string;  // Can be populated object or just ID
+  subject?: Subject | string;
   stream: NamedEntity | string | null;
   type: 'folder' | 'file';
   parentId: string | null;

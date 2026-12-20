@@ -11,8 +11,8 @@ export interface IStudent extends Document {
   email: string;
   currentClass: string;
   password: string;
-  stream?: mongoose.Types.ObjectId; // Reference
-  targetExams: mongoose.Types.ObjectId[]; // Array of References
+  stream?: mongoose.Types.ObjectId;
+  targetExams: mongoose.Types.ObjectId[];
   enrolledSubjects: mongoose.Types.ObjectId[];
   academicSession: string;
   admissionDate: Date;
@@ -20,7 +20,6 @@ export interface IStudent extends Document {
 }
 
 const StudentSchema: Schema = new Schema({
-  // Basic Identity
   organizationId: { type: Schema.Types.ObjectId, ref: 'Organization', required: true, index: true },
   enrollmentNumber: { type: String, required: true, index: true },
   profilePhoto: { type: String, default: '' },
@@ -31,7 +30,6 @@ const StudentSchema: Schema = new Schema({
   email: { type: String, index: true },
   password: { type: String, required: true },
 
-  // Academic Standing
   currentClass: {
     type: String,
     required: true,
@@ -42,25 +40,20 @@ const StudentSchema: Schema = new Schema({
     type: Schema.Types.ObjectId,
     ref: 'Stream',
     default: null
-    // Comment: Dynamic reference to Stream model.
   },
 
-  // *** CRITICAL ACCESS CONTROL ***
   targetExams: [{
     type: Schema.Types.ObjectId,
     ref: 'TargetExam',
     required: true
-    // Comment: Dynamic reference to TargetExam model.
   }],
 
-  // Granular Access
   enrolledSubjects: [{
     type: Schema.Types.ObjectId,
     ref: 'Subject',
     required: true
   }],
 
-  // Administrative
   academicSession: { type: String, required: true },
   admissionDate: { type: Date, default: Date.now },
   isActive: { type: Boolean, default: true },
@@ -70,12 +63,14 @@ const StudentSchema: Schema = new Schema({
 StudentSchema.index({ organizationId: 1, enrollmentNumber: 1 }, { unique: true });
 StudentSchema.index({ organizationId: 1, phoneNumber: 1 }, { unique: true });
 
-// The hash must never reach a browser, whichever endpoint sends this document
 StudentSchema.set('toJSON', {
   transform: (_doc, ret: any) => {
     delete ret.password;
     return ret;
   }
 });
+
+StudentSchema.index({ organizationId: 1, admissionDate: -1, _id: -1 });
+StudentSchema.index({ organizationId: 1, isActive: 1, currentClass: 1, stream: 1, name: 1 });
 
 export default mongoose.model<IStudent>('Student', StudentSchema);

@@ -16,7 +16,7 @@ export const StyledDrawer = styled(Drawer)(({ theme }) => ({
   '& .MuiDrawer-paper': {
     width: DRAWER_WIDTH,
     boxSizing: 'border-box',
-    backgroundColor: theme.palette.primary.main, // Deep Dark Blue
+    backgroundColor: theme.palette.primary.main,
     color: theme.palette.primary.contrastText,
     borderRight: 'none',
   },
@@ -37,7 +37,7 @@ export const StyledAppBar = styled(AppBar)(({ theme }) => ({
 export const MainContent = styled(Box)(({ theme }) => ({
   flexGrow: 1,
   padding: theme.spacing(3),
-  marginTop: 64, // Height of Toolbar
+  marginTop: 64,
   width: '100%',
   overflowX: 'hidden',
   [theme.breakpoints.down('sm')]: {

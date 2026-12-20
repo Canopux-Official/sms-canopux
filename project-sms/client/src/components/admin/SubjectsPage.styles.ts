@@ -6,7 +6,6 @@ export const SubjectContainer = styled(Box)(({ theme }) => ({
   flexDirection: 'column',
   gap: theme.spacing(3),
   width: '100%',
-  // Less padding on mobile to save screen real estate
   paddingBottom: theme.spacing(2),
   [theme.breakpoints.up('sm')]: {
     paddingBottom: theme.spacing(4),
@@ -15,11 +14,11 @@ export const SubjectContainer = styled(Box)(({ theme }) => ({
 
 export const SubjectHeader = styled(Box)(({ theme }) => ({
   display: 'flex',
-  flexDirection: 'column', // Stack by default on mobile
+  flexDirection: 'column',
   gap: theme.spacing(2),
   
   [theme.breakpoints.up('sm')]: {
-    flexDirection: 'row', // Row on Tablet/Desktop
+    flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
   },
@@ -27,7 +26,6 @@ export const SubjectHeader = styled(Box)(({ theme }) => ({
 
 export const SubjectGrid = styled(Box)(({ theme }) => ({
   display: 'grid',
-  // Mobile: 1 column, Tablet: 2 cols, Desktop: 3+ cols
   gridTemplateColumns: '1fr', 
   gap: theme.spacing(2),
   

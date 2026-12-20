@@ -1,4 +1,3 @@
-// pages/admin/AdminBranding.tsx
 import PageTitle from '../../PageTitle';
 import { useEffect, useMemo, useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -23,9 +22,6 @@ import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined';
 import type { Branding, BrandingResponse } from './types';
 import { brandingService } from './services/adminBranding';
 
-// ---------------------------------------------------------------------------
-// Constants
-// ---------------------------------------------------------------------------
 const FALLBACK_DEFAULTS: Branding = {
     logoUrl: '',
     faviconUrl: '',
@@ -34,20 +30,9 @@ const FALLBACK_DEFAULTS: Branding = {
     fontFamily: 'Inter',
 };
 
-// Used only by the hidden "Theme colors" section further down; bring both back together.
-// const PRESETS = [
-//     { name: 'Ocean', primary: '#2563EB', secondary: '#1E293B' },
-//     { name: 'Emerald', primary: '#059669', secondary: '#064E3B' },
-//     { name: 'Violet', primary: '#7C3AED', secondary: '#2E1065' },
-//     { name: 'Crimson', primary: '#DC2626', secondary: '#450A0A' },
-//     { name: 'Amber', primary: '#D97706', secondary: '#451A03' },
-//     { name: 'Mono', primary: '#0f2027', secondary: '#475569' },
-// ];
-
 const HEX_REGEX = /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/;
 const isUrlOk = (v: string) => v === '' || v.startsWith('/') || /^https?:\/\/.+/i.test(v);
 
-// Same look as the Notice page inputs
 const fieldSx = {
     '& .MuiOutlinedInput-root': { borderRadius: 1.5, bgcolor: '#f8f9fa' },
 };
@@ -57,9 +42,6 @@ const cardSx = {
     boxShadow: '0 1px 3px rgba(0,0,0,0.08)',
 };
 
-// ---------------------------------------------------------------------------
-// Small building blocks
-// ---------------------------------------------------------------------------
 const SectionHeader = ({
     icon,
     title,
@@ -101,52 +83,6 @@ const SectionHeader = ({
     </Box>
 );
 
-// Used only by the hidden "Theme colors" section further down; bring both back together.
-// const ColorField = ({
-//     label,
-//     value,
-//     onChange,
-// }: {
-//     label: string;
-//     value: string;
-//     onChange: (v: string) => void;
-// }) => {
-//     const valid = HEX_REGEX.test(value);
-//     return (
-//         <TextField
-//             label={label}
-//             value={value}
-//             onChange={(e) => onChange(e.target.value)}
-//             size="small"
-//             fullWidth
-//             error={!valid}
-//             helperText={!valid ? 'Use a hex color like #2563EB' : ' '}
-//             sx={fieldSx}
-//             InputProps={{
-//                 startAdornment: (
-//                     <InputAdornment position="start">
-//                         <input
-//                             type="color"
-//                             value={valid && value.length === 7 ? value : '#000000'}
-//                             onChange={(e) => onChange(e.target.value.toUpperCase())}
-//                             style={{
-//                                 width: 28,
-//                                 height: 28,
-//                                 padding: 0,
-//                                 border: '1px solid #e0e0e0',
-//                                 borderRadius: 6,
-//                                 background: 'none',
-//                                 cursor: 'pointer',
-//                             }}
-//                         />
-//                     </InputAdornment>
-//                 ),
-//             }}
-//         />
-//     );
-// };
-
-// Small square that shows the uploaded image (or a placeholder)
 const ImageBox = ({ url, size, fallback }: { url: string; size: number; fallback: string }) => (
     <Box
         sx={{
@@ -173,10 +109,8 @@ const ImageBox = ({ url, size, fallback }: { url: string; size: number; fallback
     </Box>
 );
 
-// ---------------------------------------------------------------------------
-// Page
-// ---------------------------------------------------------------------------
 const AdminBrandingPage = () => {
+    const { primary } = useTheme().palette;
     const queryClient = useQueryClient();
 
     const [name, setName] = useState('');
@@ -193,8 +127,6 @@ const AdminBrandingPage = () => {
     });
 
     const saved = response?.data;
-    // const defaults = response?.defaults || FALLBACK_DEFAULTS;
-    // Fill the form whenever fresh data arrives
     useEffect(() => {
         if (saved) {
             setName(saved.name);
@@ -205,7 +137,6 @@ const AdminBrandingPage = () => {
     const setField = (key: keyof Branding, value: string) =>
         setForm((prev) => ({ ...prev, [key]: value }));
 
-    // ---------- validation ----------
     const nameError = name.trim().length < 2 || name.trim().length > 100;
     const colorsError = !HEX_REGEX.test(form.primaryColor) || !HEX_REGEX.test(form.secondaryColor);
     const urlsError = !isUrlOk(form.logoUrl) || !isUrlOk(form.faviconUrl);
@@ -257,13 +188,10 @@ const AdminBrandingPage = () => {
     }
 
     const displayName = name.trim() || 'Your Institute';
-    // The preview uses the app's own colours; only the name, logo and icon can be changed.
-    const { primary } = useTheme().palette;
 
     return (
         <Box sx={{ minHeight: '100vh' }}>
             <Container maxWidth={false} disableGutters>
-                {/* ------------------------------ Header ------------------------------ */}
                 <Box
                     sx={{
                         display: 'flex',
@@ -332,7 +260,6 @@ const AdminBrandingPage = () => {
                     </Box>
                 </Box>
 
-                {/* ------------------------------ Body ------------------------------ */}
                 <Box
                     sx={{
                         display: 'grid',
@@ -341,9 +268,7 @@ const AdminBrandingPage = () => {
                         alignItems: 'start',
                     }}
                 >
-                    {/* ============ LEFT: settings cards ============ */}
                     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
-                        {/* Identity */}
                         <Paper sx={cardSx}>
                             <SectionHeader
                                 icon={<BadgeOutlinedIcon fontSize="small" />}
@@ -379,7 +304,6 @@ const AdminBrandingPage = () => {
                             </Box>
                         </Paper>
 
-                        {/* Logo & favicon */}
                         <Paper sx={cardSx}>
                             <SectionHeader
                                 icon={<ImageOutlinedIcon fontSize="small" />}
@@ -426,129 +350,8 @@ const AdminBrandingPage = () => {
                             </Box>
                         </Paper>
 
-                        {/* Theme colors */}
-                        {/* <Paper sx={cardSx}>
-                            <SectionHeader
-                                icon={<PaletteOutlinedIcon fontSize="small" />}
-                                title="Theme Colors"
-                                subtitle="Pick a preset or set your own colors"
-                                action={
-                                    <Button
-                                        size="small"
-                                        startIcon={<RestartAltIcon />}
-                                        onClick={() =>
-                                            setForm((p) => ({
-                                                ...p,
-                                                primaryColor: defaults.primaryColor,
-                                                secondaryColor: defaults.secondaryColor,
-                                            }))
-                                        }
-                                        sx={{ textTransform: 'none', color: '#666', whiteSpace: 'nowrap' }}
-                                    >
-                                        Reset
-                                    </Button>
-                                }
-                            />
-
-
-                            <Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap', mb: 3 }}>
-                                {PRESETS.map((p) => {
-                                    const active =
-                                        form.primaryColor.toLowerCase() === p.primary.toLowerCase() &&
-                                        form.secondaryColor.toLowerCase() === p.secondary.toLowerCase();
-                                    return (
-                                        <Tooltip key={p.name} title={p.name} arrow>
-                                            <Box
-                                                onClick={() =>
-                                                    setForm((prev) => ({ ...prev, primaryColor: p.primary, secondaryColor: p.secondary }))
-                                                }
-                                                sx={{
-                                                    width: 52,
-                                                    height: 52,
-                                                    borderRadius: 1.5,
-                                                    overflow: 'hidden',
-                                                    cursor: 'pointer',
-                                                    position: 'relative',
-                                                    border: active ? '2px solid #0f2027' : '2px solid #e8e8e8',
-                                                    display: 'flex',
-                                                    flexDirection: 'column',
-                                                    transition: 'transform .15s',
-                                                    '&:hover': { transform: 'translateY(-2px)' },
-                                                }}
-                                            >
-                                                <Box sx={{ flex: 1, bgcolor: p.secondary }} />
-                                                <Box sx={{ flex: 1, bgcolor: p.primary }} />
-                                                {active && (
-                                                    <Box
-                                                        sx={{
-                                                            position: 'absolute',
-                                                            inset: 0,
-                                                            display: 'flex',
-                                                            alignItems: 'center',
-                                                            justifyContent: 'center',
-                                                            color: 'white',
-                                                        }}
-                                                    >
-                                                        <CheckIcon fontSize="small" />
-                                                    </Box>
-                                                )}
-                                            </Box>
-                                        </Tooltip>
-                                    );
-                                })}
-                            </Box>
-
-                            <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 2 }}>
-                                <ColorField
-                                    label="Primary Color"
-                                    value={form.primaryColor}
-                                    onChange={(v) => setField('primaryColor', v)}
-                                />
-                                <ColorField
-                                    label="Secondary Color"
-                                    value={form.secondaryColor}
-                                    onChange={(v) => setField('secondaryColor', v)}
-                                />
-                            </Box>
-                            <Typography variant="caption" color="text.secondary">
-                                Primary is used for buttons and highlights. Secondary is used for the navbar and headings.
-                            </Typography>
-                        </Paper> */}
-
-                        {/* Font */}
-                        {/* <Paper sx={cardSx}>
-                            <SectionHeader
-                                icon={<TextFieldsIcon fontSize="small" />}
-                                title="Typography"
-                                subtitle="The font used across your website"
-                            />
-                            <FormControl size="small" fullWidth>
-                                <InputLabel>Font Family</InputLabel>
-                                <Select
-                                    value={form.fontFamily}
-                                    label="Font Family"
-                                    onChange={(e) => setField('fontFamily', e.target.value)}
-                                    sx={{ borderRadius: 1.5, bgcolor: '#f8f9fa' }}
-                                >
-                                    {fonts.map((f) => (
-                                        <MenuItem key={f} value={f} sx={{ fontFamily: `'${f}', sans-serif` }}>
-                                            {f}
-                                        </MenuItem>
-                                    ))}
-                                </Select>
-                            </FormControl>
-                            <Box sx={{ mt: 2, p: 2, borderRadius: 1.5, bgcolor: '#f8f9fa', fontFamily: fontStack }}>
-                                <Typography sx={{ fontFamily: 'inherit', fontWeight: 600, fontSize: 18, color: '#0f2027' }}>
-                                    The quick brown fox jumps over the lazy dog
-                                </Typography>
-                                <Typography sx={{ fontFamily: 'inherit', fontSize: 13, color: '#666', mt: 0.5 }}>
-                                    ABCDEFGHIJKLMNOPQRSTUVWXYZ 0123456789
-                                </Typography>
-                            </Box>
-                        </Paper> */}
                     </Box>
 
-                    {/* ============ RIGHT: live preview ============ */}
                     <Paper
                         sx={{
                             borderRadius: 2,
@@ -588,7 +391,6 @@ const AdminBrandingPage = () => {
                                                                         boxShadow: '0 8px 24px rgba(0,0,0,0.08)',
                                 }}
                             >
-                                {/* Browser tab */}
                                 <Box sx={{ bgcolor: '#dfe2e6', px: 1.5, pt: 1, display: 'flex', alignItems: 'flex-end', gap: 1 }}>
                                     <Box sx={{ display: 'flex', gap: 0.6, pb: 1, pr: 1 }}>
                                         {['#ff5f57', '#febc2e', '#28c840'].map((c) => (
@@ -619,7 +421,6 @@ const AdminBrandingPage = () => {
                                     </Box>
                                 </Box>
 
-                                {/* Navbar */}
                                 <Box
                                     sx={{
                                         bgcolor: primary.main,
@@ -664,7 +465,6 @@ const AdminBrandingPage = () => {
                                     </Box>
                                 </Box>
 
-                                {/* Hero */}
                                 <Box sx={{ p: 3, borderBottom: '1px solid #f0f0f0' }}>
                                     <Typography
                                         sx={{ fontWeight: 700, fontSize: 22, color: primary.main, mb: 0.5 }}
@@ -704,7 +504,6 @@ const AdminBrandingPage = () => {
                                     </Box>
                                 </Box>
 
-                                {/* Content cards */}
                                 <Box sx={{ p: 3, display: 'flex', flexDirection: 'column', gap: 1.5, bgcolor: '#fafbfc' }}>
                                     <Box
                                         sx={{

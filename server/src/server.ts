@@ -1,15 +1,17 @@
-
 import dotenv from 'dotenv';
 dotenv.config();
+process.env.TZ = 'Asia/Kolkata';
 
 import express, { Request, Response, NextFunction } from 'express';
 import cors from 'cors';
 import compression from 'compression';
 import helmet from 'helmet';
 import rateLimit, { ipKeyGenerator } from 'express-rate-limit';
+import cookieParser from 'cookie-parser';
+import jwt from 'jsonwebtoken';
 import connectDB from './config/db';
+import { hideServerErrors, rejectOperators } from './middlewares/requestSafety';
 
-// --- Route imports ---
 import authRoutes from './routes/auth/auth';
 import adminStudentRoutes from './routes/admin/admin.student';
 import adminStreamRoutes from './routes/admin/admin.stream';
@@ -42,75 +44,51 @@ import platformInvoiceRoutes from './routes/platform/invoiceRoutes';
 import adminBillingRoutes from './routes/admin/admin.billingRoutes';
 import adminSettingsRoutes from './routes/admin/admin.BrandingRoutes';
 
-// -----------------------------------------------------------------------
-// App setup
-// -----------------------------------------------------------------------
 const app = express();
 
-app.set('trust proxy', 1); // Required for rate-limiter behind Vercel's proxy
+app.set('trust proxy', 1);
 
 app.use(helmet());
 app.use(compression());
 
-// CORS — tighten origin to your actual frontend URL
-// app.use(
-//   cors({
-//     origin: process.env.CLIENT_LINK,
-//     credentials: true,
-//     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-//   })
-// );
-
-import cookieParser from 'cookie-parser';
+const ALLOWED_ORIGIN = /^(https:\/\/([a-z0-9-]+\.)?vidyorbit\.canopux\.org|https?:\/\/localhost(:\d+)?|capacitor:\/\/localhost)$/;
 
 app.use(cors({
-  origin: (origin: any, callback: any) => {
-    const allowed = /^https:\/\/([a-z0-9-]+\.)?vidyorbit\.canopux\.org$/;
-    if (!origin || allowed.test(origin) || origin.startsWith('http://localhost')) {
-      callback(null, true);
-    } else {
-      callback(new Error('Not allowed by CORS'));
-    }
-  },
+  origin: (origin, callback) => callback(null, !origin || ALLOWED_ORIGIN.test(origin)),
   credentials: true,
-  maxAge: 7200 // browsers ask again before every request without this
+  maxAge: 7200
 }));
 
 app.use(cookieParser());
-
 app.use(express.json({ limit: '1mb' }));
-app.use(express.urlencoded({ extended: true, limit: '1mb' }));
+app.use(hideServerErrors);
+app.use(rejectOperators);
 
-import { createClient } from 'redis';
-import { RedisStore } from 'rate-limit-redis';
+const signedInUser = (req: Request): string | null => {
+  const token = req.headers.authorization?.replace(/^Bearer /, '');
+  if (!token) return null;
+  try {
+    return String((jwt.verify(token, process.env.JWT_SECRET as string) as any).id);
+  } catch {
+    return null;
+  }
+};
 
-// Initialize Redis Client
-const redisClient = process.env.REDIS_URL ? createClient({ url: process.env.REDIS_URL }) : null;
-
-if (redisClient) {
-  redisClient.connect().catch(console.error);
-}
-
-// Rate limiter
 app.use(
   rateLimit({
     windowMs: 15 * 60 * 1000,
-    max: 500,
+    limit: (req: Request) => (signedInUser(req) ? 1000 : 3000),
     standardHeaders: true,
     legacyHeaders: false,
-    store: redisClient ? new RedisStore({
-      sendCommand: (...args: string[]) => redisClient.sendCommand(args),
-    }) : undefined, // Fallbacks to memory if no Redis
-    keyGenerator: (req: any) => req.organizationId ? String(req.organizationId) : ipKeyGenerator(req.ip),
-    message: { success: false, error: 'Too many requests. Please try again later.' },
+    skip: (req: Request) => req.method === 'OPTIONS',
+    keyGenerator: (req: Request) => {
+      const user = signedInUser(req);
+      return user ? `user:${user}` : ipKeyGenerator(req.ip || 'unknown');
+    },
+    message: { success: false, message: 'Too many requests. Please try again in a few minutes.' },
   })
 );
 
-// -----------------------------------------------------------------------
-// DB middleware — runs before EVERY route.
-// connectDB() is idempotent: it returns the cached connection if healthy.
-// This is the correct pattern for Vercel serverless.
-// -----------------------------------------------------------------------
 app.use(async (_req: Request, res: Response, next: NextFunction) => {
   try {
     await connectDB();
@@ -124,16 +102,12 @@ app.use(async (_req: Request, res: Response, next: NextFunction) => {
   }
 });
 
-// -----------------------------------------------------------------------
-// Routes
-// -----------------------------------------------------------------------
 app.get('/landingPage', resolveTenant, (req: Request, res: Response) => {
   landingPageController.getLandingPage(req as any, res);
 });
 
 app.use('/auth', authRoutes);
 
-// Admin
 app.use('/admin/dashboard', adminDashboardRoutes);
 app.use('/admin/studentControl', adminStudentRoutes);
 app.use('/admin/streamControl', adminStreamRoutes);
@@ -147,7 +121,6 @@ app.use('/admin/landingPage', adminLandingPageRoutes);
 app.use('/admin/marks', adminMarksRoutes);
 app.use('/admin/branding', adminSettingsRoutes);
 
-// Student
 app.use('/student/studentProfile', studentProfileRoutes);
 app.use('/student/material', studentMaterialRoutes);
 app.use('/student/notice', studentNoticeRoutes);
@@ -158,32 +131,28 @@ app.use('/admin/feeStructure', adminFeeStructureRoutes);
 app.use('/admin/fee', adminFeeRoutes);
 app.use('/student/fee', studentFeeRoutes);
 
-// Cron
 app.use('/api/cron', cronRoutes);
 
 
 
-// Platform (Canopux Admin App — admin.vidyorbit.canopux.org calls these under /platform/*.
 app.use('/platform/auth', platformAuthRoutes);
 app.use('/platform/organizations', platformOrganizationRoutes);
 app.use('/platform/plans', platformPlanRoutes);
 app.use('/platform/invoices', platformInvoiceRoutes);
 
-// Institute's own read-only view of its plan/subscription/invoice history (superadmin only).
 app.use('/admin/billing', adminBillingRoutes);
 
 
-// -----------------------------------------------------------------------
-// Global error handler
-// -----------------------------------------------------------------------
-app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
+app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
+  if (err?.status >= 400 && err.status < 500) {
+    const message = err.status === 413 ? 'This is too large to save. Use smaller images.' : 'Invalid request';
+    res.status(err.status).json({ success: false, message });
+    return;
+  }
   console.error('[App] Unhandled error:', err.message);
   res.status(500).json({ success: false, message: 'Internal server error.' });
 });
 
-// -----------------------------------------------------------------------
-// Local dev only — Vercel runs the exported app directly, not via listen()
-// -----------------------------------------------------------------------
 if (process.env.NODE_ENV !== 'production' && process.env.VERCEL !== '1') {
   const PORT = process.env.PORT || 3000;
   connectDB()

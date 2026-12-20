@@ -48,7 +48,6 @@ const AssignFeePage: React.FC = () => {
     [structures, feeStructureId]
   );
 
-  // Auto-fill the academic session once a template is picked.
   useEffect(() => {
     if (selectedStructure) setAcademicSession(selectedStructure.academicSession);
   }, [selectedStructure]);

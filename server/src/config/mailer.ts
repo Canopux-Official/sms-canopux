@@ -1,9 +1,3 @@
-// server/src/config/mailer.ts
-//
-// The one place that sends email: login codes, and new institute login details.
-// Set MAIL_USER and MAIL_PASS to the mailbox to send from. The mail server is worked out from the
-// address (Gmail, otherwise Hostinger, where canopux.org mail lives); MAIL_HOST overrides it.
-// To send from an alias of that mailbox, put the alias in MAIL_FROM: an alias cannot log in itself.
 import nodemailer, { SendMailOptions, Transporter } from 'nodemailer';
 
 let transporter: Transporter | null = null;
@@ -27,7 +21,6 @@ export function getTransporter(): Transporter {
   return transporter;
 }
 
-/** The sender shown to people. */
 export const mailFrom = (name: string) => ({ name, address: process.env.MAIL_FROM?.trim() || mailUser() });
 
 export const sendMail = (options: SendMailOptions) => getTransporter().sendMail(options);

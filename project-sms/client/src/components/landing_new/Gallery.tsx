@@ -16,15 +16,10 @@ interface GalleryProps {
     orgName?: string
 }
 
-/**
- * Size of each photo as [columns, rows], so that any number of photos fills the block with no gaps.
- * Three columns: one big photo with two beside it, then a row of three, and again.
- * Two columns (phones): a wide first photo, then pairs.
- */
 function tileSize(i: number, total: number, columns: 2 | 3): [number, number] {
     if (columns === 2) return i === 0 || (i === total - 1 && total % 2 === 0) ? [2, 1] : [1, 1]
     const place = i % 6
-    const left = total - (i - place) // photos in this group of six, counted from its first
+    const left = total - (i - place)
     if (left === 1) return [3, 2]
     if (left === 2) return place === 0 ? [2, 1] : [1, 1]
     if (place === 0) return [2, 2]
@@ -51,7 +46,6 @@ export default function Gallery({ data, orgName }: GalleryProps) {
         setLightboxIdx(lightboxIdx === data.length - 1 ? 0 : lightboxIdx + 1)
     }
 
-    // Swipe support for mobile lightbox
     const handleTouchStart = (e: React.TouchEvent) => {
         touchStartX.current = e.touches[0].clientX
     }
@@ -97,7 +91,6 @@ export default function Gallery({ data, orgName }: GalleryProps) {
                         borderRadius: { xs: '12px', sm: '20px' },
                         overflow: 'hidden',
                         boxShadow: '0 40px 100px rgba(0,0,0,0.7)',
-                        // Full screen feel on mobile
                         m: { xs: 1, sm: 4 },
                         maxWidth: { xs: 'calc(100vw - 16px)', sm: '90vw' },
                         maxHeight: { xs: 'calc(100vh - 16px)', sm: '90vh' },
@@ -111,7 +104,6 @@ export default function Gallery({ data, orgName }: GalleryProps) {
                         onTouchStart={handleTouchStart}
                         onTouchEnd={handleTouchEnd}
                     >
-                        {/* Main image */}
                         <Box
                             component="img"
                             src={data[lightboxIdx].url}
@@ -127,7 +119,6 @@ export default function Gallery({ data, orgName }: GalleryProps) {
                             }}
                         />
 
-                        {/* Close */}
                         <IconButton
                             aria-label="Close photo"
                             onClick={() => setLightboxIdx(null)}
@@ -143,10 +134,8 @@ export default function Gallery({ data, orgName }: GalleryProps) {
                             <CloseIcon sx={{ fontSize: { xs: 18, sm: 20 } }} />
                         </IconButton>
 
-                        {/* Prev/Next — always visible on mobile as bottom bar */}
                         {data.length > 1 && (
                             <>
-                                {/* Desktop arrow buttons */}
                                 <IconButton
                                     aria-label="Previous photo"
                                     onClick={handlePrev}
@@ -178,7 +167,6 @@ export default function Gallery({ data, orgName }: GalleryProps) {
                                     <ArrowForwardIosIcon fontSize="small" />
                                 </IconButton>
 
-                                {/* Mobile bottom nav bar */}
                                 <Box sx={{
                                     display: { xs: 'flex', sm: 'none' },
                                     alignItems: 'center',
@@ -202,7 +190,6 @@ export default function Gallery({ data, orgName }: GalleryProps) {
                             </>
                         )}
 
-                        {/* Desktop counter */}
                         {data.length > 1 && (
                             <Box sx={{
                                 display: { xs: 'none', sm: 'block' },

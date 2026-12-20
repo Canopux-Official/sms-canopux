@@ -11,52 +11,51 @@ export interface OrganizationInfo {
 
 export interface ValidateTokenResult {
   isValid: boolean;
+  offline?: boolean;
   role?: string;
   user?: { permissions?: Record<string, boolean>;[key: string]: unknown };
   organization?: OrganizationInfo | null;
 }
 
-// Globally ensure cookies are sent
 axios.defaults.withCredentials = true;
 
-// --- Token Refresh Interceptor ---
+const AUTH_ROUTES = ['/auth/refresh', '/auth/getLoggedInUser', '/auth/verifyOtp', '/auth/resendOtp', '/auth/logout'];
+
+let refreshing: Promise<string> | null = null;
+
+const refreshAuthToken = () => {
+  refreshing ??= axios
+    .post(`${import.meta.env.VITE_SERVER_LINK}/auth/refresh`, {})
+    .then(({ data }) => {
+      window.localStorage.setItem('authToken', data.authToken);
+      return data.authToken as string;
+    })
+    .catch((error) => {
+      if ([401, 403].includes(error.response?.status)) window.localStorage.removeItem('authToken');
+      throw error;
+    })
+    .finally(() => {
+      refreshing = null;
+    });
+  return refreshing;
+};
+
 axios.interceptors.response.use(
   (response) => response,
   async (error) => {
-    const originalRequest = error.config;
-    if (error.response && (error.response.status === 401 || error.response.status === 403) && !originalRequest._retry) {
-      // Prevent infinite loops and don't try to refresh on login/OTP routes
-      if (
-        originalRequest.url.includes('/auth/refresh') ||
-        originalRequest.url.includes('/auth/getLoggedInUser') ||
-        originalRequest.url.includes('/auth/verifyOtp') ||
-        originalRequest.url.includes('/auth/resendOtp')
-      ) {
-        return Promise.reject(error);
-      }
+    const request = error.config;
+    const canRefresh =
+      error.response?.status === 401 &&
+      request &&
+      !request._retry &&
+      !AUTH_ROUTES.some((route) => request.url?.includes(route));
+    if (!canRefresh) return Promise.reject(error);
 
-      originalRequest._retry = true;
-      try {
-        // Attempt to get a new access token
-        const rs = await axios.post(`${import.meta.env.VITE_SERVER_LINK}/auth/refresh`, {}, { withCredentials: true });
-        const { authToken } = rs.data;
-        if (authToken) {
-          window.localStorage.setItem('authToken', authToken);
-          // Re-attempt the original request with the new token
-          originalRequest.headers['Authorization'] = `Bearer ${authToken}`;
-          return axios(originalRequest);
-        }
-      } catch (_error) {
-        // If refresh fails, clear token to force a re-login
-        window.localStorage.removeItem('authToken');
-        return Promise.reject(_error);
-      }
-    }
-    return Promise.reject(error);
+    request._retry = true;
+    request.headers['Authorization'] = `Bearer ${await refreshAuthToken()}`;
+    return axios(request);
   }
 );
-
-// --- Type Definitions ---
 
 interface LoginPayload {
   name?: string;
@@ -96,10 +95,6 @@ interface ApiResponse<T = unknown> {
   pagination?: any;
 }
 
-// --- Helper Functions ---
-
-// --- API Functions ---
-
 export async function getLoggedInUser(formData: LoginPayload): Promise<ApiResponse> {
   try {
     const config: AxiosRequestConfig = {
@@ -115,13 +110,7 @@ export async function getLoggedInUser(formData: LoginPayload): Promise<ApiRespon
       if (response.data.authToken) {
         window.localStorage.setItem("authToken", response.data.authToken);
       } else {
-        // Store email temporarily for OTP flow
-        console.log("Storing email for OTP flow:", response);
         window.localStorage.setItem("authEmail", response.data.email);
-        window.localStorage.setItem("authName", response.data.name);
-        window.localStorage.setItem("authDob", response.data.dob);
-        window.localStorage.setItem("authCurrentClass", response.data.currentClass);
-        window.localStorage.setItem("authPhoneNumber", response.data.phoneNumber);
       }
       return {
         success: true,
@@ -191,12 +180,7 @@ export async function verifyOtp(payload: VerifyOtpPayload): Promise<ApiResponse>
     if (response.status === 201 || response.status === 200) {
       if (response.data.authToken) {
         window.localStorage.setItem("authToken", response.data.authToken);
-        // Clean up temp email
         window.localStorage.removeItem("authEmail");
-        window.localStorage.removeItem("authName");
-        window.localStorage.removeItem("authDob");
-        window.localStorage.removeItem("authCurrentClass");
-        window.localStorage.removeItem("authPhoneNumber");
       }
       return {
         success: true,
@@ -235,8 +219,9 @@ export async function validateToken(): Promise<ValidateTokenResult> {
       };
     }
     return { isValid: false };
-  } catch {
-    return { isValid: false };
+  } catch (error) {
+    const status = (error as AxiosError).response?.status;
+    return { isValid: false, offline: !status || status >= 500 || status === 429 };
   }
 }
 
@@ -248,22 +233,6 @@ export async function logoutUser(): Promise<void> {
   }
 }
 
-export async function getAdminProfile(): Promise<ApiResponse> {
-  try {
-    const config: AxiosRequestConfig = {
-      method: "get",
-      url: `${import.meta.env.VITE_SERVER_LINK}/admin/dashboard/me`,
-      headers: getAuthHeaders()
-    };
-    const response = await axios(config);
-    if (response.status === 200 && response.data.success) {
-      return { success: true, admin: response.data.admin };
-    }
-    return { success: false, message: "Failed to fetch admin profile" };
-  } catch {
-    return { success: false, message: "Network error" };
-  }
-}
 export interface GetStudentsParams {
   page?: number;
   limit?: number;
@@ -271,7 +240,7 @@ export interface GetStudentsParams {
   currentClass?: string;
   stream?: string;
   targetExams?: string[];
-  isActive?: string; // 'true', 'false', or ''
+  isActive?: string;
 }
 
 export async function getStudents(params?: GetStudentsParams): Promise<ApiResponse> {
@@ -302,7 +271,6 @@ export async function getStudents(params?: GetStudentsParams): Promise<ApiRespon
       headers: getAuthHeaders()
     };
     const response = await axios(config);
-    // console.log("getStudents response:", response);
     if (response.status === 200) {
       return {
         success: true,
@@ -440,22 +408,16 @@ async function crudRequest(method: 'get' | 'post' | 'put' | 'delete', endpoint: 
   }
 }
 
-// --- STREAMS ---
 export const getStreams = () => crudRequest('get', '/admin/streamControl/all');
 export const getActiveStreams = () => crudRequest('get', '/admin/streamControl/getActiveStreams');
 export const addStream = (data: unknown) => crudRequest('post', '/admin/streamControl/add', data);
 export const updateStream = (id: string, data: unknown) => crudRequest('put', `/admin/streamControl/update/${id}`, data);
 export const deleteStream = (id: string) => crudRequest('delete', `/admin/streamControl/delete/${id}`);
-// --- TARGET EXAMS ---
 export const getTargetExams = () => crudRequest('get', '/admin/targetExamControl/all');
 export const addTargetExam = (data: unknown) => crudRequest('post', '/admin/targetExamControl/add', data);
 export const updateTargetExam = (id: string, data: unknown) => crudRequest('put', `/admin/targetExamControl/update/${id}`, data);
 export const deleteTargetExam = (id: string) => crudRequest('delete', `/admin/targetExamControl/delete/${id}`);
 export const getActiveTargetExams = () => crudRequest('get', '/admin/targetExamControl/getActiveTargetExams');
-// --- SUBJECTS ---
-// Overwriting getSubjects to match the specific controller response structure if needed, 
-// or you can use the generic one if your controller returns pure array.
-// The current controller returns { subjects: [] }, so we might need to unwrap it in the component or here.
 export const getAllSubjects = () => crudRequest('get', '/admin/subjectControl/all');
 export const addSubject = (data: unknown) => crudRequest('post', '/admin/subjectControl/add', data);
 export const updateSubject = (id: string, data: unknown) => crudRequest('put', `/admin/subjectControl/update/${id}`, data);
@@ -466,7 +428,7 @@ export async function changePassword(passwordData: { current: string, new: strin
   try {
     const config: AxiosRequestConfig = {
       method: "post",
-      url: `${import.meta.env.VITE_SERVER_LINK}/auth/changePassword`, // You need to create this route in backend
+      url: `${import.meta.env.VITE_SERVER_LINK}/auth/changePassword`,
       data: passwordData,
       headers: getAuthHeaders()
     };
@@ -496,7 +458,6 @@ export async function getAdminDashboardDetails() {
   }
 }
 
-// --- SUPER ADMIN: ADMIN ACCESS CONTROL ---
 export async function getAllAdmins(): Promise<ApiResponse> {
   try {
     const config: AxiosRequestConfig = {
@@ -580,8 +541,6 @@ export async function deleteAdmin(id: string): Promise<ApiResponse> {
   }
 }
 
-// --- STUDENT SPECIFIC APIs ---
-
 export async function getStudentProfile(): Promise<ApiResponse> {
   try {
     const config: AxiosRequestConfig = {
@@ -590,7 +549,6 @@ export async function getStudentProfile(): Promise<ApiResponse> {
       headers: getAuthHeaders()
     };
     const response = await axios(config);
-    // console.log(response)
     return { success: true, data: response.data, status: response.status };
   } catch (error) {
     const axiosError = error as AxiosError;
@@ -615,7 +573,6 @@ export async function getStudentNotices(): Promise<ApiResponse> {
   }
 };
 
-// --- LANDING PAGE APIs ---
 export const getLandingPage = () => crudRequest('get', '/landingPage');
 export const updateLandingPage = (data: unknown) => crudRequest('post', '/admin/landingPage/update', data);
 
@@ -624,8 +581,6 @@ export const updateLandingPage = (data: unknown) => crudRequest('post', '/admin/
 
 
 
-
-// --- BILLING APIs (superadmin only — see server/src/controllers/billingController.ts) ---
 
 export interface BillingSubscription {
   id: string;
@@ -711,7 +666,6 @@ export async function getMyInvoices(): Promise<ApiResponse<BillingInvoice[]>> {
   }
 }
 
-/** Downloads an invoice PDF and triggers a browser save — a plain <a href> can't carry the auth header. */
 export async function downloadMyInvoicePdf(id: string, filename: string): Promise<ApiResponse<null>> {
   try {
     const response = await axios({
@@ -735,7 +689,6 @@ export async function downloadMyInvoicePdf(id: string, filename: string): Promis
   }
 }
 
-// --- FEES ---
 export const getFeeStructures = () => crudRequest('get', '/admin/feeStructure/all');
 export const getActiveFeeStructures = () => crudRequest('get', '/admin/feeStructure/getActive');
 export const addFeeStructure = (data: unknown) => crudRequest('post', '/admin/feeStructure/add', data);

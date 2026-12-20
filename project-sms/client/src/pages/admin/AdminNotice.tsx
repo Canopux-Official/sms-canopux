@@ -55,7 +55,6 @@ const AdminNoticePage = () => {
     severity: 'success' as 'success' | 'error',
   });
 
-  // Queries
   const { data: noticesResponse, isLoading: loadingNotices } = useQuery({
     queryKey: ['notices'],
     queryFn: () => noticeService.getAllNotices()
@@ -80,7 +79,6 @@ const AdminNoticePage = () => {
   const filteredNotices = useMemo(() => {
     let filtered = notices;
 
-    // Search filter
     if (searchQuery.trim()) {
       const query = searchQuery.toLowerCase();
       filtered = filtered.filter((notice) =>
@@ -92,24 +90,20 @@ const AdminNoticePage = () => {
       );
     }
 
-    // Tag filter
     if (filterTag !== 'All') {
       filtered = filtered.filter((notice) => notice.tag === filterTag);
     }
 
-    // Class Type filter
     if (filterClassType !== 'All') {
       filtered = filtered.filter((notice) => notice.classType === filterClassType);
     }
 
-    // Stream filter
     if (filterStream !== 'All') {
       filtered = filtered.filter((notice) =>
         notice.streams?.some(stream => stream.name === filterStream)
       );
     }
 
-    // Target Exam filter
     if (filterTargetExam !== 'All') {
       filtered = filtered.filter((notice) =>
         notice.targetExams?.some(exam => exam.name === filterTargetExam)
@@ -119,7 +113,6 @@ const AdminNoticePage = () => {
     return filtered;
   }, [notices, searchQuery, filterTag, filterClassType, filterStream, filterTargetExam]);
 
-  // Reset page when filters change
   useMemo(() => setPage(0), [searchQuery, filterTag, filterClassType, filterStream, filterTargetExam]);
 
   const showSnackbar = (message: string, severity: 'success' | 'error') => {
@@ -202,14 +195,12 @@ const AdminNoticePage = () => {
     return colors[tag?.toLowerCase()] || 'default';
   };
 
-  // Get unique tags and class types for filters
   const uniqueTags = Array.from(new Set(notices.map(n => n.tag).filter(Boolean)));
   const uniqueClassTypes = ['9', '10', '11', '12', 'Dropper 1', 'Dropper 2'];
 
   return (
     <Box sx={{ minHeight: '100vh' }}>
       <Container maxWidth={false} disableGutters>
-        {/* Header */}
         <Box sx={{ mb: 3 }}>
           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
             <Box>
@@ -236,10 +227,8 @@ const AdminNoticePage = () => {
           </Box>
         </Box>
 
-        {/* Search and Filters */}
         <Paper sx={{ p: 2.5, mb: 3, borderRadius: 2, boxShadow: '0 1px 3px rgba(0,0,0,0.08)' }}>
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-            {/* Search - full width on all screens */}
             <TextField
               placeholder="Search heading, description, tag..."
               value={searchQuery}
@@ -261,14 +250,13 @@ const AdminNoticePage = () => {
               size="small"
             />
 
-            {/* Filters row - wraps on mobile */}
             <Box
               sx={{
                 display: 'grid',
                 gridTemplateColumns: {
-                  xs: '1fr 1fr',        // 2 columns on mobile
-                  sm: 'repeat(4, 1fr)', // 4 columns on tablet
-                  md: 'repeat(4, 1fr) auto', // 4 + clear button on desktop
+                  xs: '1fr 1fr',
+                  sm: 'repeat(4, 1fr)',
+                  md: 'repeat(4, 1fr) auto',
                 },
                 gap: 1.5,
                 alignItems: 'center',
@@ -334,7 +322,6 @@ const AdminNoticePage = () => {
                 </Select>
               </FormControl>
 
-              {/* Clear button - spans full width on mobile, auto on desktop */}
               <Box
                 sx={{
                   gridColumn: { xs: '1 / -1', md: 'auto' },
@@ -365,13 +352,11 @@ const AdminNoticePage = () => {
             </Box>
           </Box>
 
-          {/* Results count */}
           <Typography variant="body2" color="text.secondary" sx={{ mt: 2 }}>
             Showing {filteredNotices.length} of {notices.length} notices
           </Typography>
         </Paper>
 
-        {/* Main Table */}
         {loading ? (
           <Box sx={{ display: 'flex', justifyContent: 'center', py: 8 }}>
             <CircularProgress size={50} sx={{ color: '#0f2027' }} />

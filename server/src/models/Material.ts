@@ -12,7 +12,7 @@ export interface IReferenceDetail {
 }
 
 export interface IPathItem {
-  id: string;  // Changed from ObjectId to string
+  id: string;
   heading: string;
 }
 
@@ -26,10 +26,9 @@ export interface IMaterial extends Document {
   tags: string[];
   path: IPathItem[];
 
-  // Access Control
   classType: '9' | '10' | '11' | '12' | 'dropper-1' | 'dropper-2' | '';
-  targetExam: mongoose.Types.ObjectId; // Reference
-  stream: mongoose.Types.ObjectId;    // Reference
+  targetExam: mongoose.Types.ObjectId;
+  stream: mongoose.Types.ObjectId;
   subject?: mongoose.Types.ObjectId;
 
   lastDate?: Date;
@@ -59,11 +58,10 @@ const MaterialSchema: Schema = new Schema({
   type: { type: String, default: 'folder' },
   tags: { type: [String], default: [], required: false },
   path: [{
-    id: { type: String, required: true },      // STRING, not ObjectId
+    id: { type: String, required: true },
     heading: { type: String, required: false }
   }],
 
-  // Access Control
   stream: {
     type: Schema.Types.ObjectId,
     ref: 'Stream',
@@ -109,5 +107,10 @@ const MaterialSchema: Schema = new Schema({
     default: null
   }
 }, { timestamps: true });
+
+MaterialSchema.index({ organizationId: 1, parentId: 1, createdAt: -1 });
+MaterialSchema.index({ organizationId: 1, 'path.id': 1 });
+MaterialSchema.index({ organizationId: 1, classType: 1, targetExam: 1, type: 1, updatedAt: -1 });
+MaterialSchema.index({ isActive: 1, inactiveSince: 1 });
 
 export default mongoose.model<IMaterial>('Material', MaterialSchema);

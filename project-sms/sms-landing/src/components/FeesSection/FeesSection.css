@@ -4,7 +4,6 @@
 .fees-list li::marker { color: var(--board); }
 .fees-limit { max-width: 52ch; margin-top: 1.75rem; font-weight: 600; }
 
-/* Account-book red along the bound edge. */
 .ledger { border: 1px solid var(--rule); border-left: 14px solid var(--pen-red); border-radius: 4px; background: var(--chalk); font-variant-numeric: tabular-nums; }
 .ledger-head { padding: 1.4rem 1.6rem 0.9rem; }
 .ledger-head p { color: var(--ink-soft); }

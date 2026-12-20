@@ -19,12 +19,10 @@ import SearchIcon from '@mui/icons-material/Search';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline';
 
-// API
 import {
   getStudents, updateStudent, getStreams, getTargetExams, getAllSubjects
 } from '../../api/apiFunctions';
 
-// --- Types ---
 type PromotionStatus = 'Promote' | 'ToDropper' | 'Retain' | 'Discontinue';
 
 interface IStudentSessionUI {
@@ -42,9 +40,6 @@ interface IStudentSessionUI {
   nextStream?: string;
 }
 
-// --- Logic Helpers ---
-
-// Validates format "YYYY-YYYY" and logic (End = Start + 1)
 const validateSessionString = (session: string): { isValid: boolean; error?: string } => {
   const regex = /^\d{4}-\d{4}$/;
   if (!regex.test(session)) {
@@ -64,19 +59,16 @@ const validateSessionString = (session: string): { isValid: boolean; error?: str
   return { isValid: true };
 };
 
-// Calculates the next class based on current class and action
 const calculateNextClass = (currentClass: string, action: PromotionStatus): string => {
   if (action === 'Retain') return currentClass;
   if (action === 'Discontinue') return 'Inactive';
 
-  // Logic for taking a drop
   if (action === 'ToDropper') {
     if (currentClass === '12') return 'dropper-1';
     if (currentClass === 'dropper-1') return 'dropper-2';
-    return currentClass; // Fallback
+    return currentClass;
   }
 
-  // Logic for Promotion
   switch (currentClass) {
     case '9': return '10';
     case '10': return '11';
@@ -96,37 +88,30 @@ const getNextAcademicSession = (currentSession: string) => {
 };
 
 const SessionPage: React.FC = () => {
-  // --- State ---
   const [fromSession, setFromSession] = useState(getCurrentAcademicSession());
   const [toSession, setToSession] = useState(getNextAcademicSession(getCurrentAcademicSession()));
 
-  // Validation State for UI feedback
   const [sessionErrors, setSessionErrors] = useState<{ from?: string; to?: string }>({});
 
   const [targetBatchClass, setTargetBatchClass] = useState('11');
 
-  // Data
   const [allStudents, setAllStudents] = useState<IStudentSessionUI[]>([]);
   const [filteredStudents, setFilteredStudents] = useState<IStudentSessionUI[]>([]);
   const [loading, setLoading] = useState(false);
   const [processing, setProcessing] = useState(false);
   const [progress, setProgress] = useState(0);
 
-  // Dropdown Options
   const [streamOptions, setStreamOptions] = useState<string[]>([]);
   const [examOptions, setExamOptions] = useState<string[]>([]);
   const [subjectOptions, setSubjectOptions] = useState<string[]>([]);
 
-  // Selection & Filters
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('All');
 
-  // Pagination
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(10);
 
-  // Customization Dialog
   const [openCustomize, setOpenCustomize] = useState(false);
   const [customizingId, setCustomizingId] = useState<string | null>(null);
   const [tempProfile, setTempProfile] = useState({
@@ -137,9 +122,7 @@ const SessionPage: React.FC = () => {
 
   const canMoveToDropper = ['12', 'dropper-1'].includes(targetBatchClass);
 
-  // --- Validation Effects ---
   useEffect(() => {
-    // Real-time validation for UI feedback
     const fromCheck = validateSessionString(fromSession);
     const toCheck = validateSessionString(toSession);
 
@@ -149,7 +132,6 @@ const SessionPage: React.FC = () => {
     });
   }, [fromSession, toSession]);
 
-  // --- Data Fetching ---
   const fetchInitialData = useCallback(async () => {
     setLoading(true);
     try {
@@ -171,7 +153,6 @@ const SessionPage: React.FC = () => {
           stream: s.stream?.name || '',
           targetExams: s.targetExams?.map((t: any) => t.name) || [],
           enrolledSubjects: s.enrolledSubjects?.map((sub: any) => sub.name) || [],
-          // Defaults
           nextAction: 'Promote',
           nextClass: calculateNextClass(s.currentClass, 'Promote'),
           nextStream: s.stream?.name || ''
@@ -196,7 +177,6 @@ const SessionPage: React.FC = () => {
     }
   }, []);
 
-  // --- Effects ---
   useEffect(() => {
     fetchInitialData();
   }, [fetchInitialData]);
@@ -226,7 +206,6 @@ const SessionPage: React.FC = () => {
     filterData();
   }, [allStudents, targetBatchClass, fromSession, searchTerm, statusFilter]);
 
-  // --- Handlers ---
   const handleActionChange = (id: string, newAction: PromotionStatus) => {
     setAllStudents(prev => prev.map(s => {
       if (s._id === id) {
@@ -286,7 +265,6 @@ const SessionPage: React.FC = () => {
     setOpenCustomize(false);
   };
 
-  // --- COMMIT & VALIDATION ---
   const handleCommit = async () => {
     const fromCheck = validateSessionString(fromSession);
     const toCheck = validateSessionString(toSession);
@@ -378,7 +356,6 @@ const SessionPage: React.FC = () => {
         <PageTitle title="Session Manager" subtitle="Upgrade batches and roll over academic sessions." />
       </Box>
 
-      {/* 1. Control Panel */}
       <Paper elevation={0} sx={{ p: 2, mb: 3, border: '1px solid #e0e0e0', borderRadius: 2 }}>
         <Stack direction={{ xs: 'column', md: 'row' }} spacing={3} alignItems={{ xs: 'stretch', md: 'flex-start' }}>
 
@@ -425,7 +402,6 @@ const SessionPage: React.FC = () => {
         </Stack>
       </Paper>
 
-      {/* 2. Actions & Filters */}
       <Stack
         direction={{ xs: 'column', lg: 'row' }}
         justifyContent="space-between"
@@ -482,7 +458,6 @@ const SessionPage: React.FC = () => {
         </Box>
       )}
 
-      {/* 3. Main Table & Pagination Wrapper */}
       <Paper
         elevation={0}
         sx={{
@@ -496,7 +471,6 @@ const SessionPage: React.FC = () => {
         }}
       >
         <TableContainer sx={{ flexGrow: 1, overflowX: 'auto' }}>
-          {/* minWidth strictly goes on the Table to force horizontal scroll within the container */}
           <Table stickyHeader size="small" sx={{ minWidth: 800 }}>
             <TableHead sx={{ '& th': { bgcolor: '#f8fafc', fontWeight: 700 } }}>
               <TableRow>
@@ -608,7 +582,6 @@ const SessionPage: React.FC = () => {
         />
       </Paper>
 
-      {/* Dialog remains unchanged */}
       <Dialog open={openCustomize} onClose={() => setOpenCustomize(false)} fullWidth maxWidth="sm">
         <DialogTitle sx={{ bgcolor: '#f8fafc', borderBottom: '1px solid #e0e0e0' }}>
           Configuring for Next Session ({toSession})

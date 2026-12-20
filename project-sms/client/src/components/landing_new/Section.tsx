@@ -2,7 +2,6 @@ import type { ReactNode } from 'react'
 import { Box, Container, Typography } from '@mui/material'
 import { INK } from './site'
 
-/** The heading style shared by every section. */
 export function SectionHeading({ title, text, children }: { title: string; text?: string; children?: ReactNode }) {
   return (
     <Box sx={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 3, mb: { xs: 4, md: 6 } }}>

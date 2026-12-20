@@ -1,7 +1,3 @@
-// server/src/services/billingService.ts
-//
-// Database-backed billing logic shared by the platform-admin controllers and the institute's
-// own read-only billing endpoints. Pure math lives in utils/billing.ts.
 import { SUPPORT_EMAIL, SUPPORT_PHONE } from '../utils/support';
 import mongoose from 'mongoose';
 import Counter from '../models/Counter';
@@ -28,7 +24,6 @@ import {
     syncInvoicePaymentState,
 } from '../utils/billing';
 
-/** Thrown for problems the caller caused (bad input) so controllers can answer with a clean 4xx. */
 export class BillingError extends Error {
     status: number;
     constructor(message: string, status = 400) {
@@ -38,16 +33,12 @@ export class BillingError extends Error {
     }
 }
 
-// ---------------------------------------------------------------------------
-// Seller (Canopux) defaults + billed-to (institute) defaults
-// ---------------------------------------------------------------------------
 export const getSellerDefaults = () => ({
     name: process.env.INVOICE_SELLER_NAME || 'Canopux',
     address: process.env.INVOICE_SELLER_ADDRESS || '',
     email: process.env.INVOICE_SELLER_EMAIL || SUPPORT_EMAIL,
     phone: process.env.INVOICE_SELLER_PHONE || SUPPORT_PHONE,
     gstin: process.env.INVOICE_SELLER_GSTIN || '',
-    // In a .env file a multi-line value is written with literal \n sequences.
     paymentInstructions: (process.env.INVOICE_PAYMENT_DETAILS || '').replace(/\\n/g, '\n'),
 });
 
@@ -65,22 +56,16 @@ export const partyFromOrganization = (org: any) => {
     };
 };
 
-// ---------------------------------------------------------------------------
-// Invoice numbering: INV-<year>-<0001...>, one atomic counter per year
-// ---------------------------------------------------------------------------
 export const nextInvoiceNumber = async (date: Date = new Date()): Promise<string> => {
     const year = date.getUTCFullYear();
     const counter: any = await Counter.findOneAndUpdate(
         { _id: `invoice-${year}` },
         { $inc: { sequence_value: 1 } },
-        { new: true, upsert: true }
+        { returnDocument: 'after', upsert: true }
     );
     return `INV-${year}-${String(counter.sequence_value).padStart(4, '0')}`;
 };
 
-// ---------------------------------------------------------------------------
-// Serializers (plain JSON for the API; `id` instead of `_id`)
-// ---------------------------------------------------------------------------
 export const serializePlan = (plan: any, organizationsCount?: number) => {
     const p = normalizePlan(plan);
     return {
@@ -110,8 +95,6 @@ export const serializeSubscription = (sub: any, now: Date = new Date()) => {
         planDescription: snap.description || '',
         maxStudents: snap.maxStudents === undefined ? null : snap.maxStudents,
         durationDays: snap.durationDays,
-        // Purchases made before the one-time + maintenance model carry no breakdown: show their whole
-        // amount as the one-time fee and no maintenance.
         oneTimePrice: snap.oneTimePrice ?? pricing.subtotal ?? 0,
         monthlyMaintenance: snap.monthlyMaintenance ?? 0,
         maintenanceMonths: snap.maintenanceMonths ?? 0,
@@ -200,9 +183,6 @@ export const serializeInvoice = (inv: any) => ({
     updatedAt: inv.updatedAt,
 });
 
-// ---------------------------------------------------------------------------
-// Invoice creation
-// ---------------------------------------------------------------------------
 export interface CreateInvoiceParams {
     organization: any;
     subscriptionId?: mongoose.Types.ObjectId;
@@ -215,7 +195,6 @@ export interface CreateInvoiceParams {
     createdBy?: string;
     notes?: string;
     now?: Date;
-    /** Defaults to 'draft'. Scheduled plan charges are created already 'issued'. */
     status?: 'draft' | 'issued';
     dueDate?: Date;
     installment?: { kind: 'one_time' | 'maintenance'; sequence: number; label: string };
@@ -253,23 +232,19 @@ export const createInvoiceDocument = async (p: CreateInvoiceParams): Promise<any
     });
 };
 
-// ---------------------------------------------------------------------------
-// Assign a plan to an organization (creates Subscription [+ draft Invoice], updates Organization)
-// ---------------------------------------------------------------------------
 export interface AssignPlanOptions {
-    organization: any; // mongoose doc
-    plan: any; // mongoose doc or lean object
+    organization: any;
+    plan: any;
     startDate?: Date;
     durationDays?: number;
-    maxStudents?: number | null; // null = unlimited; undefined = use the plan's value
-    oneTimePrice?: number; // explicit custom one-time fee for this purchase
-    monthlyMaintenance?: number; // explicit custom monthly maintenance for this purchase
+    maxStudents?: number | null;
+    oneTimePrice?: number;
+    monthlyMaintenance?: number;
     discountPercent?: number;
     taxPercent?: number;
     notes?: string;
-    /** Add the days still left on the current subscription on top of the new period. */
     carryOverRemainingDays?: boolean;
-    createInvoice?: boolean; // default true
+    createInvoice?: boolean;
     createdBy?: string;
     now?: Date;
 }
@@ -279,7 +254,6 @@ export const assignPlanToOrganization = async (o: AssignPlanOptions) => {
     const org = o.organization;
     const plan = normalizePlan(o.plan);
 
-    // ---- validation (caller-caused problems => BillingError 400) ----
     if (o.durationDays !== undefined && (!Number.isInteger(o.durationDays) || o.durationDays < 1 || o.durationDays > 3650)) {
         throw new BillingError('Duration must be a whole number of days between 1 and 3650');
     }
@@ -307,7 +281,6 @@ export const assignPlanToOrganization = async (o: AssignPlanOptions) => {
         monthlyMaintenance: o.monthlyMaintenance,
     });
 
-    // ---- previous subscription(s) ----
     const previousActives: any[] = await Subscription.find({ organizationId: org._id, status: 'active' });
     let carryDays = 0;
     if (o.carryOverRemainingDays && previousActives.length) {
@@ -321,7 +294,6 @@ export const assignPlanToOrganization = async (o: AssignPlanOptions) => {
     const taxPercent = o.taxPercent ?? 0;
     const limitText = priceInfo.maxStudents === null ? 'unlimited students' : `up to ${priceInfo.maxStudents} students`;
 
-    // ---- billing schedule: one-time fee (due on the start date) + one charge per month, billed in advance ----
     const scheduleLines =
         o.createInvoice === false
             ? []
@@ -342,7 +314,6 @@ export const assignPlanToOrganization = async (o: AssignPlanOptions) => {
     const sumOf = (pick: (t: (typeof lineTotals)[number]) => number) => roundMoney(lineTotals.reduce((a, t) => a + pick(t), 0));
     const newBilledTotal = sumOf((t) => t.total);
 
-    // The subscription's own price is the sum of its invoices, so the two can never drift apart.
     const pricing =
         scheduleLines.length > 0
             ? {
@@ -355,15 +326,10 @@ export const assignPlanToOrganization = async (o: AssignPlanOptions) => {
             }
             : computePricing(priceInfo.subtotal, discountPercent, taxPercent);
 
-    // ---- changing plan midway: what happens to the OLD plan's charges ----
-    // Charges due BEFORE the switch date stay exactly as they are (paid, or still owed under the old plan).
-    // Charges due on/after the switch date were never earned under the old plan:
-    //   - unpaid ones are voided
-    //   - ones the institute already paid in advance are voided and their money is carried onto the new plan.
     const futureOld: any[] = previousActives.length
         ? await Invoice.find({
             subscriptionId: { $in: previousActives.map((s) => s._id) },
-            'installment.kind': { $exists: true }, // only scheduled charges; manual / legacy invoices are never touched
+            'installment.kind': { $exists: true },
             status: { $in: ['draft', 'issued', 'paid'] },
             dueDate: { $gte: start },
         })
@@ -373,7 +339,6 @@ export const assignPlanToOrganization = async (o: AssignPlanOptions) => {
         .sort((a, b) => new Date(a.dueDate).getTime() - new Date(b.dueDate).getTime());
     const unpaidOld = futureOld.filter((i) => invoiceAmountPaid(i) <= PAYMENT_EPSILON);
 
-    // Prepaid money can only move if there are new charges to put it on; otherwise leave those invoices alone.
     const canCarryCredit = scheduleLines.length > 0;
     const creditToCarry = canCarryCredit ? roundMoney(prepaidOld.reduce((a, i) => a + invoiceAmountPaid(i), 0)) : 0;
     if (creditToCarry > newBilledTotal + PAYMENT_EPSILON) {
@@ -444,7 +409,6 @@ export const assignPlanToOrganization = async (o: AssignPlanOptions) => {
             invoiceId: createdInvoices.length ? createdInvoices[0]._id : undefined,
         });
 
-        // Supersede whatever was active before: its period now ends where the new one starts.
         for (const prev of previousActives) {
             backups.push({ doc: prev, status: prev.status, endDate: prev.endDate });
             const truncated = Math.max(new Date(prev.startDate).getTime(), Math.min(new Date(prev.endDate).getTime(), start.getTime()));
@@ -459,12 +423,9 @@ export const assignPlanToOrganization = async (o: AssignPlanOptions) => {
             currentPeriodEnd: endDate,
             subscriptionStatus: 'active',
         };
-        // A suspended/cancelled institute stays that way until the platform admin changes it.
         if (org.status !== 'suspended' && org.status !== 'cancelled') setFields.status = 'active';
-        // strict:false lets $unset clean the legacy trialEndsAt field, which is no longer in the schema.
         await Organization.updateOne({ _id: org._id }, { $set: setFields, $unset: { trialEndsAt: '' } }, { strict: false });
 
-        // ---- carry prepaid money onto the new plan (oldest new charge first), then void the old future charges ----
         if (toVoid.length) {
             let remaining = creditToCarry;
             if (remaining > PAYMENT_EPSILON) {
@@ -500,7 +461,6 @@ export const assignPlanToOrganization = async (o: AssignPlanOptions) => {
 
         return { subscription, invoice: createdInvoices[0] || null, invoices: createdInvoices, carryDays, change };
     } catch (error) {
-        // Best-effort rollback so a failure never leaves half a purchase behind.
         for (const v of voidBackups) {
             v.doc.status = v.status;
             v.doc.voidReason = v.voidReason;
@@ -517,12 +477,8 @@ export const assignPlanToOrganization = async (o: AssignPlanOptions) => {
     }
 };
 
-// ---------------------------------------------------------------------------
-// Read model used by both the platform "institute detail" page and the institute's own billing page
-// ---------------------------------------------------------------------------
 export const getOrganizationBillingSnapshot = async (organizationId: any, now: Date = new Date()) => {
     const subs: any[] = await Subscription.find({ organizationId }).sort({ startDate: -1, createdAt: -1 }).lean();
-    // Drafts are loaded too so the summary can report them separately; only issued + paid count as billed.
     const allInvoices: any[] = await Invoice.find({ organizationId, status: { $in: ['draft', 'issued', 'paid'] } }).lean();
     const invoices = allInvoices.filter((i) => i.status === 'issued' || i.status === 'paid');
 

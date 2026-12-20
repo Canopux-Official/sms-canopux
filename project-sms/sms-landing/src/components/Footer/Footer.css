@@ -1,4 +1,3 @@
-/* Canopux's own black and white. */
 .foot { padding: clamp(4rem, 8vw, 7rem) 0 2rem; background: #000; color: var(--chalk); }
 .foot-top { display: grid; grid-template-columns: minmax(0, 1.7fr) auto auto; gap: 3rem clamp(2.5rem, 6vw, 6rem); }
 .foot-top p { max-width: 46ch; margin: 1rem 0 1.75rem; font-size: 1.2rem; color: #c9cfcc; }

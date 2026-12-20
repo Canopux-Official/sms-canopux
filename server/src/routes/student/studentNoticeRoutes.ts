@@ -6,7 +6,6 @@ import verifyAuth from '../../middlewares/verifyAuth';
 
 const router = express.Router();
 
-// Student routes
 router.get('/', verifyAuth, noticeController.getNoticesForStudent);
 router.get('/notices/:id', verifyAuth, noticeController.getNoticeById);
 

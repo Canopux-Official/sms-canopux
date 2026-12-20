@@ -1,6 +1,3 @@
-// The one look of Vidyorbit: font, colours, corners and sidebar.
-// project-sms/client and project-sms/master-admin-sms each hold an identical copy of this file;
-// change both together. The font file is in public/fonts (the product page uses the same one).
 import { createTheme, responsiveFontSizes } from '@mui/material/styles';
 
 const FONT = '"Anek Latin", "Segoe UI", system-ui, sans-serif';
@@ -33,7 +30,6 @@ const theme = createTheme({
 
 export default responsiveFontSizes(theme);
 
-/** The sidebar, the same for students, institute admins and the master admin. */
 export const SIDEBAR_WIDTH = 240;
 export const SIDEBAR_GOLD = '#FFD700';
 

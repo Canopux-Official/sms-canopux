@@ -3,7 +3,6 @@ import { Capacitor } from '@capacitor/core';
 import PoweredBy from '../../components/PoweredBy';
 import logo from '../../assets/brand/vidyorbit-icon.png';
 
-/** Covers the first moment of the phone app. On the web the page shows straight away. */
 export default function SplashScreen({ children }: { children: ReactNode }) {
   const [visible, setVisible] = useState(() => Capacitor.isNativePlatform());
 

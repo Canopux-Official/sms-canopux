@@ -1,7 +1,7 @@
 import mongoose, { Schema, Document } from 'mongoose';
 
 export interface ICounter extends Document<string> {
-  _id: string; // The ID will be the name of the counter (e.g., 'enrollmentNumber')
+  _id: string;
   sequence_value: number;
 }
 

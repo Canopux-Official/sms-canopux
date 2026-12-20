@@ -1,10 +1,6 @@
-// components/LoadingSkeleton/LoadingSkeleton.tsx
 import React from 'react';
 import { Box, Skeleton, CircularProgress, Typography } from '@mui/material';
 
-/**
- * Card Skeleton - for folder/file cards
- */
 interface CardSkeletonProps {
   count?: number;
   columns?: {
@@ -65,9 +61,6 @@ export const CardSkeleton: React.FC<CardSkeletonProps> = ({
   );
 };
 
-/**
- * Class Card Skeleton - for class cards (larger cards)
- */
 interface ClassCardSkeletonProps {
   count?: number;
   columns?: {
@@ -135,9 +128,6 @@ export const ClassCardSkeleton: React.FC<ClassCardSkeletonProps> = ({
   );
 };
 
-/**
- * List Skeleton - for list items
- */
 interface ListSkeletonProps {
   count?: number;
   height?: number;
@@ -174,9 +164,6 @@ export const ListSkeleton: React.FC<ListSkeletonProps> = ({
   );
 };
 
-/**
- * Table Skeleton - for table rows
- */
 interface TableSkeletonProps {
   rows?: number;
   columns?: number;
@@ -209,9 +196,6 @@ export const TableSkeleton: React.FC<TableSkeletonProps> = ({
   );
 };
 
-/**
- * Loading Spinner with Text
- */
 interface LoadingSpinnerProps {
   text?: string;
   size?: number;
@@ -231,9 +215,6 @@ export const LoadingSpinner: React.FC<LoadingSpinnerProps> = ({
   );
 };
 
-/**
- * Full Page Loading - for entire page loading state
- */
 interface FullPageLoadingProps {
   text?: string;
 }
@@ -260,9 +241,6 @@ export const FullPageLoading: React.FC<FullPageLoadingProps> = ({
   );
 };
 
-/**
- * Content Loading - for content area loading with skeleton
- */
 interface ContentLoadingProps {
   variant?: 'card' | 'list' | 'table' | 'class';
   count?: number;
@@ -286,7 +264,6 @@ export const ContentLoading: React.FC<ContentLoadingProps> = ({
   }
 };
 
-// Export all components
 export default {
   CardSkeleton,
   ClassCardSkeleton,

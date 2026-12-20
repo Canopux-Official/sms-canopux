@@ -64,7 +64,7 @@ const NodeDialogForm: React.FC<NodeDialogFormProps> = ({
   saving = false
 }) => {
   const isEdit = !!initialData._id;
-  const isFirstDepth = depth === 1; // Check if this is first depth (child of root)
+  const isFirstDepth = depth === 1;
 
   const [formData, setFormData] = useState<Partial<Node>>({
     heading: initialData.heading || '',
@@ -88,7 +88,6 @@ const NodeDialogForm: React.FC<NodeDialogFormProps> = ({
     referenceLink: '',
   });
 
-  // Subject-related state
   const [subjects, setSubjects] = useState<ISubjectUI[]>([]);
   const [loadingSubjects, setLoadingSubjects] = useState(false);
   const [selectedSubjectId, setSelectedSubjectId] = useState('');
@@ -104,7 +103,6 @@ const NodeDialogForm: React.FC<NodeDialogFormProps> = ({
     initialDataRef.current = initialData;
   }, [initialData]);
 
-  // Fetch subjects when dialog opens and it's first depth
   useEffect(() => {
     const fetchSubjects = async () => {
       if (!isFirstDepth) return;
@@ -127,12 +125,10 @@ const NodeDialogForm: React.FC<NodeDialogFormProps> = ({
     }
   }, [open, isFirstDepth]);
 
-  // Reset form when dialog opens
   useEffect(() => {
     if (open) {
       const data = initialDataRef.current;
 
-      // Determine if we're using subject or manual heading
       const hasSubject = data.subject && typeof data.subject === 'object'
         ? data?.subject?._id
         : data.subject;
@@ -141,8 +137,6 @@ const NodeDialogForm: React.FC<NodeDialogFormProps> = ({
         typeof data.subject === 'object' && data.subject !== null && '_id' in data.subject
           ? data.subject._id
           : null;
-
-      // console.log(subjectId);
 
       setFormData({
         heading: data.heading || '',
@@ -160,7 +154,6 @@ const NodeDialogForm: React.FC<NodeDialogFormProps> = ({
       setNewReference({ fileName: '', referenceLink: '' });
       setFormError('');
 
-      // Set subject selection state
       if (hasSubject) {
         setSelectedSubjectId(subjectId || '');
         setUseManualHeading(false);
@@ -174,29 +167,24 @@ const NodeDialogForm: React.FC<NodeDialogFormProps> = ({
     }
   }, [open]);
 
-  // Handle subject selection
   const handleSubjectChange = (event: any) => {
     const subjectId = event.target.value;
 
     if (subjectId === 'manual') {
-      // User wants to enter manual heading
       setUseManualHeading(true);
       setSelectedSubjectId('');
       setFormData({ ...formData, subject: undefined, heading: '' });
     } else {
-      // User selected a subject
       setUseManualHeading(false);
       setSelectedSubjectId(subjectId);
       setFormData({ ...formData, subject: subjectId, heading: '' });
     }
   };
 
-  // Handle manual heading input
   const handleManualHeadingChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     setFormData({ ...formData, heading: event.target.value, subject: undefined });
   };
 
-  // Delete file using centralized API
   const handleRemoveFile = (index: number) => {
     setFormData({
       ...formData,
@@ -258,7 +246,6 @@ const NodeDialogForm: React.FC<NodeDialogFormProps> = ({
     }
     setFormError('');
 
-    // --- build dataToSave exactly as you do today (leave this block untouched) ---
     const dataToSave: Partial<Node> = {
       type: formData.type,
       tags: formData.tags?.length ? formData.tags : undefined,
@@ -279,12 +266,11 @@ const NodeDialogForm: React.FC<NodeDialogFormProps> = ({
     } else {
       dataToSave.heading = formData.heading?.trim();
     }
-    // --- end of unchanged block ---
 
     setSubmitting(true);
     try {
       const ok = await onSave(dataToSave);
-      if (ok !== false) onClose(); // a parent that returns nothing still closes, as before
+      if (ok !== false) onClose();
     } finally {
       setSubmitting(false);
     }
@@ -294,7 +280,6 @@ const NodeDialogForm: React.FC<NodeDialogFormProps> = ({
     onClose();
   };
 
-  // Get display name for selected subject
   const getSelectedSubjectName = () => {
     if (selectedSubjectId) {
       const subject = subjects.find(s => s._id === selectedSubjectId);
@@ -303,21 +288,17 @@ const NodeDialogForm: React.FC<NodeDialogFormProps> = ({
     return '';
   };
 
-  // Check if save button should be disabled
   const isSaveDisabled = () => {
 
     if (isFirstDepth) {
-      // For first depth: either subject OR heading must be present
       return !formData.subject && !formData.heading?.trim();
     } else {
-      // For other depths: heading must be present
       return !formData.heading?.trim();
     }
   };
 
-  // check whether the given url is a valid url or a simple text
   const isValidUrl = (url: string) =>
-    /^(https?:\/\/)[\w\-]+(\.[\w\-]+)+(\/\S*)?$/.test(url.trim())
+    /^(https?:\/\/)[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(url.trim())
 
   return (
     <Dialog open={open} onClose={busy ? undefined : handleCancel} maxWidth="md" fullWidth>
@@ -333,8 +314,6 @@ const NodeDialogForm: React.FC<NodeDialogFormProps> = ({
       <DialogContent dividers sx={{ maxHeight: '70vh' }}>
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3, pt: 1 }}>
           {formError && <Alert severity="error">{formError}</Alert>}
-          {/* Type Selection */}
-          {/* Type Selection */}
           <FormControl fullWidth disabled={isFirstDepth}>
             <InputLabel>Type</InputLabel>
             <Select
@@ -347,7 +326,6 @@ const NodeDialogForm: React.FC<NodeDialogFormProps> = ({
             </Select>
           </FormControl>
 
-          {/* Subject Selection or Manual Heading for First Depth */}
           {isFirstDepth ? (
             <>
               {!useManualHeading ? (
@@ -404,7 +382,6 @@ const NodeDialogForm: React.FC<NodeDialogFormProps> = ({
                 </Box>
               )}
 
-              {/* Show selected subject name for clarity */}
               {selectedSubjectId && !useManualHeading && (
                 <Box sx={{ p: 1.5, bgcolor: 'primary.50', borderRadius: 1 }}>
                   <Typography variant="body2" color="primary">
@@ -424,7 +401,6 @@ const NodeDialogForm: React.FC<NodeDialogFormProps> = ({
             />
           )}
 
-          {/* Description */}
           <TextField
             label="Description (optional)"
             multiline
@@ -434,7 +410,6 @@ const NodeDialogForm: React.FC<NodeDialogFormProps> = ({
             onChange={(e) => setFormData({ ...formData, description: e.target.value })}
           />
 
-          {/* Due Date */}
           <TextField
             label="Due Date (optional)"
             type="date"
@@ -445,7 +420,6 @@ const NodeDialogForm: React.FC<NodeDialogFormProps> = ({
             onChange={(e) => setFormData({ ...formData, lastDate: e.target.value || undefined })}
           />
 
-          {/* Tags */}
           <Box>
             <Typography variant="subtitle2" sx={{ mb: 1, fontWeight: 600 }}>
               Tags (optional)
@@ -483,14 +457,12 @@ const NodeDialogForm: React.FC<NodeDialogFormProps> = ({
 
           <Divider />
 
-          {/* File Details Section with Upload */}
           <Box>
             <Typography variant="subtitle2" sx={{ mb: 2, fontWeight: 600, display: 'flex', alignItems: 'center', gap: 1 }}>
               <FileIcon fontSize="small" />
               {formData.type === 'folder' ? 'Prerequisite (optional)' : 'Material Details (optional)'}
             </Typography>
 
-            {/* Paste a link (Google Drive, Dropbox, or any other host) */}
             <Paper variant="outlined" sx={{ p: 2, mb: 2, bgcolor: 'grey.50' }}>
               <Typography variant="body2" sx={{ mb: 2, fontWeight: 600 }}>
                 Add a material link
@@ -534,7 +506,6 @@ const NodeDialogForm: React.FC<NodeDialogFormProps> = ({
               </Box>
             </Paper>
 
-            {/* Existing Files List */}
             {(formData.fileDetails || []).length > 0 && (
               <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
                 <Typography variant="body2" sx={{ fontWeight: 600, mb: 1 }}>
@@ -578,7 +549,6 @@ const NodeDialogForm: React.FC<NodeDialogFormProps> = ({
 
           <Divider />
 
-          {/* Reference Details Section */}
           <Box>
             <Typography variant="subtitle2" sx={{ mb: 2, fontWeight: 600, display: 'flex', alignItems: 'center', gap: 1 }}>
               <LinkIcon fontSize="small" />
@@ -617,7 +587,7 @@ const NodeDialogForm: React.FC<NodeDialogFormProps> = ({
                   disabled={
                     !newReference.fileName.trim() ||
                     !newReference.referenceLink.trim() ||
-                    !isValidUrl(newReference.referenceLink)  // ← added
+                    !isValidUrl(newReference.referenceLink)
                   }
                   size="small"
                 >

@@ -2,7 +2,6 @@ import type { Node } from "../../../admin/Material/types/node";
 
 type Named = { name?: string } | string | null | undefined;
 
-/** Subject name if the subject is populated, else the heading, else "Untitled". */
 export const getDisplayHeading = (
     node: Partial<Node> | { id: string; heading: string }
 ): string => {
@@ -11,14 +10,12 @@ export const getDisplayHeading = (
     return node.heading || "Untitled";
 };
 
-/** Name from a populated object, or the string itself, or an empty string. */
 export const getNameLabel = (field: Named): string => {
     if (!field) return "";
     if (typeof field === "object") return field.name || "";
     return field;
 };
 
-/** "Oct 10, 2026" (short) or "October 10, 2026" (long). Null if missing or invalid. */
 export const formatDate = (value?: string, style: "short" | "long" = "short"): string | null => {
     if (!value) return null;
     const date = new Date(value);
@@ -30,7 +27,6 @@ export const formatDate = (value?: string, style: "short" | "long" = "short"): s
     });
 };
 
-/** Colour for a due date: overdue, due within 3 days, or fine. */
 export const getDueTone = (lastDate?: string): { color: string; label: string | null } => {
     if (!lastDate) return { color: "#9ca3af", label: null };
     const due = new Date(lastDate);

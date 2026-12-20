@@ -7,7 +7,7 @@ import { createPlan, updatePlan, type PlanFormInput, type PlanSummary } from '..
 
 interface PlanFormDialogProps {
   open: boolean;
-  plan: PlanSummary | null; // null = create mode
+  plan: PlanSummary | null;
   onClose: () => void;
   onSaved: () => void;
 }

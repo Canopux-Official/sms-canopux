@@ -15,12 +15,9 @@ import './DemoPlayer.css';
 
 interface DemoPlayerProps {
   video: DemoVideo;
-  /** False keeps the current frame on screen without playing or downloading more. */
   active?: boolean;
   loop?: boolean;
-  /** Clip to warm up in the browser cache once this one is well under way. */
   next?: DemoVideo;
-  /** Called a few times a second with 0..1. Write to the DOM here, not to React state. */
   onProgress?: (ratio: number) => void;
   onEnded?: () => void;
   sizes?: string;
@@ -39,7 +36,6 @@ const preload = (video: DemoVideo) => {
   el.src = src;
 };
 
-/** Browser-framed product recording. Give it `key={video.key}` when the video can change. */
 export function DemoPlayer({
   video,
   active = true,
@@ -53,7 +49,6 @@ export function DemoPlayer({
   const videoRef = useRef<HTMLVideoElement>(null);
   const [near, setNear] = useState(false);
   const [visible, setVisible] = useState(false);
-  // null = the visitor has not chosen, so the autoplay preference decides.
   const [choice, setChoice] = useState<'play' | 'pause' | null>(null);
   const [src, setSrc] = useState<string>();
   const [started, setStarted] = useState(false);
@@ -77,11 +72,9 @@ export function DemoPlayer({
     };
   }, []);
 
-  // Decided after the first render, because the page is pre-built without a browser.
   const autoplay = useSyncExternalStore(neverChanges, canAutoplay, () => false);
   const allowed = choice ? choice === 'play' : autoplay;
 
-  // Nothing is downloaded until the player is close to the viewport and meant to play.
   if (!src && near && active && allowed) setSrc(videoSrc(video));
 
   const shouldPlay = Boolean(src) && visible && active && allowed;

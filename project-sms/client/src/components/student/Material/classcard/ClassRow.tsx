@@ -22,9 +22,6 @@ export const ClassRow: React.FC<{
     isHighlighted?: boolean;
 }> = ({ node, onClick, isHighlighted = false }) => {
 
-    // Safely extract display name from either a populated object or a raw string
-
-
     const streamLabel = getNameLabel(node.stream);
     const examLabel = getNameLabel(node.targetExam);
 
@@ -46,10 +43,8 @@ export const ClassRow: React.FC<{
                 },
             }}
         >
-            {/* Name Column */}
             <TableCell sx={{ py: 2 }}>
                 <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
-                    {/* Folder Icon - Grey */}
                     <Box
                         sx={{
                             width: 48,
@@ -65,7 +60,6 @@ export const ClassRow: React.FC<{
                         <Folder sx={{ color: "#3c3702", fontSize: 28 }} />
                     </Box>
 
-                    {/* Name and Details */}
                     <Box sx={{ minWidth: 0, flex: 1 }}>
                         <Typography
                             variant="body1"
@@ -97,7 +91,6 @@ export const ClassRow: React.FC<{
                 </Box>
             </TableCell>
 
-            {/* Target Exam Column */}
             <TableCell sx={{ py: 2 }}>
                 {examLabel ? (
                     <Chip
@@ -118,7 +111,6 @@ export const ClassRow: React.FC<{
                 )}
             </TableCell>
 
-            {/* Modified Date Column */}
             <TableCell sx={{ py: 2 }}>
                 {createdDate && (
                     <Box sx={{ display: "flex", alignItems: "center", gap: 0.5, color: "#757575" }}>
@@ -130,7 +122,6 @@ export const ClassRow: React.FC<{
                 )}
             </TableCell>
 
-            {/* Action Column */}
             <TableCell sx={{ py: 2, textAlign: "right" }}>
                 <IconButton
                     className="row-action"

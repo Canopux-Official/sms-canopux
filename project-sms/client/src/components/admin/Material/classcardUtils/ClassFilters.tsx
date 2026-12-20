@@ -1,4 +1,3 @@
-// components/ClassFilters/ClassFilters.tsx
 import React from 'react';
 import {
   Box,
@@ -61,7 +60,6 @@ const ClassFilters: React.FC<ClassFiltersProps> = ({
         flexWrap: 'wrap',
       }}
     >
-      {/* Search Bar */}
       <TextField
         placeholder="Search heading, description, tag..."
         value={searchTerm}
@@ -83,7 +81,6 @@ const ClassFilters: React.FC<ClassFiltersProps> = ({
         }}
       />
 
-      {/* Class Type Filter */}
       <FormControl
         size="small"
         sx={{
@@ -110,7 +107,6 @@ const ClassFilters: React.FC<ClassFiltersProps> = ({
         </Select>
       </FormControl>
 
-      {/* Stream Filter */}
       <FormControl
         size="small"
         sx={{
@@ -137,7 +133,6 @@ const ClassFilters: React.FC<ClassFiltersProps> = ({
         </Select>
       </FormControl>
 
-      {/* Target Exam Filter */}
       <FormControl
         size="small"
         sx={{

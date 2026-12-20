@@ -7,7 +7,6 @@ import { requirePermission } from '../../middlewares/requirePermission';
 
 const router = express.Router();
 
-// Admin routes
 router.post('/create', verifyAuth, requirePermission('notice'), noticeController.createNotice);
 router.put('/edit/:id', verifyAuth, requirePermission('notice'), noticeController.editNotice);
 router.delete('/delete/:id', verifyAuth, requirePermission('notice'), noticeController.deleteNotice);

@@ -13,11 +13,10 @@ import EditIcon from '@mui/icons-material/Edit';
 import SearchIcon from '@mui/icons-material/Search';
 import { StreamContainer, StreamHeader, StreamGrid, StreamCard } from './StreamPage.styles';
 
-// Import API functions
 import { getStreams, addStream, updateStream, deleteStream } from '../../api/apiFunctions';
 
 interface IStreamUI {
-  _id: string; // MongoDB uses _id
+  _id: string;
   name: string;
   isActive: boolean;
 }
@@ -30,7 +29,6 @@ const StreamPage: React.FC = () => {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [formData, setFormData] = useState({ name: '', isActive: true });
 
-  // Fetch Data
   const fetchStreams = async () => {
     const res = await getStreams();
     if (res.success && Array.isArray(res.data)) {
@@ -46,12 +44,10 @@ const StreamPage: React.FC = () => {
     })();
   }, []);
 
-  // --- Handlers ---
   const handleToggleActive = async (id: string, currentStatus: boolean) => {
-    // Optimistic UI update
     setStreams(prev => prev.map(item => item._id === id ? { ...item, isActive: !currentStatus } : item));
     await updateStream(id, { isActive: !currentStatus });
-    fetchStreams(); // Sync with server
+    fetchStreams();
   };
 
   const handleDelete = async (id: string) => {
@@ -129,7 +125,6 @@ const StreamPage: React.FC = () => {
         </StreamGrid>
       )}
 
-      {/* Dialog Code (Same as before) */}
       <Dialog open={openDialog} onClose={() => setOpenDialog(false)} maxWidth="sm" fullWidth>
         <DialogTitle>{editingId ? 'Edit Stream' : 'Add New Stream'}</DialogTitle>
         <DialogContent dividers>

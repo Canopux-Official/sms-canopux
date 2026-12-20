@@ -1,10 +1,8 @@
-
 import { getAuthHeaders } from "../../../../utils/authHeader";
 import type { AttendanceResponse, AttendanceUpdate, Student, SyncResponse } from "../types";
 
 
 
-// Demo data generator
 const generateDemoData = (
   currentClass: string,
   streamId?: string,
@@ -19,26 +17,23 @@ const generateDemoData = (
   const lastDayOfMonth = new Date(selectedYear, selectedMonth, 0).getDate();
   const lastDayToShow = isCurrentMonth ? now.getDate() : lastDayOfMonth;
 
-  // Generate demo students
   const studentCount = 30;
   const students: Student[] = [];
 
   for (let i = 1; i <= studentCount; i++) {
     const days: { [key: string]: boolean | null } = {};
 
-    // Generate random attendance
     for (let day = 1; day <= lastDayToShow; day++) {
       const random = Math.random();
       if (random < 0.75) {
-        days[day.toString()] = true; // Present
+        days[day.toString()] = true;
       } else if (random < 0.9) {
-        days[day.toString()] = false; // Absent
+        days[day.toString()] = false;
       } else {
-        days[day.toString()] = null; // No record
+        days[day.toString()] = null;
       }
     }
 
-    // Calculate stats
     const presentCount = Object.values(days).filter((d) => d === true).length;
     const absentCount = Object.values(days).filter((d) => d === false).length;
 
@@ -126,11 +121,10 @@ const generateDemoData = (
 
 const host = import.meta.env.VITE_SERVER_LINK || '';
 
-// API Service
 class AttendanceApiService {
 
-  private baseUrl = `${host}/admin/attendance`; // Change this to your actual API URL
-  private useDemoData = false; // Set to false when ready to use real API
+  private baseUrl = `${host}/admin/attendance`;
+  private useDemoData = false;
 
   async getAdminView(
     currentClass: string,
@@ -139,12 +133,10 @@ class AttendanceApiService {
     year?: number
   ): Promise<AttendanceResponse> {
     if (this.useDemoData) {
-      // Simulate network delay
       await new Promise((resolve) => setTimeout(resolve, 500));
       return generateDemoData(currentClass, streamId, month, year);
     }
 
-    // Real API call
     const params = new URLSearchParams({
       currentClass,
       ...(streamId && { streamId }),
@@ -163,10 +155,8 @@ class AttendanceApiService {
 
   async syncAttendance(updates: AttendanceUpdate[]): Promise<SyncResponse> {
     if (this.useDemoData) {
-      // Simulate network delay
       await new Promise((resolve) => setTimeout(resolve, 1000));
 
-      // Demo response
       return {
         success: true,
         message: 'Attendance synced successfully',
@@ -190,7 +180,6 @@ class AttendanceApiService {
       };
     }
 
-    // Real API call
     const response = await fetch(`${this.baseUrl}/sync`, {
       method: 'POST',
       headers: {

@@ -1,10 +1,3 @@
-/**
- * Lets one video play at a time across the whole page.
- *
- * Decoding several screen recordings at once is what makes scrolling stutter. Players ask for
- * the slot when they become visible; the newest request wins, and when it lets go the slot
- * returns to whoever was waiting.
- */
 interface Holder {
   play: () => void;
   pause: () => void;

@@ -1,10 +1,10 @@
 import { Response } from "express";
 import { AuthRequest } from "../middlewares/verifyAuth";
 import Subject from "../models/Subject";
+import { escapeRegex } from "../utils/parseInput";
 
 export const getAllSubjects = async (req: AuthRequest, res: Response) => {
     try {
-        // const subjects = await Subject.find({}).sort({ name: 1 });
         const subjects = await Subject.find({ organizationId: req.user?.organizationId }).sort({ name: 1 });
         return res.status(200).json({ subjects });
     } catch (error) {
@@ -16,13 +16,13 @@ export const getAllSubjects = async (req: AuthRequest, res: Response) => {
 export const addSubject = async (req: AuthRequest, res: Response) => {
     try {
         const { name, isActive } = req.body;
-        if (!name || !name.trim()) return res.status(400).json({ message: "Name is required" });
+        if (typeof name !== 'string' || !name.trim()) return res.status(400).json({ message: "Name is required" });
 
         const trimmedName = name.trim();
 
         const existingSubject = await Subject.findOne({
             organizationId: req.user?.organizationId,
-            name: { $regex: new RegExp(`^${trimmedName}$`, 'i') }
+            name: { $regex: new RegExp(`^${escapeRegex(trimmedName)}$`, 'i') }
         });
 
         if (existingSubject) {
@@ -42,7 +42,9 @@ export const addSubject = async (req: AuthRequest, res: Response) => {
 export const updateSubject = async (req: AuthRequest, res: Response) => {
     try {
         const { id } = req.params;
-        const updateData = { ...req.body };
+        const updateData: { name?: string; isActive?: boolean } = {};
+        if (req.body.name !== undefined) updateData.name = String(req.body.name);
+        if (req.body.isActive !== undefined) updateData.isActive = Boolean(req.body.isActive);
 
         if (updateData.name) {
             updateData.name = updateData.name.trim();
@@ -50,7 +52,7 @@ export const updateSubject = async (req: AuthRequest, res: Response) => {
 
             const existingSubject = await Subject.findOne({
                 organizationId: req.user?.organizationId,
-                name: { $regex: new RegExp(`^${updateData.name}$`, 'i') },
+                name: { $regex: new RegExp(`^${escapeRegex(updateData.name)}$`, 'i') },
                 _id: { $ne: id }
             });
 
@@ -62,7 +64,7 @@ export const updateSubject = async (req: AuthRequest, res: Response) => {
         const updatedSubject = await Subject.findOneAndUpdate(
             { _id: id, organizationId: req.user?.organizationId },
             updateData,
-            { new: true }
+            { returnDocument: 'after' }
         );
         if (!updatedSubject) return res.status(404).json({ message: "Subject not found" });
         return res.status(200).json(updatedSubject);
@@ -77,7 +79,6 @@ export const updateSubject = async (req: AuthRequest, res: Response) => {
 export const deleteSubject = async (req: AuthRequest, res: Response) => {
     try {
         const { id } = req.params;
-        // const deleted = await Subject.findByIdAndDelete(id);
         const deleted = await Subject.findOneAndDelete({ _id: id, organizationId: req.user?.organizationId });
         if (!deleted) return res.status(404).json({ message: "Subject not found" });
         return res.status(200).json({ message: "Subject deleted successfully" });
@@ -87,7 +88,6 @@ export const deleteSubject = async (req: AuthRequest, res: Response) => {
 };
 export const getAllActiveSubjects = async (req: AuthRequest, res: Response) => {
     try {
-        // const subjects = await Subject.find({ isActive: true }).sort({ name: 1 });
         const subjects = await Subject.find({ isActive: true, organizationId: req.user?.organizationId }).sort({ name: 1 });
         return res.status(200).json({ subjects });
     } catch (error) {

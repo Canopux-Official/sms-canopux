@@ -1,6 +1,5 @@
 import { PRODUCT } from './site';
 
-/** Answers describe what the product does today. Update them when that changes. */
 export const QUESTIONS = [
   {
     q: `Who is ${PRODUCT.name} for?`,

@@ -12,7 +12,6 @@ export const requirePermission = (permissionKeys: string | string[]) => {
                 return;
             }
 
-            // Superadmins bypass permission checks
             if (user.role === 'superadmin') {
                 return next();
             }
@@ -22,19 +21,16 @@ export const requirePermission = (permissionKeys: string | string[]) => {
                 return;
             }
 
-            // Fetch the most up-to-date permissions from the DB
-            const adminDoc = await Admin.findOne({ _id: user.id, organizationId: user.organizationId });
+            const adminDoc = await Admin.findOne({ _id: user.id, organizationId: user.organizationId }).select('permissions').lean();
             if (!adminDoc) {
                 res.status(404).json({ success: false, message: 'Admin record not found' });
                 return;
             }
 
-            // Normalize to array
             const keys = Array.isArray(permissionKeys) ? permissionKeys : [permissionKeys];
 
-            // @ts-ignore - dynamic key access
             const adminPerms = adminDoc.permissions || {};
-            const hasPermission = keys.some(key => (adminPerms as Record<string, boolean>)[key] === true);
+            const hasPermission = keys.some(key => (adminPerms as unknown as Record<string, boolean>)[key] === true);
 
             if (!hasPermission) {
                 res.status(403).json({

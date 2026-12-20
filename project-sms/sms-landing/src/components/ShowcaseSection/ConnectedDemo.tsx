@@ -15,7 +15,6 @@ interface ConnectedDemoProps {
   reverse?: boolean;
 }
 
-/** One workflow told by one or two recordings: when the first ends, the second comes forward. */
 export function ConnectedDemo({ title, desc, steps, reverse }: ConnectedDemoProps) {
   const [front, setFront] = useState(0);
   const bars = useRef<(HTMLSpanElement | null)[]>([]);

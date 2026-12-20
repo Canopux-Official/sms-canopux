@@ -28,7 +28,6 @@ export default function EditUsernameDialog({
   const [error, setError] = useState<string | null>(null);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Reset the form every time the dialog is (re)opened.
   useEffect(() => {
     if (open) {
       // eslint-disable-next-line react-hooks/set-state-in-effect -- resetting form state on open

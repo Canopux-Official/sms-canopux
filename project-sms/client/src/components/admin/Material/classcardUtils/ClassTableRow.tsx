@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import {
     TableRow,
@@ -36,7 +35,7 @@ const ClassTableRow: React.FC<ClassTableRowProps> = ({
     onEdit,
     onDelete,
 }) => {
-    const [_, setAnchorEl] = useState<null | HTMLElement>(null);
+    const [, setAnchorEl] = useState<null | HTMLElement>(null);
 
     const handleMenuClose = () => {
         setAnchorEl(null);
@@ -64,7 +63,6 @@ const ClassTableRow: React.FC<ClassTableRowProps> = ({
                     transition: 'background-color 0.2s ease',
                 }}
             >
-                {/* Class Name — on mobile, also shows stream + exam inline */}
                 <TableCell>
                     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5 }}>
                         <Typography
@@ -74,7 +72,6 @@ const ClassTableRow: React.FC<ClassTableRowProps> = ({
                             Class {classType}
                         </Typography>
 
-                        {/* Shown ONLY on mobile (xs), hidden on sm and above */}
                         <Box
                             sx={{
                                 display: { xs: 'flex', sm: 'none' },
@@ -105,7 +102,6 @@ const ClassTableRow: React.FC<ClassTableRowProps> = ({
                     </Box>
                 </TableCell>
 
-                {/* Stream — hidden on mobile */}
                 <TableCell sx={{ display: { xs: 'none', md: 'table-cell' } }}>
                     <Chip
                         label={stream || 'N/A'}
@@ -120,14 +116,12 @@ const ClassTableRow: React.FC<ClassTableRowProps> = ({
                     />
                 </TableCell>
 
-                {/* Target Exam — hidden on mobile */}
                 <TableCell sx={{ display: { xs: 'none', sm: 'table-cell' } }}>
                     <Typography variant="body2" sx={{ color: '#546e7a', fontSize: '0.875rem' }}>
                         {targetExam}
                     </Typography>
                 </TableCell>
 
-                {/* Actions */}
                 <TableCell align="right">
                     <Box sx={{ display: 'flex', gap: 0.5, justifyContent: 'flex-end' }}>
                         <Tooltip title="Edit">

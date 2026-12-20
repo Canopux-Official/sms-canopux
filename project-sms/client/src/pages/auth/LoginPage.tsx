@@ -23,7 +23,6 @@ import { useNavigate } from 'react-router-dom';
 import PoweredBy from '../../components/PoweredBy';
 import defaultLogo from '../../assets/brand/vidyorbit-icon.png';
 
-// Import functions from your API file
 import { getLoggedInUser, verifyOtp, resendOtp, validateToken, getLandingPage } from '../../api/apiFunctions';
 import SEO from '../../components/SEO';
 import { loginSeo } from '../../seo/instituteSeo';
@@ -44,20 +43,16 @@ const LoginPage = () => {
   const orgName = org?.name || 'Your Institute';
   const logoSrc = org?.branding?.logoUrl || defaultLogo;
 
-  // State Management
   const [step, setStep] = useState<'FORM' | 'OTP'>('FORM');
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [maskedEmail, setMaskedEmail] = useState('');
 
-  // Validation State
   const [errors, setErrors] = useState<{ [key: string]: string }>({});
 
-  // Timer State
   const [timer, setTimer] = useState(90);
   const [canResend, setCanResend] = useState(false);
 
-  // Form Data
   const [formData, setFormData] = useState({
     name: '',
     dob: '',
@@ -70,7 +65,6 @@ const LoginPage = () => {
 
   const [otp, setOtp] = useState('');
 
-  // --- ADMIN LOGIC ---
   const isAdmin = formData.role === 'admin' || formData.role === 'superadmin';
 
   useEffect(() => {
@@ -90,7 +84,6 @@ const LoginPage = () => {
 
   useOrgBranding(undefined, org?.branding?.logoUrl);
 
-  // --- AUTO-LOGIN IF VALID TOKEN ---
   useEffect(() => {
     const checkAuth = async () => {
       const token = localStorage.getItem('authToken');
@@ -110,7 +103,6 @@ const LoginPage = () => {
     checkAuth();
   }, [navigate]);
 
-  // --- TIMER LOGIC ---
   useEffect(() => {
     let interval: ReturnType<typeof setInterval> | null = null;
 
@@ -161,12 +153,10 @@ const LoginPage = () => {
     }
   };
 
-  // --- VALIDATION LOGIC ---
   const validateForm = () => {
     const newErrors: { [key: string]: string } = {};
     const { phoneNumber, password, enrollmentNumber } = formData;
 
-    // 1. Phone Number Validation (Admin Only)
     if (isAdmin) {
       const phoneRegex = /^[0-9]{10}$/;
       if (!phoneNumber) {
@@ -175,7 +165,6 @@ const LoginPage = () => {
         newErrors.phoneNumber = "Enter a valid 10-digit mobile number";
       }
     } else {
-      // Student Validations
       const orgSlug = getOrgSlug();
       const expectedPrefix = orgSlug ? orgSlug.substring(0, 3).toUpperCase() : "STU";
 
@@ -186,20 +175,17 @@ const LoginPage = () => {
       }
     }
 
-    // 2. Password Validation
     if (!password) {
       newErrors.password = "Password is required";
     }
 
     setErrors(newErrors);
-    // Return true if no errors
     return Object.keys(newErrors).length === 0;
   };
 
-  // Step 1: Handle Initial Login Submission
   const handleLoginSubmit = async () => {
     if (!validateForm()) {
-      return; // Stop if validation fails
+      return;
     }
 
     setLoading(true);
@@ -208,7 +194,6 @@ const LoginPage = () => {
       const response = await getLoggedInUser(formData);
       if (!response.success || !response.data) {
         setLoading(false);
-        // Show error specifically on phone/password if generic login failure, or alert
         if (response.message?.toLowerCase().includes("user")) {
           setErrors({ phoneNumber: response.message });
         } else if (response.message?.toLowerCase().includes("password")) {
@@ -224,7 +209,7 @@ const LoginPage = () => {
       const email = responseData.email;
 
       if (email && !authToken) {
-        localStorage.setItem('authEmail', email); // Use email for OTP later
+        localStorage.setItem('authEmail', email);
         if (responseData.enrollmentNumber) {
           localStorage.setItem('authEnrollmentNumber', responseData.enrollmentNumber);
         }
@@ -233,7 +218,6 @@ const LoginPage = () => {
         const visibleEnd = email.substring(atIndex - 2);
         setMaskedEmail(`${visibleStart}****${visibleEnd}`);
 
-        // Reset Timer for new OTP
         setTimer(90);
         setCanResend(false);
 
@@ -261,7 +245,6 @@ const LoginPage = () => {
     }
   };
 
-  // Step 2: Handle OTP Verification
   const handleVerifyOtp = async () => {
     if (otp.length < 6) return alert('Please enter the full 6-digit OTP');
     setLoading(true);
@@ -295,7 +278,6 @@ const LoginPage = () => {
     }
   };
 
-  // Step 3: Handle Resend OTP
   const handleResendOtp = async () => {
     setLoading(true);
     try {
@@ -310,7 +292,7 @@ const LoginPage = () => {
 
       if (response.success) {
         alert("OTP Resent successfully!");
-        setTimer(90); // Reset timer
+        setTimer(90);
         setCanResend(false);
       } else {
         alert(response.message || "Failed to resend OTP");
@@ -326,7 +308,6 @@ const LoginPage = () => {
   return (
     <Box sx={loginStyles.container}>
       {org && <SEO seo={loginSeo({ name: orgName, slug: getOrgSlug(), branding: org.branding })} />}
-      {/* LEFT SECTION */}
       <Box sx={loginStyles.leftSection}>
         <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.8 }}>
           <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
@@ -368,14 +349,12 @@ const LoginPage = () => {
         </motion.div>
       </Box>
 
-      {/* RIGHT SECTION */}
       <Box sx={loginStyles.rightSection}>
         <Box sx={loginStyles.formBox}>
           <Typography variant="h4" sx={loginStyles.brandLogo} onClick={() => navigate('/')}>
             {orgName}
           </Typography>
 
-          {/* Dynamic Title based on Admin State */}
           <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 1, mb: 1 }}>
             {isAdmin && <AdminPanelSettingsIcon color={formData.role === 'superadmin' ? 'error' : 'primary'} fontSize="large" />}
             <Typography variant="h5" fontWeight={700}>
@@ -398,7 +377,6 @@ const LoginPage = () => {
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: 20 }}
               >
-                {/* ROLE SELECTION */}
                 <Box sx={{ display: 'flex', justifyContent: 'center', mb: 3 }}>
                   <ToggleButtonGroup
                     value={formData.role}
@@ -420,7 +398,6 @@ const LoginPage = () => {
                   </ToggleButtonGroup>
                 </Box>
 
-                {/* 1. PHONE FIELD (ADMIN ONLY) */}
                 <Collapse in={isAdmin}>
                   <TextField
                     fullWidth
@@ -443,7 +420,6 @@ const LoginPage = () => {
                   />
                 </Collapse>
 
-                {/* 2. ENROLLMENT NUMBER FIELD (STUDENT ONLY) */}
                 <Collapse in={!isAdmin}>
                   <TextField
                     fullWidth
@@ -464,7 +440,6 @@ const LoginPage = () => {
                   />
                 </Collapse>
 
-                {/* 3. PASSWORD FIELD */}
                 <TextField
                   fullWidth
                   label="Password"
@@ -512,7 +487,6 @@ const LoginPage = () => {
                 </Button>
               </motion.div>
             ) : (
-              // OTP STEP
               <motion.div
                 key="otp-step"
                 initial={{ opacity: 0, x: 20 }}
@@ -545,7 +519,6 @@ const LoginPage = () => {
                   {loading ? 'Verifying...' : 'Verify & Enter'}
                 </Button>
 
-                {/* TIMER & RESEND LOGIC */}
                 <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 1, mt: 2 }}>
                   {!canResend ? (
                     <>

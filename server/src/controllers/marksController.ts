@@ -4,20 +4,12 @@ import { AuthRequest } from '../middlewares/verifyAuth';
 import Test from '../models/Test';
 import Result from '../models/Result';
 import Student from '../models/Student';
+import { FOREIGN_REF_MESSAGE, ownsRefs } from '../utils/ownRefs';
 
 const STREAM_REQUIRED_CLASSES = ['11', '12', 'dropper-1', 'dropper-2'];
 
-// ---------------------------------------------------------------------
-// Helpers
-// ---------------------------------------------------------------------
-
 const isValidObjectId = (id: any) => mongoose.Types.ObjectId.isValid(id);
 
-// ---------------------------------------------------------------------
-// TEST CRUD (Admin)
-// ---------------------------------------------------------------------
-
-// POST /admin/marks/create-test
 export const createTest = async (req: AuthRequest, res: Response) => {
   try {
     const { heading, description, totalMarks, testDate, classType, stream, targetExam } = req.body;
@@ -34,6 +26,10 @@ export const createTest = async (req: AuthRequest, res: Response) => {
         success: false,
         message: 'Stream is required for class 11, 12, and droppers'
       });
+    }
+
+    if (!await ownsRefs(req.user?.organizationId, { streams: stream, targetExams: targetExam })) {
+      return res.status(400).json({ success: false, message: FOREIGN_REF_MESSAGE });
     }
 
     const newTest = await Test.create({
@@ -63,7 +59,6 @@ export const createTest = async (req: AuthRequest, res: Response) => {
   }
 };
 
-// GET /admin/marks/all-tests
 export const getAllTests = async (req: AuthRequest, res: Response) => {
   try {
     const tests = await Test.find({ organizationId: req.user?.organizationId })
@@ -73,7 +68,6 @@ export const getAllTests = async (req: AuthRequest, res: Response) => {
 
     const testIds = tests.map((t) => t._id);
 
-    // Progress counts (how many students assigned / how many marks entered) shown in the list
     const counts = await Result.aggregate([
       { $match: { testId: { $in: testIds }, organizationId: new mongoose.Types.ObjectId(req.user?.organizationId) } },
       {
@@ -111,7 +105,6 @@ export const getAllTests = async (req: AuthRequest, res: Response) => {
   }
 };
 
-// GET /admin/marks/test/:id
 export const getTestById = async (req: AuthRequest, res: Response) => {
   try {
     const { id } = req.params;
@@ -123,11 +116,6 @@ export const getTestById = async (req: AuthRequest, res: Response) => {
   }
 };
 
-// PUT /admin/marks/update-test/:id
-// While a test is still in 'draft' every field can be edited. Once students have
-// been assigned (scheduled/published) the scope that filtered them — class, stream,
-// targetExam, totalMarks — is locked to protect data integrity; heading, description
-// and testDate remain editable regardless of status.
 export const updateTest = async (req: AuthRequest, res: Response) => {
   try {
     const { id } = req.params;
@@ -151,6 +139,10 @@ export const updateTest = async (req: AuthRequest, res: Response) => {
     }
 
     const { totalMarks, classType, stream, targetExam } = req.body;
+
+    if (!await ownsRefs(req.user?.organizationId, { streams: stream, targetExams: targetExam })) {
+      return res.status(400).json({ success: false, message: FOREIGN_REF_MESSAGE });
+    }
 
     if (heading !== undefined) test.heading = String(heading).trim();
     if (description !== undefined) test.description = String(description).trim();
@@ -180,7 +172,6 @@ export const updateTest = async (req: AuthRequest, res: Response) => {
   }
 };
 
-// DELETE /admin/marks/delete-test/:id
 export const deleteTest = async (req: AuthRequest, res: Response) => {
   try {
     const { id } = req.params;
@@ -196,14 +187,6 @@ export const deleteTest = async (req: AuthRequest, res: Response) => {
   }
 };
 
-// ---------------------------------------------------------------------
-// ASSIGNMENT (Admin)
-// ---------------------------------------------------------------------
-
-// GET /admin/marks/eligible-students/:id
-// Filters students the same way Attendance/Material do: exact class match,
-// stream required only for 11/12/droppers, and the student must be enrolled
-// for the test's target exam.
 export const getEligibleStudents = async (req: AuthRequest, res: Response) => {
   try {
     const { id } = req.params;
@@ -248,11 +231,6 @@ export const getEligibleStudents = async (req: AuthRequest, res: Response) => {
   }
 };
 
-// POST /admin/marks/assign/:id
-// Body: { studentIds: string[] } — the final desired set of assigned students.
-// Diffs against existing Result rows: creates rows for newly-added students,
-// deletes rows for deselected students. A test moves from draft -> scheduled
-// the first time at least one student is assigned.
 export const assignStudents = async (req: AuthRequest, res: Response) => {
   try {
     const { id } = req.params;
@@ -272,7 +250,11 @@ export const assignStudents = async (req: AuthRequest, res: Response) => {
       return res.status(400).json({ success: false, message: 'studentIds must be an array' });
     }
 
-    const validStudentIds = studentIds.filter((sid: string) => isValidObjectId(sid));
+    const ownStudents = await Student.find({
+      _id: { $in: studentIds.filter((sid: string) => isValidObjectId(sid)) },
+      organizationId: req.user?.organizationId
+    }).select('_id').lean();
+    const validStudentIds = ownStudents.map((s) => String(s._id));
 
     const existing = await Result.find({ testId: id, organizationId: req.user?.organizationId }).select('studentId').lean();
     const existingIds = new Set(existing.map((r) => r.studentId.toString()));
@@ -316,11 +298,6 @@ export const assignStudents = async (req: AuthRequest, res: Response) => {
   }
 };
 
-// ---------------------------------------------------------------------
-// MARKS ENTRY (Admin)
-// ---------------------------------------------------------------------
-
-// GET /admin/marks/entry/:id
 export const getMarksEntry = async (req: AuthRequest, res: Response) => {
   try {
     const { id } = req.params;
@@ -333,7 +310,7 @@ export const getMarksEntry = async (req: AuthRequest, res: Response) => {
       .lean();
 
     const rows = results
-      .filter((r: any) => r.studentId) // guard against orphaned rows if a student was deleted
+      .filter((r: any) => r.studentId)
       .map((r: any) => ({
         resultId: r._id,
         studentId: r.studentId._id,
@@ -353,8 +330,6 @@ export const getMarksEntry = async (req: AuthRequest, res: Response) => {
   }
 };
 
-// PATCH /admin/marks/entry/:id
-// Body: { entries: [{ studentId, marksObtained, isAbsent }] } — bulk save, spreadsheet-style.
 export const saveMarksEntry = async (req: AuthRequest, res: Response) => {
   try {
     const { id } = req.params;
@@ -413,15 +388,6 @@ export const saveMarksEntry = async (req: AuthRequest, res: Response) => {
   }
 };
 
-// ---------------------------------------------------------------------
-// PUBLISH / UNPUBLISH (Admin)
-// ---------------------------------------------------------------------
-
-// POST /admin/marks/publish/:id
-// Computes percentage for every non-absent student and assigns competition
-// ranking (1, 2, 2, 4 — ties share a rank, the next rank skips accordingly).
-// Absent students get rank = null, percentage = null and are excluded from ranking.
-// Results can only be published on or after the test's scheduled date.
 export const publishTest = async (req: AuthRequest, res: Response) => {
   try {
     const { id } = req.params;
@@ -432,8 +398,6 @@ export const publishTest = async (req: AuthRequest, res: Response) => {
       return res.status(400).json({ success: false, message: 'Test is already published' });
     }
 
-    // Compare calendar dates only (ignore time-of-day) so a test dated "today" can be
-    // published today, but a test dated tomorrow or later cannot be published yet.
     const today = new Date();
     today.setHours(0, 0, 0, 0);
     const scheduledDate = new Date(test.testDate);
@@ -476,7 +440,6 @@ export const publishTest = async (req: AuthRequest, res: Response) => {
         : 0;
     });
 
-    // Competition ranking: highest marks = rank 1; ties share a rank; next rank skips.
     scored.sort((a, b) => (b.marksObtained as number) - (a.marksObtained as number));
     scored.forEach((r, index) => {
       if (index > 0 && r.marksObtained === scored[index - 1].marksObtained) {
@@ -491,7 +454,12 @@ export const publishTest = async (req: AuthRequest, res: Response) => {
       r.percentage = null;
     });
 
-    await Promise.all([...scored, ...absentees].map((r) => r.save()));
+    await Result.bulkWrite([...scored, ...absentees].map((r) => ({
+      updateOne: {
+        filter: { _id: r._id, organizationId: r.organizationId },
+        update: { $set: { percentage: r.percentage, rank: r.rank } }
+      }
+    })));
 
     test.status = 'published';
     await test.save();
@@ -509,7 +477,6 @@ export const publishTest = async (req: AuthRequest, res: Response) => {
   }
 };
 
-// POST /admin/marks/unpublish/:id
 export const unpublishTest = async (req: AuthRequest, res: Response) => {
   try {
     const { id } = req.params;
@@ -533,11 +500,6 @@ export const unpublishTest = async (req: AuthRequest, res: Response) => {
   }
 };
 
-// ---------------------------------------------------------------------
-// STUDENT-SIDE VIEW
-// ---------------------------------------------------------------------
-
-// GET /student/marks
 export const getStudentMarks = async (req: AuthRequest, res: Response) => {
   try {
     const studentId = req.user?.id;
@@ -557,27 +519,31 @@ export const getStudentMarks = async (req: AuthRequest, res: Response) => {
       .sort({ createdAt: -1 })
       .lean();
 
-    // populate's `match` nulls out testId for tests that aren't published — filter those out.
     const publishedResults = results.filter((r: any) => r.testId);
 
-    const data = await Promise.all(
-      publishedResults.map(async (r: any) => {
+    const classStats = await Result.aggregate([
+      {
+        $match: {
+          testId: { $in: publishedResults.map((r: any) => r.testId._id) },
+          organizationId: new mongoose.Types.ObjectId(req.user?.organizationId)
+        }
+      },
+      {
+        $group: {
+          _id: '$testId',
+          total: { $sum: 1 },
+          average: { $avg: { $cond: ['$isAbsent', null, '$marksObtained'] } },
+          highest: { $max: { $cond: ['$isAbsent', null, '$marksObtained'] } }
+        }
+      }
+    ]);
+    const statsByTest = new Map(classStats.map((c) => [String(c._id), c]));
+
+    const data = publishedResults.map((r: any) => {
         const test = r.testId;
-
-        const classResults = await Result.find({ testId: test._id, isAbsent: false, organizationId: req.user?.organizationId })
-          .select('marksObtained')
-          .lean();
-
-        const absentCount = await Result.countDocuments({ testId: test._id, isAbsent: true, organizationId: req.user?.organizationId });
-
-        const marksArr = classResults
-          .map((cr: any) => cr.marksObtained)
-          .filter((m: any): m is number => m !== null && m !== undefined);
-
-        const classAverage = marksArr.length
-          ? Number((marksArr.reduce((a, b) => a + b, 0) / marksArr.length).toFixed(2))
-          : 0;
-        const classHighest = marksArr.length ? Math.max(...marksArr) : 0;
+        const stats = statsByTest.get(String(test._id));
+        const classAverage = Number((stats?.average ?? 0).toFixed(2));
+        const classHighest = stats?.highest ?? 0;
 
         return {
           testId: test._id,
@@ -592,12 +558,11 @@ export const getStudentMarks = async (req: AuthRequest, res: Response) => {
           isAbsent: r.isAbsent,
           percentage: r.percentage,
           rank: r.rank,
-          totalStudents: classResults.length + absentCount,
+          totalStudents: stats?.total ?? 0,
           classAverage,
           classHighest
         };
-      })
-    );
+    });
 
     data.sort((a, b) => new Date(b.testDate).getTime() - new Date(a.testDate).getTime());
 

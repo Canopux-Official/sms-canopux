@@ -1,8 +1,3 @@
-// server/src/utils/invoicePdf.ts
-//
-// Renders an invoice to a PDF Buffer. Used by BOTH the platform admin download
-// (/platform/invoices/:id/pdf) and the institute's own billing page (/admin/billing/...).
-// pdfkit's built-in Helvetica can't draw the rupee glyph, so amounts print as "INR 1,234.00".
 import PDFDocument from 'pdfkit';
 import { formatDateDMY, formatMoney } from './billing';
 import { CANOPUX_PATHS, CANOPUX_WIDTH, VIDYORBIT_ON_DARK } from '../assets/brandLogos';
@@ -67,7 +62,6 @@ export const renderInvoicePdf = (invoice: InvoicePdfData): Promise<Buffer> =>
             const contentWidth = pageWidth - PAGE_MARGIN * 2;
             const bottomLimit = () => doc.page.height - 90;
 
-            // ---------------------------------------------------------------- header band
             doc.rect(0, 0, pageWidth, 96).fill(COLORS.brand);
             doc.rect(0, 96, pageWidth, 4).fill(COLORS.accent);
 
@@ -84,14 +78,12 @@ export const renderInvoicePdf = (invoice: InvoicePdfData): Promise<Buffer> =>
             doc.font('Helvetica').fontSize(10).fillColor(COLORS.accent)
                 .text(invoice.invoiceNumber, PAGE_MARGIN, 62, { width: contentWidth, align: 'right', lineBreak: false });
 
-            // ---------------------------------------------------------------- status badge
             const st = STATUS_STYLE[invoice.status] || STATUS_STYLE.draft;
             const badgeW = 70;
             doc.roundedRect(pageWidth - PAGE_MARGIN - badgeW, 116, badgeW, 22, 4).fill(st.color);
             doc.fillColor('#ffffff').font('Helvetica-Bold').fontSize(10)
                 .text(st.label, pageWidth - PAGE_MARGIN - badgeW, 122, { width: badgeW, align: 'center', lineBreak: false });
 
-            // ---------------------------------------------------------------- parties + dates
             let y = 118;
             const colGap = 20;
             const colW = (contentWidth - badgeW - colGap * 2) / 2;
@@ -120,7 +112,6 @@ export const renderInvoicePdf = (invoice: InvoicePdfData): Promise<Buffer> =>
             ]);
             y = Math.max(yFrom, yTo, 150) + 10;
 
-            // date strip
             doc.roundedRect(PAGE_MARGIN, y, contentWidth, 46, 6).fill(COLORS.headerBg);
             const cells: [string, string][] = [
                 ['Issue date', formatDateDMY(invoice.issueDate as Date)],
@@ -136,7 +127,6 @@ export const renderInvoicePdf = (invoice: InvoicePdfData): Promise<Buffer> =>
             });
             y += 46 + 22;
 
-            // ---------------------------------------------------------------- items table
             const colX = { idx: PAGE_MARGIN + 8, desc: PAGE_MARGIN + 34, qty: PAGE_MARGIN + contentWidth * 0.56, price: PAGE_MARGIN + contentWidth * 0.66, amt: PAGE_MARGIN + contentWidth * 0.83 };
             const colW2 = { desc: contentWidth * 0.56 - 40, qty: contentWidth * 0.08, price: contentWidth * 0.16, amt: contentWidth * 0.17 - 8 };
 
@@ -162,7 +152,7 @@ export const renderInvoicePdf = (invoice: InvoicePdfData): Promise<Buffer> =>
                     y = PAGE_MARGIN;
                     drawTableHeader();
                 }
-                doc.font('Helvetica').fontSize(9.5); // drawTableHeader() leaves the bold header font active
+                doc.font('Helvetica').fontSize(9.5);
                 if (i % 2 === 1) doc.rect(PAGE_MARGIN, y, contentWidth, rowH).fill('#f8fafb');
                 doc.fillColor(COLORS.muted).text(String(i + 1), colX.idx, y + 7, { width: 20, lineBreak: false });
                 doc.fillColor(COLORS.text).text(item.description || '-', colX.desc, y + 7, { width: colW2.desc });
@@ -173,7 +163,6 @@ export const renderInvoicePdf = (invoice: InvoicePdfData): Promise<Buffer> =>
                 y += rowH;
             });
 
-            // ---------------------------------------------------------------- totals
             const totalsRows: [string, string, boolean?][] = [['Subtotal', money(invoice.subtotal)]];
             if (invoice.discountAmount > 0 || invoice.discountPercent > 0) {
                 totalsRows.push([`Discount (${invoice.discountPercent}%)`, `- ${money(invoice.discountAmount)}`]);
@@ -215,7 +204,6 @@ export const renderInvoicePdf = (invoice: InvoicePdfData): Promise<Buffer> =>
                 y += 24;
             }
 
-            // ---------------------------------------------------------------- notes / payment / terms
             const textSection = (title: string, body?: string) => {
                 if (!body || !body.trim()) return;
                 doc.font('Helvetica').fontSize(9);
@@ -232,12 +220,11 @@ export const renderInvoicePdf = (invoice: InvoicePdfData): Promise<Buffer> =>
             textSection('Notes', invoice.notes);
             textSection('Terms & conditions', invoice.terms);
 
-            // ---------------------------------------------------------------- footer on every page
             const range = doc.bufferedPageRange();
             for (let i = range.start; i < range.start + range.count; i++) {
                 doc.switchToPage(i);
                 const oldBottom = doc.page.margins.bottom;
-                doc.page.margins.bottom = 0; // otherwise writing near the bottom edge auto-adds a blank page
+                doc.page.margins.bottom = 0;
                 doc.moveTo(PAGE_MARGIN, doc.page.height - 56).lineTo(pageWidth - PAGE_MARGIN, doc.page.height - 56).lineWidth(0.5).strokeColor(COLORS.line).stroke();
                 doc.fillColor(COLORS.muted).font('Helvetica').fontSize(8)
                     .text(`${invoice.invoiceNumber}  |  This is a computer-generated invoice.`, PAGE_MARGIN, doc.page.height - 44, { width: contentWidth * 0.75, lineBreak: false });

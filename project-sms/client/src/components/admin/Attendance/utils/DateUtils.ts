@@ -1,5 +1,3 @@
-// dateUtils.ts
-
 export const getMonthName = (month: number): string => {
   const date = new Date(2000, month - 1);
   return date.toLocaleString('default', { month: 'long' });

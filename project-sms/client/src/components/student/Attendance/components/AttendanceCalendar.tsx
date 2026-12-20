@@ -1,5 +1,3 @@
-// components/AttendanceCalendar.tsx
-
 import React from 'react';
 import { Box, Typography, Paper } from '@mui/material';
 import AttendanceLegend from './AttendanceLegend';
@@ -20,7 +18,6 @@ const AttendanceCalendar: React.FC<AttendanceCalendarProps> = ({ attendanceData 
         borderRadius: 2,
       }}
     >
-      {/* Header */}
       <Box sx={{ mb: 2 }}>
         <Typography 
           variant="subtitle2" 
@@ -37,13 +34,11 @@ const AttendanceCalendar: React.FC<AttendanceCalendarProps> = ({ attendanceData 
         <AttendanceLegend />
       </Box>
 
-      {/* Scrollable Month Container */}
       <Box
         sx={{
           overflowX: 'auto',
           overflowY: 'hidden',
           pb: 1,
-          // Hide scrollbar for cleaner look but keep functionality
           '&::-webkit-scrollbar': {
             height: 6,
           },
@@ -76,7 +71,6 @@ const AttendanceCalendar: React.FC<AttendanceCalendarProps> = ({ attendanceData 
         </Box>
       </Box>
 
-      {/* Helper Text for Mobile */}
       <Typography
         variant="caption"
         sx={{

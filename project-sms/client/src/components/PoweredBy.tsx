@@ -5,12 +5,10 @@ import canopuxOnDark from '../assets/brand/canopux-on-dark.svg';
 import canopuxOnLight from '../assets/brand/canopux-on-light.svg';
 
 interface PoweredByProps {
-  /** What the logos sit on. */
   on: 'dark' | 'light';
   sx?: SxProps<Theme>;
 }
 
-/** The product's signature. The institute's own name and logo always come first on the page. */
 export default function PoweredBy({ on, sx }: PoweredByProps) {
   const dark = on === 'dark';
   return (

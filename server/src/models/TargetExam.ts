@@ -11,12 +11,10 @@ const TargetExamSchema: Schema = new Schema({
   name: {
     type: String,
     required: true,
-    // Comment: Name of the exam (e.g., "JEE Mains", "NEET", "Olympiad").
   },
   isActive: {
     type: Boolean,
     default: true,
-    // Comment: Soft delete flag.
   }
 }, { timestamps: true });
 

@@ -11,12 +11,10 @@ const StreamSchema: Schema = new Schema({
   name: {
     type: String,
     required: true,
-    // Comment: Name of the stream (e.g., "Science", "Commerce", "Vocational").
   },
   isActive: {
     type: Boolean,
     default: true,
-    // Comment: Soft delete flag.
   }
 }, { timestamps: true });
 

@@ -64,7 +64,7 @@ const DuesPage: React.FC = () => {
     })();
   }, []);
 
-  useEffect(() => { fetchData(); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [currentClass, streamId, academicSession, status]);
+  useEffect(() => { fetchData(); }, [currentClass, streamId, academicSession, status]);
 
   const exportCsv = () => {
     const header = ['Enrollment No.', 'Name', 'Phone', 'Class', 'Session', 'Net Payable', 'Paid', 'Due'];

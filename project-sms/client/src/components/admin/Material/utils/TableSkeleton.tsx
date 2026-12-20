@@ -16,7 +16,6 @@ import {
 const headCell = { fontWeight: 600, color: '#546e7a' };
 const pill = { borderRadius: '13px' };
 
-/** Same columns and breakpoints as the class table in ShowClass. */
 export const ClassTableSkeleton: React.FC<{ rows?: number }> = ({ rows = 5 }) => (
     <TableContainer component={Paper} elevation={0} sx={{ borderRadius: '12px', overflow: 'hidden' }}>
         <Table>
@@ -53,7 +52,6 @@ export const ClassTableSkeleton: React.FC<{ rows?: number }> = ({ rows = 5 }) =>
     </TableContainer>
 );
 
-/** Same layout as SubnodeTable: a list on phones, a table everywhere else. */
 export const SubnodeTableSkeleton: React.FC<{ rows?: number }> = ({ rows = 6 }) => {
     const theme = useTheme();
     const isMobile = useMediaQuery(theme.breakpoints.down('sm'));

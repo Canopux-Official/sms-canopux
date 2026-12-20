@@ -12,8 +12,6 @@ import {
 
 import { getStudent, changePassword } from '../../../api/apiFunctions'; 
 
-// --- Interfaces matching Backend Data Structure ---
-
 interface INamedEntity {
   _id: string;
   name: string;
@@ -44,27 +42,22 @@ interface IStudentProfile {
 }
 
 const StudentProfile: React.FC = () => {
-  // Data State
   const [student, setStudent] = useState<IStudentProfile | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
   
-  // Password State
   const [passwordData, setPasswordData] = useState({ current: '', new: '' });
   const [passLoading, setPassLoading] = useState(false);
   
-  // UI State
   const [toast, setToast] = useState<{ open: boolean; message: string; severity: 'success' | 'error' }>({
     open: false, message: '', severity: 'success'
   });
 
-  // --- Fetch Profile Data ---
   useEffect(() => {
     const fetchProfile = async () => {
       try {
         setLoading(true);
         const response = await getStudent(); 
-        // console.log(response)
         if (response.success && response.data) {
           setStudent(response.data as IStudentProfile);
         } else {
@@ -81,8 +74,6 @@ const StudentProfile: React.FC = () => {
     fetchProfile();
   }, []);
 
-  // --- Handlers ---
-
   const handlePasswordUpdate = async () => {
     if (!passwordData.current || !passwordData.new) {
         setToast({ open: true, message: "Please fill in both password fields", severity: 'error' });
@@ -95,7 +86,7 @@ const StudentProfile: React.FC = () => {
         
         if (response.success) {
             setToast({ open: true, message: "Password updated successfully!", severity: 'success' });
-            setPasswordData({ current: '', new: '' }); // Clear inputs
+            setPasswordData({ current: '', new: '' });
         } else {
             setToast({ open: true, message: response.message || "Failed to update password", severity: 'error' });
         }
@@ -108,8 +99,6 @@ const StudentProfile: React.FC = () => {
   };
 
   const handleCloseToast = () => setToast({ ...toast, open: false });
-
-  // --- Helpers ---
 
   const formatDate = (dateString: string) => {
     if (!dateString) return 'N/A';
@@ -125,7 +114,7 @@ const StudentProfile: React.FC = () => {
     try {
         const birthDate = new Date(dob);
         const ageDifMs = Date.now() - birthDate.getTime();
-        const ageDate = new Date(ageDifMs); // miliseconds from epoch
+        const ageDate = new Date(ageDifMs);
         return Math.abs(ageDate.getUTCFullYear() - 1970);
     } catch { return 0; }
   };
@@ -139,8 +128,6 @@ const StudentProfile: React.FC = () => {
         return Math.ceil(diffTime / (1000 * 60 * 60 * 24)); 
     } catch { return 0; }
   };
-
-  // --- Render ---
 
   if (loading) {
     return (
@@ -160,7 +147,6 @@ const StudentProfile: React.FC = () => {
 
   return (
     <Box maxWidth="lg">
-      {/* HEADER SECTION */}
       <ProfileHeader>
         <Avatar 
             src={student.profilePhoto || undefined}
@@ -191,7 +177,6 @@ const StudentProfile: React.FC = () => {
 
       <Box display="flex" flexDirection={{ xs: 'column', lg: 'row' }} gap={3}>
         
-        {/* LEFT COLUMN: INFO */}
         <Box flex={2}>
           <SectionCard elevation={0}>
             <Typography variant="h6" fontWeight={700} mb={3} color="primary">Basic Identity</Typography>
@@ -283,7 +268,6 @@ const StudentProfile: React.FC = () => {
           </SectionCard>
         </Box>
 
-        {/* RIGHT COLUMN: SECURITY */}
         <Box flex={1}>
           <SectionCard elevation={0}>
             <Stack direction="row" alignItems="center" gap={1} mb={2}>
@@ -318,7 +302,6 @@ const StudentProfile: React.FC = () => {
 
       </Box>
 
-      {/* NOTIFICATION TOAST */}
       <Snackbar 
         open={toast.open} 
         autoHideDuration={4000} 

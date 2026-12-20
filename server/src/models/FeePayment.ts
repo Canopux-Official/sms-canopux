@@ -5,14 +5,14 @@ export interface IFeePayment extends Document {
   studentFeeId: mongoose.Types.ObjectId;
   studentId: mongoose.Types.ObjectId;
   installmentId: mongoose.Types.ObjectId;
-  installmentLabel: string;   // snapshot, so history reads fine even if the ledger changes later
+  installmentLabel: string;
 
   amount: number;
   mode: 'cash' | 'upi' | 'card' | 'bank_transfer' | 'cheque';
-  transactionRef?: string;    // UTR / cheque no. / gateway ref — optional
+  transactionRef?: string;
 
-  receiptNumber: string;      // auto-generated via Counter, e.g. RCPT0000001
-  collectedBy: mongoose.Types.ObjectId; // Admin who recorded the payment
+  receiptNumber: string;
+  collectedBy: mongoose.Types.ObjectId;
   remarks?: string;
 
   status: 'success' | 'refunded';
@@ -62,7 +62,8 @@ const FeePaymentSchema: Schema = new Schema({
 }, { timestamps: true });
 
 FeePaymentSchema.index({ studentId: 1, paidAt: -1 });
-// Each institute has its own receipt series
 FeePaymentSchema.index({ organizationId: 1, receiptNumber: 1 }, { unique: true });
+
+FeePaymentSchema.index({ organizationId: 1, paidAt: -1 });
 
 export default mongoose.model<IFeePayment>('FeePayment', FeePaymentSchema);

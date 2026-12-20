@@ -13,7 +13,6 @@ import EditIcon from '@mui/icons-material/Edit';
 import SearchIcon from '@mui/icons-material/Search';
 import { ExamContainer, ExamHeader, ExamGrid, ExamCard } from './TargetExamPage.styles';
 
-// Import API functions
 import { getTargetExams, addTargetExam, updateTargetExam, deleteTargetExam } from '../../api/apiFunctions';
 
 interface IExamUI {
@@ -119,7 +118,6 @@ const TargetExamPage: React.FC = () => {
         </ExamGrid>
       )}
 
-      {/* Reused Dialog Logic */}
       <Dialog open={openDialog} onClose={() => setOpenDialog(false)} maxWidth="sm" fullWidth>
         <DialogTitle>{editingId ? 'Edit Exam' : 'Add New Exam'}</DialogTitle>
         <DialogContent dividers>

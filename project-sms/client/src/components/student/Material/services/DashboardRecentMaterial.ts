@@ -1,5 +1,3 @@
-// services/RecentMaterialsService.ts
-
 import axios from 'axios';
 import { getAuthHeaders } from '../../../../utils/authHeader';
 
@@ -40,11 +38,6 @@ export interface MaterialStats {
   total: number;
 }
 
-// Helper to get auth token from localStorage or cookies
-
-
-// Helper to create axios config with auth headers
-// Helper to create axios config with auth headers
 const getAuthConfig = () => {
   return { headers: getAuthHeaders() };
 };
@@ -69,7 +62,6 @@ export const fetchRecentMaterials = async (
   } catch (error: any) {
     console.error('Error fetching recent materials:', error);
 
-    // Handle specific error cases
     if (error.response?.status === 401) {
       throw new Error('Please login to view materials');
     } else if (error.response?.status === 404) {

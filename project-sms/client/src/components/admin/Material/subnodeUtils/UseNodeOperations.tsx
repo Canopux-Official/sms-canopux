@@ -29,7 +29,6 @@ export const useNodeOperations = (
   });
   const [isSaving, setIsSaving] = useState(false);
 
-  // Always points at the newest list, so a slow request never works on an old copy.
   const nodesRef = useRef<Node[]>(localNodes);
   nodesRef.current = localNodes;
 
@@ -47,7 +46,6 @@ export const useNodeOperations = (
     if (isSaving) return false;
     setIsSaving(true);
     try {
-      // Payload is unchanged on purpose: the backend receives what it receives today.
       const newNode: Node = {
         _id: Date.now().toString(),
         heading: nodeData.heading!,

@@ -23,7 +23,6 @@
 
 .fx { display: grid; grid-template-columns: 236px minmax(0, 1fr); gap: 2rem; align-items: start; }
 
-/* Rail: follows the product's own sidebar, including its yellow/green active marker. */
 .fx-rail { --marker: #eab308; display: flex; flex-direction: column; }
 .fx-rail.is-student { --marker: #22c55e; }
 .fx-group { margin: 1rem 0 0.35rem 0.9rem; font-size: 1rem; font-weight: 600; color: var(--ink-soft); }

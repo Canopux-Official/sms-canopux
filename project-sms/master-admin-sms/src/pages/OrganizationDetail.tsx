@@ -34,7 +34,6 @@ import EditUsernameDialog from '../components/EditUsernameDialog';
 
 const money = (n: number | undefined | null, currency = 'INR') => `${currency} ${(n ?? 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
-/** Plain-language summary of what a (mid-plan) change did to the old plan's charges. */
 const describePlanChange = (r: AssignPlanResult): string => {
   const parts = [`Plan assigned: ${r.subscription.planName} — ${r.invoices.length} charge${r.invoices.length === 1 ? '' : 's'} scheduled.`];
   if (r.change.replacedPlans.length > 0) {
@@ -79,7 +78,6 @@ export default function OrganizationDetail() {
     navigate('/login', { replace: true });
   }, [logout, navigate]);
 
-  // `silent` refreshes the numbers in place (no full-page spinner) — used after payments and invoice actions.
   const load = useCallback(async (silent = false) => {
     if (!id) return;
     if (!silent) setLoading(true);
@@ -231,7 +229,6 @@ export default function OrganizationDetail() {
           </Alert>
         )}
 
-        {/* Overview stat row — all figures come from the ledger below */}
         <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'repeat(2, minmax(0, 1fr))', md: 'repeat(4, minmax(0, 1fr))' }, gap: 2 }}>
           <StatCard label="Status" value={<OrgStatusBadge status={organization.status} />} icon={<GroupIcon />} accent="#0b2021" />
           <StatCard
@@ -250,7 +247,6 @@ export default function OrganizationDetail() {
           />
         </Box>
 
-        {/* Plan / subscription + admin info */}
         <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'minmax(0, 2fr) minmax(0, 1fr)' }, gap: 2 }}>
           <Paper variant="outlined" sx={{ p: 3, borderRadius: 3 }}>
             <Stack direction="row" justifyContent="space-between" alignItems="flex-start" sx={{ mb: 2 }}>
@@ -330,7 +326,6 @@ export default function OrganizationDetail() {
 
         {planChangeNotice && <Alert severity="success" onClose={() => setPlanChangeNotice(null)}>{planChangeNotice}</Alert>}
 
-        {/* Ledger: one block per plan purchase, one row per charge (one-time fee + each month) */}
         <BillingLedger
           subscriptions={billing.subscriptions}
           invoices={invoices}

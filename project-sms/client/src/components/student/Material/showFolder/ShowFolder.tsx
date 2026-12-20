@@ -60,8 +60,6 @@ interface LocationState {
   timestamp?: number;
 }
 
-/* ---------- Skeleton placeholders (shown only when nothing is on screen yet) ---------- */
-
 const ClassSkeletonRows: React.FC<{ rows?: number }> = ({ rows = 5 }) => (
   <>
     {Array.from({ length: rows }).map((_, i) => (
@@ -139,7 +137,6 @@ const headCellSx = {
   py: 2,
 };
 
-// Main App Component
 const StudentFolderStructure: React.FC = () => {
   const location = useLocation();
   const locationState = location.state as LocationState;
@@ -152,7 +149,7 @@ const StudentFolderStructure: React.FC = () => {
   const [loadingLevel, setLoadingLevel] = useState<"root" | "folder">("root");
   const [loadError, setLoadError] = useState<string | null>(null);
   const cacheRef = useRef<Map<string, Node[]>>(new Map());
-  const requestRef = useRef(0); // lets a newer click win over an older, slower one
+  const requestRef = useRef(0);
   const [highlightedItemId, setHighlightedItemId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [snackbar, setSnackbar] = useState<SnackbarState>({
@@ -168,7 +165,7 @@ const StudentFolderStructure: React.FC = () => {
     setLoadingLevel("root");
     setSearchQuery("");
     if (cached) {
-      setCurrentItems(cached); // show what we already have, refresh below
+      setCurrentItems(cached);
       setCurrentNode(null);
       setLoading(false);
     } else {
@@ -205,7 +202,7 @@ const StudentFolderStructure: React.FC = () => {
       setCurrentNode(node);
       setLoading(false);
     } else {
-      setLoading(true); // the current list stays visible until the new one arrives
+      setLoading(true);
     }
     try {
       const items = await fetchNodesByParentId(node._id);
@@ -280,7 +277,6 @@ const StudentFolderStructure: React.FC = () => {
     [loadRootClasses]
   );
 
-  // Same trigger as before: dashboard links still arrive through router state.
   useEffect(() => {
     if (locationState?.shouldNavigate && locationState?.navigateToPath) {
       navigateToPath(locationState.navigateToPath);
@@ -296,7 +292,6 @@ const StudentFolderStructure: React.FC = () => {
     loadRootClasses,
   ]);
 
-  // Scroll to the row a dashboard link pointed at, once the list is on screen
   useEffect(() => {
     if (!highlightedItemId || loading) return;
     document
@@ -304,7 +299,6 @@ const StudentFolderStructure: React.FC = () => {
       ?.scrollIntoView({ behavior: "smooth", block: "center" });
   }, [highlightedItemId, loading, currentItems]);
 
-  // Clear the highlight after 4 seconds, and never after the page is left
   useEffect(() => {
     if (!highlightedItemId) return;
     const timer = setTimeout(() => setHighlightedItemId(null), 4000);
@@ -361,8 +355,8 @@ const StudentFolderStructure: React.FC = () => {
 
   const isRootLevel = !currentNode;
 
-  const initialLoading = loading && currentItems.length === 0; // nothing to show yet: skeleton
-  const navigating = loading && currentItems.length > 0; // list on screen: dim it + progress bar
+  const initialLoading = loading && currentItems.length === 0;
+  const navigating = loading && currentItems.length > 0;
   const rootColumns = initialLoading ? loadingLevel === "root" : isRootLevel;
 
   const currentBreadcrumb = currentNode
@@ -380,13 +374,11 @@ const StudentFolderStructure: React.FC = () => {
       }}
     >
       <Container maxWidth={false} disableGutters>
-        {/* Header Section */}
         <Box
           sx={{
             mb: 3,
                       }}
         >
-          {/* Title Row */}
           <Box
             sx={{
               display: "flex",
@@ -397,7 +389,6 @@ const StudentFolderStructure: React.FC = () => {
             <PageTitle title="Study Materials" />
           </Box>
 
-          {/* Search Bar */}
           <Box sx={{ mb: 2 }}>
             <TextField
               fullWidth
@@ -435,7 +426,6 @@ const StudentFolderStructure: React.FC = () => {
             />
           </Box>
 
-          {/* Breadcrumbs */}
           <Paper
             elevation={0}
             sx={{
@@ -521,7 +511,6 @@ const StudentFolderStructure: React.FC = () => {
             </Breadcrumbs>
           </Paper>
 
-          {/* Results Info */}
           {!loading && (
             <Box sx={{ mt: 2, display: "flex", alignItems: "center", gap: 1 }}>
               <Chip
@@ -545,7 +534,6 @@ const StudentFolderStructure: React.FC = () => {
         </Box>
 
         {loadError && currentItems.length === 0 && !loading ? (
-          /* Error State */
           <Paper
             elevation={0}
             sx={{
@@ -567,7 +555,6 @@ const StudentFolderStructure: React.FC = () => {
             </Button>
           </Paper>
         ) : !loading && filteredItems.length === 0 ? (
-          /* Empty State */
           <Paper
             elevation={0}
             sx={{
@@ -603,7 +590,6 @@ const StudentFolderStructure: React.FC = () => {
             )}
           </Paper>
         ) : (
-          /* Content Display - List View Only */
           <Box sx={{ position: "relative" }}>
             {navigating && (
               <LinearProgress
@@ -625,7 +611,6 @@ const StudentFolderStructure: React.FC = () => {
               }}
             >
               {!isMobile ? (
-                /* Desktop Table View */
                 <TableContainer
                   component={Paper}
                   elevation={0}
@@ -699,7 +684,6 @@ const StudentFolderStructure: React.FC = () => {
                   </Table>
                 </TableContainer>
               ) : (
-                /* Mobile List View */
                 <Box
                   sx={{ backgroundColor: "white", borderRadius: 3, overflow: "hidden" }}
                 >
@@ -735,7 +719,6 @@ const StudentFolderStructure: React.FC = () => {
         )}
       </Container>
 
-      {/* Snackbar for notifications */}
       <Snackbar
         open={snackbar.open}
         autoHideDuration={4000}

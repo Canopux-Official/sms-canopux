@@ -1,5 +1,3 @@
-// components/MonthCalendar.tsx
-
 import React from 'react';
 import { Box, Typography, Tooltip } from '@mui/material';
 import type { MonthData } from '../types';
@@ -14,15 +12,12 @@ const MonthCalendar: React.FC<MonthCalendarProps> = ({ monthData }) => {
   const daysInMonth = getDaysInMonth(year, month);
   const firstDayOfWeek = getFirstDayOfMonth(year, month);
 
-  // Create array for calendar grid (7 columns for week)
   const calendarDays: (number | null)[] = [];
   
-  // Add empty cells for days before month starts
   for (let i = 0; i < firstDayOfWeek; i++) {
     calendarDays.push(null);
   }
   
-  // Add actual days
   for (let day = 1; day <= daysInMonth; day++) {
     calendarDays.push(day);
   }
@@ -46,14 +41,14 @@ const MonthCalendar: React.FC<MonthCalendarProps> = ({ monthData }) => {
     const isAbsent = days[dayKey] === false;
     const isMarked = hasData && (isPresent || isAbsent);
 
-    let backgroundColor = '#e8eaed'; // Default (not marked)
+    let backgroundColor = '#e8eaed';
     let tooltipText = 'No data';
 
     if (isPresent) {
-      backgroundColor = '#4caf50'; // Green for present
+      backgroundColor = '#4caf50';
       tooltipText = `Present on ${month}/${day}`;
     } else if (isAbsent) {
-      backgroundColor = '#f44336'; // Red for absent
+      backgroundColor = '#f44336';
       tooltipText = `Absent on ${month}/${day}`;
     } else if (status === 'future') {
       backgroundColor = '#f5f5f5';
@@ -90,7 +85,6 @@ const MonthCalendar: React.FC<MonthCalendarProps> = ({ monthData }) => {
         px: 1,
       }}
     >
-      {/* Month Label */}
       <Typography
         variant="caption"
         sx={{
@@ -104,7 +98,6 @@ const MonthCalendar: React.FC<MonthCalendarProps> = ({ monthData }) => {
         {MONTH_NAMES_FULL[month - 1]}
       </Typography>
 
-      {/* Calendar Grid */}
       {!hasData && message ? (
         <Box
           sx={{
@@ -141,7 +134,6 @@ const MonthCalendar: React.FC<MonthCalendarProps> = ({ monthData }) => {
         </Box>
       )}
 
-      {/* Month Stats */}
       {hasData && monthData.stats.total > 0 && (
         <Box sx={{ mt: 1 }}>
           <Typography

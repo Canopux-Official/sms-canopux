@@ -74,7 +74,6 @@ export default function BrowseImageModal({ open, onClose, onSelect }: BrowseImag
       fullWidth
       PaperProps={{ sx: { borderRadius: '16px', overflow: 'hidden' } }}
     >
-      {/* ── Header ── */}
       <Box sx={{
         px: 3, py: 2,
         borderBottom: '1px solid #f0f0f0',
@@ -98,7 +97,6 @@ export default function BrowseImageModal({ open, onClose, onSelect }: BrowseImag
         </IconButton>
       </Box>
 
-      {/* ── Search ── */}
       <Box sx={{ px: 3, pt: 2.5, pb: 1 }}>
         <TextField
           fullWidth
@@ -127,7 +125,6 @@ export default function BrowseImageModal({ open, onClose, onSelect }: BrowseImag
         />
       </Box>
 
-      {/* ── Result count / error ── */}
       <Box sx={{ px: 3, pb: 1 }}>
         {error ? (
           <Typography variant="caption" color="error">{error}</Typography>
@@ -139,7 +136,6 @@ export default function BrowseImageModal({ open, onClose, onSelect }: BrowseImag
         ) : null}
       </Box>
 
-      {/* ── Image grid ── */}
       <Box sx={{ px: 3, pb: 2, maxHeight: 380, overflowY: 'auto' }}>
         {loading ? (
           <Box sx={{ display: 'flex', justifyContent: 'center', py: 6 }}>
@@ -232,7 +228,6 @@ export default function BrowseImageModal({ open, onClose, onSelect }: BrowseImag
         )}
       </Box>
 
-      {/* ── Footer ── */}
       <Box sx={{
         px: 3, py: 2,
         borderTop: '1px solid #f0f0f0',

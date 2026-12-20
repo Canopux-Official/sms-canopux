@@ -1,4 +1,3 @@
-// server/src/controllers/platform/subscriptionController.ts
 import { Response } from 'express';
 import mongoose from 'mongoose';
 import Organization from '../../models/Organization';
@@ -14,15 +13,6 @@ const num = (v: unknown, label: string): number | undefined => {
     return n;
 };
 
-// POST /platform/organizations/:id/subscription
-//
-// Body (everything except planId is optional; omitted = use the plan's own value):
-//   planId, startDate, durationDays, price (custom subtotal), discountPercent, taxPercent, notes,
-//   maxStudents  -> a number overrides the plan's limit; null means "unlimited"; omit to keep the plan's,
-//   carryOverRemainingDays -> true adds the days still left on the current plan to the new period,
-//   createInvoice -> defaults to true: creates the billing schedule (one invoice for the one-time fee + one per
-//                    month, all issued, billed in advance). Changing plan midway voids the old plan's unpaid
-//                    future months and carries any prepaid amount onto the new plan.
 export const assignPlan = async (req: PlatformAuthRequest, res: Response) => {
     try {
         const id = String(req.params.id);

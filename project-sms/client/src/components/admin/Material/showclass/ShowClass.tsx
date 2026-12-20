@@ -75,7 +75,6 @@ const ShowClass: React.FC = () => {
   const [isCreating, setIsCreating] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
 
-  // Dialog states
   const [openClassSelectionDialog, setOpenClassSelectionDialog] = useState(false);
   const [selectedClassType, setSelectedClassType] = useState<string>('');
   const [selectedTargetExamId, setSelectedTargetExamId] = useState<string>('');
@@ -87,19 +86,16 @@ const ShowClass: React.FC = () => {
   const [openDeleteDialog, setOpenDeleteDialog] = useState(false);
   const [deletingNodeId, setDeletingNodeId] = useState<string | null>(null);
 
-  // Dynamic options
   const [targetExams, setTargetExams] = useState<TargetExam[]>([]);
   const [streams, setStreams] = useState<Stream[]>([]);
   const [isLoadingOptions, setIsLoadingOptions] = useState(true);
 
-  // Filter states
   const [searchTerm, setSearchTerm] = useState('');
   const [filterTag, setFilterTag] = useState('');
   const [filterClassType, setFilterClassType] = useState('');
   const [filterStream, setFilterStream] = useState('');
   const [filterTargetExam, setFilterTargetExam] = useState('');
 
-  // Snackbar state
   const [snackbar, setSnackbar] = useState<{
     open: boolean;
     message: string;
@@ -110,7 +106,6 @@ const ShowClass: React.FC = () => {
     severity: 'info',
   });
 
-  // Fetch data
   useEffect(() => {
     const fetchClasses = async () => {
       setIsLoadingClasses(true);
@@ -155,10 +150,8 @@ const ShowClass: React.FC = () => {
     fetchOptions();
   }, []);
 
-  // Get root classes
   const rootClasses = allNodes.filter((node) => node.parentId === null);
 
-  // Safely extract stream/targetExam name from populated object or raw string/ID
   const getNameFromField = (
     field: { _id?: string; name?: string } | string | null | undefined,
     list: { _id: string; name: string }[]
@@ -173,7 +166,6 @@ const ShowClass: React.FC = () => {
 
 
 
-  // Filter logic
   const filteredClasses = rootClasses.filter((node) => {
     const matchesSearch =
       searchTerm === '' ||
@@ -189,7 +181,6 @@ const ShowClass: React.FC = () => {
     return matchesSearch && matchesTargetExam && matchesStream && matchesClassType;
   });
 
-  // Handlers
   const handleClassClick = (classId: string) => {
     setSelectedNodeId(classId);
   };
@@ -250,13 +241,11 @@ const ShowClass: React.FC = () => {
         type: 'folder',
         parentId: null,
         ...created,
-        // show names immediately, using the lists already loaded on this page
         targetExam: exam ? { _id: exam._id, name: exam.name } : selectedTargetExamId,
         stream: stream ? { _id: stream._id, name: stream.name } : selectedStreamId || null,
         classType: created.classType || className,
       };
 
-      // add, or replace if the server returned a class that already exists
       setAllNodes((prev) =>
         prev.some((n) => n._id === newNode._id)
           ? prev.map((n) => (n._id === newNode._id ? newNode : n))
@@ -435,7 +424,6 @@ const ShowClass: React.FC = () => {
       }}
     >
       <Container maxWidth={false} disableGutters>
-        {/* Header */}
         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: { xs: 'stretch', sm: 'center' }, mb: 2, flexDirection: { xs: 'column', sm: 'row' } }}>
           <Box sx={{ mb: { xs: 2, sm: 0 } }}>
             <PageTitle title="Upload Material" subtitle="Manage and organize all classes for students" />
@@ -450,11 +438,11 @@ const ShowClass: React.FC = () => {
               color: 'white',
               textTransform: 'none',
               borderRadius: '8px',
-              px: { xs: 3, sm: 3 }, // Padding for mobile
-              py: { xs: 1.5, sm: 1.25 }, // Adjust vertical padding for mobile
+              px: { xs: 3, sm: 3 },
+              py: { xs: 1.5, sm: 1.25 },
               fontWeight: 600,
-              fontSize: { xs: '16px', sm: '16px' }, // Adjust font size for mobile
-              width: { xs: '100%', sm: 'auto' }, // Full width on mobile, auto on larger screens
+              fontSize: { xs: '16px', sm: '16px' },
+              width: { xs: '100%', sm: 'auto' },
               '&:hover': {
                 backgroundColor: 'primary.light',
               },
@@ -465,7 +453,6 @@ const ShowClass: React.FC = () => {
         </Box>
 
 
-        {/* Filters */}
         <ClassFilters
           searchTerm={searchTerm}
           onSearchChange={setSearchTerm}
@@ -482,7 +469,6 @@ const ShowClass: React.FC = () => {
           classOptions={CLASS_OPTIONS}
         />
 
-        {/* Results count */}
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
           <FilterList sx={{ color: '#9e9e9e', fontSize: 20 }} />
           <Typography variant="body2" color="text.secondary">
@@ -490,7 +476,6 @@ const ShowClass: React.FC = () => {
           </Typography>
         </Box>
 
-        {/* Table */}
         {isLoadingClasses ? (
           <ClassTableSkeleton rows={5} />
         ) : filteredClasses.length === 0 ? (
@@ -552,7 +537,6 @@ const ShowClass: React.FC = () => {
         )}
       </Container>
 
-      {/* Dialogs remain the same... */}
       <Dialog
         open={openClassSelectionDialog}
         onClose={handleCloseClassSelectionDialog}

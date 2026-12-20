@@ -17,8 +17,8 @@ export interface Notice {
   imageLink?: string;
   tag?: string;
   classType?: string;
-  streams?: Stream[]; // Changed to array
-  targetExams?: TargetExam[]; // Changed to array
+  streams?: Stream[];
+  targetExams?: TargetExam[];
   isForAll: boolean;
   createdAt: string;
   updatedAt: string;
@@ -30,7 +30,7 @@ export interface NoticeFormData {
   imageLink: string;
   tag: string;
   classType: string;
-  streams: string[]; // Changed to array of IDs
-  targetExams: string[]; // Changed to array of IDs
+  streams: string[];
+  targetExams: string[];
   isForAll: boolean;
 }

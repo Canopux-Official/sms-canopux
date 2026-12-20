@@ -1,5 +1,3 @@
-// types/attendance.types.ts
-
 export interface MonthData {
   month: number;
   year: number;

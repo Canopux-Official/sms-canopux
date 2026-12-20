@@ -1,4 +1,3 @@
-/** Colours of the institute website, taken from the shared theme. */
 export const INK = '#0f2027'
 export const DEEP = '#0b2021'
 export const GOLD = '#FFD700'

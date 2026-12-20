@@ -25,8 +25,6 @@ function slugify(value: string): string {
     .slice(0, 32);
 }
 
-// Matches the institute app's own login-form validation (10-digit mobile number) — an admin
-// created with a phone number that fails this check would never be able to log in.
 const PHONE_REGEX = /^[0-9]{10}$/;
 
 type SlugStatus = 'idle' | 'checking' | 'available' | 'taken' | 'invalid';
@@ -87,7 +85,6 @@ export default function CreateOrganization() {
     return () => { if (debounceRef.current) clearTimeout(debounceRef.current); };
   }, [slug, handleSessionExpired]);
 
-  // Suggest the username from the slug until the admin edits it themselves.
   useEffect(() => {
     if (!usernameTouched) {
       // eslint-disable-next-line react-hooks/set-state-in-effect -- derived value, syncing two controlled fields

@@ -33,14 +33,12 @@ export default function Login() {
     if (result.success) {
       navigate('/organizations', { replace: true });
     } else {
-      // Per the build guide: don't build custom error copy, just surface what the API sends back.
       setError(result.message || 'Invalid credentials');
     }
   };
 
   return (
     <Box sx={{ minHeight: '100vh', display: 'flex' }}>
-      {/* Brand panel */}
       <Box
         sx={{
           display: { xs: 'none', md: 'flex' },
@@ -68,7 +66,6 @@ export default function Login() {
         <CanopuxCredit on="dark" />
       </Box>
 
-      {/* Form panel */}
       <Box sx={{ flexGrow: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', px: 3, bgcolor: 'background.default' }}>
         <Box sx={{ width: '100%', maxWidth: 380 }}>
           <Stack spacing={1} sx={{ mb: 4, display: { md: 'none' } }}>

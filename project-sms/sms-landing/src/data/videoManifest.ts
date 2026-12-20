@@ -17,38 +17,24 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 
-/**
- * Single source of truth for the product demo videos.
- *
- * Every key maps to four files in public/videos/v1:
- *   <key>.mp4 / <key>.webp        1440x784, 30fps  (desktop)
- *   <key>-sm.mp4 / <key>-sm.webp   800x436, 30fps  (phones, slow connections)
- *
- * The copy next to each key describes what the recording really shows. If a recording is
- * replaced, update its text here and bump the v1 folder: the files are cached forever.
- */
 export type DemoRole = 'admin' | 'student';
 
 export interface DemoVideo {
   key: string;
   role: DemoRole;
   group: string;
-  /** Same wording as the sidebar item inside the product. */
   label: string;
   title: string;
   desc: string;
   points: string[];
-  /** Route shown in the browser frame. */
   path: string;
   icon: LucideIcon;
-  /** Long form-filling recordings play slightly faster. */
   rate: number;
 }
 
 export const VIDEO_WIDTH = 1440;
 export const VIDEO_HEIGHT = 784;
 
-/** Set VITE_VIDEO_BASE_URL to serve the same files from a CDN instead of this site. */
 const BASE = (import.meta.env.VITE_VIDEO_BASE_URL || '/videos/v1').replace(/\/$/, '');
 
 const demo = (key: string, rate: number, d: Omit<DemoVideo, 'key' | 'role' | 'rate'>): DemoVideo => ({
@@ -224,7 +210,6 @@ const network = (): NetworkInfo =>
 const prefersSmall = () =>
   window.matchMedia('(max-width: 768px)').matches || /2g|3g/.test(network().effectiveType ?? '');
 
-/** Visitors who asked for less motion or less data get posters and a play button. */
 export const canAutoplay = () =>
   !network().saveData && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 

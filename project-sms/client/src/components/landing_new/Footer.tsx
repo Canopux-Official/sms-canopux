@@ -20,7 +20,6 @@ interface FooterData {
 }
 
 interface FooterProps {
-  /** Links to the sections this page really has. */
   sections: string[]
   data?: FooterData
   orgName?: string
@@ -51,7 +50,6 @@ export default function Footer({ data, orgName, logoUrl, sections }: FooterProps
 
   return (
     <Box id="footer" component="footer" sx={{ scrollMarginTop: 64 }}>
-      {/* Contact */}
       <Box sx={{ bgcolor: GOLD, color: INK, py: { xs: 8, md: 11 } }}>
         <Container maxWidth="lg">
           <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: hasContact ? '7fr 5fr' : '1fr' }, gap: { xs: 4, md: 8 }, alignItems: 'end' }}>

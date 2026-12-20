@@ -28,7 +28,6 @@ export default function PlansPage() {
   const [deletingPlan, setDeletingPlan] = useState<PlanSummary | null>(null);
   const [deleteLoading, setDeleteLoading] = useState(false);
 
-  // If the API is still running the previous build, plans arrive without the new fee fields.
   const serverOutdated = plans.some((p) => p.oneTimePrice === undefined || p.monthlyMaintenance === undefined);
 
   const handleSessionExpired = useCallback(() => {
@@ -77,7 +76,7 @@ export default function PlansPage() {
     } else {
       setDeletingPlan(null);
       setError(result.message || 'Failed to delete plan');
-      loadPlans(); // the institute count may have changed since the page loaded
+      loadPlans();
     }
   };
 
