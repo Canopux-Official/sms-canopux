@@ -1,47 +1,36 @@
 import './Footer.css';
+import { CONTACT, PRODUCT, SECTIONS } from '../../data/site';
+import { CanopuxWordmark } from '../common/Brand/Brand';
 
 export default function Footer() {
-
-  const COLS = [
-    { title: 'Platform', links: [{ label: 'Student Management', href: '#' }, { label: 'Attendance', href: '#' }, { label: 'Academics', href: '#' }, { label: 'Fee & Finance', href: '#' }, { label: 'Faculty', href: '#' }, { label: 'Analytics', href: '#' }] },
-    { title: 'Solutions', links: [{ label: 'Schools', href: '#' }, { label: 'Colleges', href: '#' }, { label: 'Universities', href: '#' }, { label: 'Coaching Institutes', href: '#' }, { label: 'Multi-Campus', href: '#' }] },
-    { title: 'Resources', links: [{ label: 'Documentation', href: '#' }, { label: 'API Reference', href: '#' }, { label: 'Changelog', href: '#' }, { label: 'Status Page', href: '#' }, { label: 'Blog', href: '#' }] },
-    { title: 'Company', links: [{ label: 'About Canopux', href: 'https://canopux.org', external: true }, { label: 'Careers', href: 'https://canopux.org/careers', external: true }, { label: 'Contact', href: 'https://canopux.org/contact', external: true }, { label: 'Privacy Policy', href: '#' }, { label: 'Terms of Service', href: '#' }] },
-  ];
   return (
-    <footer className="lp-footer">
-      <div className="lp-container">
-        <div className="footer-grid">
-          <div className="footer-brand">
-            <div className="footer-logo">
-              <div className="footer-logo-icon">C</div>
-              <span className="footer-logo-text">Canopux <span>SMS</span></span>
-            </div>
-            <p>The modern operating system for education. Built for institutions that demand more than a basic school ERP.</p>
+    <footer className="foot on-board" id="contact">
+      <div className="wrap">
+        <div className="foot-top">
+          <div>
+            <h2>See it before you decide</h2>
+            <p>We will walk you through it and answer your questions. You talk to the team that builds it.</p>
+            <a className="btn btn-yellow" href={CONTACT.demoUrl} target="_blank" rel="noopener noreferrer">
+              Book a demo on WhatsApp
+            </a>
           </div>
-          {COLS.map(col => (
-            <div key={col.title} className="footer-col">
-              <h4>{col.title}</h4>
-              <ul className="footer-links">
-                {col.links.map(l => (
-                  <li key={l.label}>
-                    <a href={l.href} target={l.external ? "_blank" : "_self"} rel={l.external ? "noopener noreferrer" : undefined}>
-                      {l.label} {l.external && <span style={{ fontSize: '0.7em', opacity: 0.5, marginLeft: '4px' }}>↗</span>}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
+          <ul className="foot-contact">
+            <li><a href={CONTACT.phoneUrl}>{CONTACT.phone}</a></li>
+            <li><a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a></li>
+            <li>{CONTACT.city}</li>
+          </ul>
+          <nav aria-label="Footer">
+            {SECTIONS.map((s) => (
+              <a key={s.id} href={`#${s.id}`}>{s.label}</a>
+            ))}
+          </nav>
         </div>
-        <div className="footer-bottom">
-          <span>© 2026 <a href="https://canopux.org" target="_blank" rel="noopener noreferrer" style={{ color: 'inherit', textDecoration: 'underline' }}>Canopux</a>. All rights reserved.</span>
-          <div className="footer-bottom-links">
-            <a href="#">Privacy</a>
-            <a href="#">Terms</a>
-            <a href="#">Security</a>
-            <a href="#">Contact</a>
-          </div>
+        <a className="foot-mark" href={CONTACT.site} aria-label="Visit canopux.org">
+          <CanopuxWordmark />
+        </a>
+        <div className="foot-end">
+          <p>{PRODUCT.name} is made by Canopux. Vidya means learning, and the orbit comes from our planet.</p>
+          <p>© 2026 Canopux</p>
         </div>
       </div>
     </footer>

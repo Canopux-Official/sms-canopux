@@ -7,7 +7,7 @@
   padding: 1rem;
   border: 0;
   overflow-y: auto;
-  background: rgba(11, 18, 32, 0.96);
+  background: rgb(8 28 23 / 0.97);
   color: #fff;
 }
 .tour:focus { outline: none; }
@@ -18,13 +18,13 @@
 .tour-segments button { flex: 1; height: 44px; padding: 0; border: 0; background: transparent; cursor: pointer; }
 .tour-segments i { display: block; height: 4px; border-radius: 2px; overflow: hidden; background: rgba(255, 255, 255, 0.22); }
 .tour-segments button:hover i { background: rgba(255, 255, 255, 0.45); }
-.tour-segments i span { display: block; height: 100%; background: var(--accent); transform-origin: left; }
+.tour-segments i span { display: block; height: 100%; background: var(--yellow); transform-origin: left; }
 
 .tour-video { animation: tour-zoom 0.45s cubic-bezier(0.16, 1, 0.3, 1); }
 .tour-footer { display: flex; justify-content: space-between; gap: 2rem; min-height: 128px; margin-top: 1.1rem; }
-.tour-who { font-size: 0.85rem; font-weight: 600; color: var(--accent); }
-.tour-footer h2 { font: 800 1.5rem/1.3 'Manrope', sans-serif; }
-.tour-footer h2 + p { max-width: 62ch; color: #cbd5e1; }
+.tour-who { font-size: 1rem; font-weight: 600; color: var(--yellow); }
+.tour-footer h2 { font: 700 1.5rem/1.3 var(--font); font-stretch: 112%; }
+.tour-footer h2 + p { max-width: 62ch; color: var(--chalk-soft); }
 .tour-nav { display: flex; gap: 0.5rem; }
 .tour-nav button,
 .tour-close {
@@ -42,7 +42,7 @@
 .tour-close:hover { background: rgba(255, 255, 255, 0.24); }
 .tour-nav button:disabled { opacity: 0.35; cursor: default; }
 .tour-close { position: absolute; top: 0; right: 0; }
-.tour button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.tour button:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; }
 
 @keyframes tour-in { from { opacity: 0; } }
 @keyframes tour-zoom { from { opacity: 0; transform: scale(0.94); } }

@@ -1,7 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { Check } from 'lucide-react';
 import './FeaturesSection.css';
-import { FEATURES } from '../../data/constants';
 import { demosFor, posterSrc, posterSrcSet, type DemoRole, type DemoVideo } from '../../data/videoManifest';
 import { DemoPlayer } from '../common/DemoPlayer/DemoPlayer';
 
@@ -14,9 +13,12 @@ const ROLE_LABELS: [DemoRole, string][] = [
   ['student', 'Student portal'],
 ];
 
-/** Modules without a recording. They are listed as text rather than shown with an unrelated video. */
-const TEXT_ONLY = ['Analytics Dashboard', 'Fee & Finance', 'Faculty'];
-const TEXT_FEATURES = FEATURES.filter((f) => TEXT_ONLY.includes(f.title));
+/** Modules that exist but have no recording yet. */
+const NOT_RECORDED = [
+  ['Fees', 'Fee structures, instalments, receipts and dues. There is a sample further down.'],
+  ['Subjects', 'The list of subjects you teach, used in student profiles and study material.'],
+  ['My Marks', 'Published results in the student portal.'],
+];
 
 const STAGE_SIZES = '(max-width: 960px) 100vw, 900px';
 const warmPoster = (video: DemoVideo) => {
@@ -83,14 +85,13 @@ export default function FeaturesSection() {
   }, [current]);
 
   return (
-    <section className="lp-features" id="features">
-      <div className="lp-container">
-        <div className="features-header">
-          <div className="section-tag glow-tag">Core Modules</div>
-          <h2 className="section-headline">Everything your institution needs.</h2>
-          <p className="section-sub center">
-            Pick any module to watch it being used. These are recordings of the real product.
-          </p>
+    <section className="modules band" id="modules">
+      <div className="wrap">
+        <div className="modules-head">
+          <div>
+            <h2>Watch each module being used</h2>
+            <p className="lede">These are recordings of the real product with a sample institute. Pick any screen from the menu.</p>
+          </div>
           <div className="fx-roles" role="group" aria-label="Choose whose screens to see">
             {ROLE_LABELS.map(([role, label]) => (
               <button
@@ -165,7 +166,7 @@ export default function FeaturesSection() {
               <ul>
                 {current.points.map((point) => (
                   <li key={point}>
-                    <Check size={16} strokeWidth={3} aria-hidden="true" />
+                    <Check size={18} aria-hidden="true" />
                     {point}
                   </li>
                 ))}
@@ -174,14 +175,14 @@ export default function FeaturesSection() {
           </div>
         </div>
 
-        <div className="fx-more">
-          {TEXT_FEATURES.map((f) => (
-            <div key={f.title}>
-              <h4>{f.title}</h4>
-              <p>{f.desc}</p>
+        <dl className="fx-more">
+          {NOT_RECORDED.map(([name, text]) => (
+            <div key={name}>
+              <dt>{name}</dt>
+              <dd>{text}</dd>
             </div>
           ))}
-        </div>
+        </dl>
       </div>
     </section>
   );

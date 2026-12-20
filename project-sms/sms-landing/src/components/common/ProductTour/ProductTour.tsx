@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import './ProductTour.css';
 import { ALL_DEMOS } from '../../../data/videoManifest';
+import { PRODUCT } from '../../../data/site';
 import { DemoPlayer } from '../DemoPlayer/DemoPlayer';
 
 /** Full-screen playlist of every recording, with one progress segment per chapter. */
@@ -29,7 +30,7 @@ export default function ProductTour({ onClose }: { onClose: () => void }) {
       ref={dialogRef}
       className="tour"
       tabIndex={-1}
-      aria-label="Canopux SMS product tour"
+      aria-label={`${PRODUCT.name} product tour`}
       onCancel={(e) => {
         e.preventDefault();
         onClose();

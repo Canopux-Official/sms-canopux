@@ -62,16 +62,16 @@ export const DEMOS = {
   adminStudents: demo('admin-students', 1.75, {
     group: 'Every day',
     label: 'Students Directory',
-    title: 'Student Management',
+    title: 'Students directory',
     desc: 'Add a student once, with class, stream, target exams and subjects. Then search, filter or deactivate from one directory.',
-    points: ['Full student profiles', 'Excel import', 'Filter by class or exam'],
+    points: ['Student profiles', 'Excel import', 'Filter by class or exam'],
     path: 'admin/students',
     icon: Users,
   }),
   adminAttendance: demo('admin-attendance', 1, {
     group: 'Every day',
     label: 'Attendance',
-    title: 'Attendance Tracking',
+    title: 'Attendance',
     desc: 'Tap a cell for present or absent, or mark the whole class present in one click, then save the day.',
     points: ['Mark all present', 'Monthly grid', 'Review before saving'],
     path: 'admin/attendance',
@@ -80,7 +80,7 @@ export const DEMOS = {
   adminMarks: demo('admin-marks', 1.4, {
     group: 'Every day',
     label: 'Marks & Exams',
-    title: 'Academic Management',
+    title: 'Marks and exams',
     desc: 'Create a test, assign the right students, enter marks in a simple table and publish the results.',
     points: ['Test creation', 'Marks entry', 'Result publishing'],
     path: 'admin/marks',
@@ -89,7 +89,7 @@ export const DEMOS = {
   adminNotices: demo('admin-notices', 1, {
     group: 'Every day',
     label: 'Add Notice',
-    title: 'Communication',
+    title: 'Notices',
     desc: 'Write a notice and send it to everyone, or only to a chosen class, stream or target exam.',
     points: ['Targeted broadcasts', 'Notice board', 'Tags and filters'],
     path: 'admin/notice',
@@ -98,7 +98,7 @@ export const DEMOS = {
   adminMaterials: demo('admin-materials', 1.2, {
     group: 'Every day',
     label: 'Upload Material',
-    title: 'Study Material',
+    title: 'Study material',
     desc: 'Create a class space for an exam and stream, then add subject folders, file links, references and due dates.',
     points: ['Subject folders', 'File and reference links', 'Due dates'],
     path: 'admin/upload',
@@ -116,7 +116,7 @@ export const DEMOS = {
   adminExams: demo('admin-exams', 1.1, {
     group: 'Academic setup',
     label: 'Target Exams',
-    title: 'Target Exams',
+    title: 'Target exams',
     desc: 'List the boards and entrance exams your students prepare for. Students, material and notices can all be grouped by them.',
     points: ['JEE, NEET, CUET, boards', 'On/off switch', 'Groups students and content'],
     path: 'admin/target-exams',
@@ -125,7 +125,7 @@ export const DEMOS = {
   adminSessions: demo('admin-sessions', 1.1, {
     group: 'Academic setup',
     label: 'Session Manager',
-    title: 'Year-end Promotion',
+    title: 'Year-end promotion',
     desc: 'Move a whole batch to the next session. Choose promote, retain or discontinue for each student and confirm once.',
     points: ['Batch promotion', 'Per-student choice', 'Session rollover'],
     path: 'admin/session',
@@ -134,7 +134,7 @@ export const DEMOS = {
   adminWebsite: demo('admin-website', 1.4, {
     group: 'Your institute',
     label: 'Landing Page Content',
-    title: 'Your Public Website',
+    title: 'Your public website',
     desc: 'Edit your institute’s own website beside a live preview: hero, courses, results, faculty, FAQs and gallery.',
     points: ['Live preview', 'No code needed', 'One-click publish'],
     path: 'admin/landing-page',
@@ -143,7 +143,7 @@ export const DEMOS = {
   adminBranding: demo('admin-branding', 1.3, {
     group: 'Your institute',
     label: 'Branding',
-    title: 'Your Brand',
+    title: 'Your name and logo',
     desc: 'Set your institute’s name, logo and browser icon, and preview the result before you save.',
     points: ['Name and logo', 'Live preview', 'Your own subdomain'],
     path: 'admin/branding',
@@ -152,7 +152,7 @@ export const DEMOS = {
   adminAccess: demo('admin-access', 1.4, {
     group: 'Your institute',
     label: 'Admin Access Control',
-    title: 'Role-Based Access',
+    title: 'Staff access',
     desc: 'Create an account for a staff member and switch on only the modules they should use.',
     points: ['Staff accounts', 'Per-module switches', 'Change access any time'],
     path: 'admin/control',
@@ -161,8 +161,8 @@ export const DEMOS = {
   adminBilling: demo('admin-billing', 1, {
     group: 'Your institute',
     label: 'Billing & Plan',
-    title: 'Your Canopux Plan',
-    desc: 'See your plan, days remaining, invoices and a month-by-month summary of your Canopux subscription.',
+    title: 'Your plan',
+    desc: 'See your plan, days remaining, invoices and a month-by-month summary of your subscription.',
     points: ['Plan status', 'Invoice downloads', 'Monthly summary'],
     path: 'admin/billing',
     icon: CreditCard,
@@ -170,7 +170,7 @@ export const DEMOS = {
   studentDashboard: demo('student-dashboard', 1, {
     group: 'Student portal',
     label: 'Dashboard',
-    title: 'Student Dashboard',
+    title: 'Student dashboard',
     desc: 'New study material and the latest announcements, the moment a student signs in.',
     points: ['New this week', 'Latest announcements', 'Quick help contacts'],
     path: 'student/dashboard',
@@ -179,7 +179,7 @@ export const DEMOS = {
   studentProfile: demo('student-profile', 1, {
     group: 'Student portal',
     label: 'My Profile',
-    title: 'Student Profile',
+    title: 'Student profile',
     desc: 'Enrollment number, class, target exams and subjects in one place, with a simple password change.',
     points: ['Academic details', 'Enrolled subjects', 'Password change'],
     path: 'student/profile',
@@ -188,7 +188,7 @@ export const DEMOS = {
   studentMaterials: demo('student-materials', 1, {
     group: 'Student portal',
     label: 'Study Materials',
-    title: 'Assignments & Material',
+    title: 'Assignments and material',
     desc: 'Open a class, pick a subject and view the assignment with its due date and attachments.',
     points: ['Browse by subject', 'Due dates', 'Attachments'],
     path: 'student/material',
@@ -197,7 +197,7 @@ export const DEMOS = {
   studentNotices: demo('student-notices', 0.85, {
     group: 'Student portal',
     label: 'Notice Board',
-    title: 'Notice Board',
+    title: 'Notice board',
     desc: 'Holidays, exam dates and updates meant for this student, newest first.',
     points: ['Only relevant notices', 'Newest first', 'Dated and tagged'],
     path: 'student/notices',
@@ -206,9 +206,9 @@ export const DEMOS = {
   studentAttendance: demo('student-attendance', 1, {
     group: 'Student portal',
     label: 'Attendance',
-    title: 'My Attendance',
+    title: 'My attendance',
     desc: 'Present days, absent days and a percentage, with a calendar for the whole year.',
-    points: ['Yearly calendar', 'Live percentage', 'Present and absent totals'],
+    points: ['Yearly calendar', 'Attendance percentage', 'Present and absent totals'],
     path: 'student/attendance',
     icon: CalendarCheck,
   }),

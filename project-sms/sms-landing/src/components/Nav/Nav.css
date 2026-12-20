@@ -1,0 +1,9 @@
+.nav { position: sticky; top: 0; z-index: 20; background: var(--board); color: var(--chalk); }
+.nav-row { display: flex; align-items: center; gap: 2rem; height: 72px; }
+.nav-home { display: flex; text-decoration: none; margin-right: auto; }
+.nav nav { display: flex; gap: 1.75rem; }
+.nav nav a { padding: 0.6rem 0; font-size: 1.05rem; text-decoration: none; color: var(--chalk-soft); transition: color 160ms ease; }
+.nav .btn { min-height: 44px; padding-inline: 1.1rem; font-size: 1.05rem; white-space: nowrap; }
+@media (hover: hover) { .nav nav a:hover { color: var(--chalk); text-decoration: underline; text-underline-offset: 6px; } }
+/* Section links move to the footer once they stop fitting. */
+@media (max-width: 1080px) { .nav nav { display: none; } }

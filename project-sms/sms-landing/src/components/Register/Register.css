@@ -1,0 +1,55 @@
+.reg { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 0 1.5rem; align-items: end; margin-top: clamp(2.25rem, 4.5vw, 4rem); color: var(--ink); }
+.reg-sheet, .slip { background: var(--chalk); border: 1px solid transparent; border-radius: 4px; box-shadow: 0 1px 0 rgb(13 51 42 / 0.25), 0 18px 40px -18px rgb(13 51 42 / 0.55); }
+.reg-sheet { overflow: hidden; }
+.reg-top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.1rem 1.5rem 1rem; }
+.reg-top h2 { font-size: 1.35rem; letter-spacing: -0.01em; }
+.reg-top p { font-size: 1rem; line-height: 1.3; color: var(--ink-soft); }
+.reg-top button { min-height: 44px; padding: 0 1rem; border: 0; border-radius: 8px; background: var(--board); color: var(--chalk); font-weight: 600; font-size: 1rem; white-space: nowrap; cursor: pointer; transition: transform 160ms var(--ease-out), background-color 160ms ease; }
+.reg-top button:active { transform: scale(0.97); }
+.reg-sheet :focus-visible { outline-color: var(--pen-blue); outline-offset: -3px; }
+
+/* Ruled like a paper register: rows in green, one red margin line after the names. */
+.reg table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.reg thead th { height: 44px; font-size: 1rem; font-weight: 600; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.reg thead th:first-child { width: 34%; padding-left: 1.5rem; text-align: left; border-right: 2px solid #d9807b; }
+.reg tr > * { border-top: 1px solid var(--rule); }
+.reg tbody th { text-align: left; font-weight: 500; border-right: 2px solid #d9807b; }
+.reg tbody button { display: block; width: 100%; height: 52px; border: 0; background: transparent; cursor: pointer; }
+.reg tbody th button { padding: 0.2rem 0.5rem 0 1.5rem; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.reg td { text-align: center; border-left: 1px solid var(--mist); }
+.reg td:nth-child(2) { border-left: 0; }
+.reg .is-today { background: #fdf3cf; }
+.reg .is-selected th button { font-weight: 700; }
+.reg .is-selected th { box-shadow: inset 5px 0 0 var(--board); }
+
+.pen { display: inline-block; min-width: 1ch; min-height: 1em; font-size: 1.4rem; font-weight: 600; line-height: 1.2; animation: pen 260ms var(--ease-out) backwards; }
+.pen-P { color: var(--pen-blue); }
+.pen-A { color: var(--pen-red); }
+@keyframes pen { from { opacity: 0; transform: translateY(-4px) scale(0.92); } }
+
+.slip { padding: 1.25rem 1.4rem 1.35rem; }
+.slip-who { font-size: 1.15rem; font-weight: 650; }
+.slip-total { display: flex; align-items: baseline; gap: 0.5rem; font-size: 1.1rem; color: var(--ink-soft); }
+.slip-total strong { font-size: 3.4rem; font-weight: 750; font-stretch: 112%; line-height: 1.15; letter-spacing: -0.03em; color: var(--ink); font-variant-numeric: tabular-nums; }
+.slip-month { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-top: 0.5rem; list-style: none; }
+.slip-month li { display: grid; place-items: center; height: 30px; padding-top: 2px; border-radius: 4px; font-size: 0.95rem; color: #60736a; font-variant-numeric: tabular-nums; transition: background-color 200ms ease, color 200ms ease; }
+.slip-month .day-P { background: var(--board); color: var(--chalk); font-weight: 600; }
+.slip-month .day-A { background: var(--pen-red); color: var(--chalk); font-weight: 600; }
+.slip-count { margin-top: 0.75rem; font-size: 1.05rem; }
+.reg-note { grid-column: 1 / -1; margin-top: 1rem; font-size: 1rem; color: var(--ink-soft); }
+@media (hover: hover) {
+  .reg tbody button:hover { background: rgb(20 73 60 / 0.07); }
+  .reg-top button:hover { background: var(--board-deep); }
+}
+@media (max-width: 900px) {
+  .reg { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+  .reg-note { margin-top: 0; }
+}
+@media (max-width: 560px) {
+  .reg-top { padding: 0.9rem 0.9rem 0.8rem; }
+  .reg-top h2 { font-size: 1.2rem; }
+  .reg thead th:first-child { width: 33%; padding-left: 0.9rem; }
+  .reg thead th { font-size: 0.95rem; line-height: 1.15; }
+  .reg thead span { display: block; }
+  .reg tbody th button { padding-left: 0.9rem; font-size: 1rem; font-stretch: 88%; }
+}

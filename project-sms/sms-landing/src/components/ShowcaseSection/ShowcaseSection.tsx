@@ -4,19 +4,18 @@ import { ConnectedDemo } from './ConnectedDemo';
 
 export default function ShowcaseSection() {
   return (
-    <section className="lp-showcase" id="solutions">
-      <div className="lp-container">
+    <section className="flow band" id="students">
+      <div className="wrap">
         <div className="showcase-header">
-          <div className="section-tag glow-tag">Product Showcase</div>
-          <h2 className="section-headline">Everything connected. Nothing scattered.</h2>
-          <p className="section-sub center">
-            Work done in the admin panel shows up in the student portal. Watch both sides of the same task.
+          <h2>You do it once. Your students can see it.</h2>
+          <p className="lede">
+            What you save in the admin panel appears in the student portal. Watch both sides of the same job.
           </p>
         </div>
         <div className="showcase-items">
           <ConnectedDemo
-            title="Attendance in seconds, not hours"
-            desc="Mark an entire class in one click, correct anyone who is absent, and save the day."
+            title="Attendance"
+            desc="Mark the whole class present in one click, change anyone who is absent and save the day."
             steps={[
               { video: DEMOS.adminAttendance, who: 'Admin', text: 'Marks the class and saves' },
               { video: DEMOS.studentAttendance, who: 'Student', text: 'Sees it on their yearly calendar' },
@@ -24,16 +23,16 @@ export default function ShowcaseSection() {
           />
           <ConnectedDemo
             reverse
-            title="Post once. The right students see it."
-            desc="Send a notice to everyone, or only to one class, stream or target exam. No more notices lost in group chats."
+            title="Notices"
+            desc="Send a notice to everyone, or only to one class, stream or target exam."
             steps={[
               { video: DEMOS.adminNotices, who: 'Admin', text: 'Posts a holiday notice' },
               { video: DEMOS.studentNotices, who: 'Student', text: 'Finds it on the notice board' },
             ]}
           />
           <ConnectedDemo
-            title="Study material, sorted by class"
-            desc="Organise folders by class, exam, stream and subject. Students open only what belongs to them."
+            title="Study material"
+            desc="Keep folders by class, exam, stream and subject. Students open only what belongs to them."
             steps={[
               { video: DEMOS.adminMaterials, who: 'Admin', text: 'Creates a class and its folders' },
               { video: DEMOS.studentMaterials, who: 'Student', text: 'Opens the assignment and its due date' },
@@ -41,8 +40,8 @@ export default function ShowcaseSection() {
           />
           <ConnectedDemo
             reverse
-            title="Academics & results, end-to-end"
-            desc="From creating tests to entering marks and publishing results, the entire academic cycle is handled within one clean interface."
+            title="Tests and results"
+            desc="Create a test, enter marks and publish. Percentage and rank are worked out for you, and students see the result once you publish it."
             steps={[{ video: DEMOS.adminMarks, who: 'Admin', text: 'Creates a test and enters marks' }]}
           />
         </div>

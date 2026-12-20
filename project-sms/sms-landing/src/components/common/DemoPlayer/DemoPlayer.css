@@ -1,8 +1,8 @@
 .demo {
   width: 100%;
-  border-radius: 14px;
+  border-radius: 10px;
   overflow: hidden;
-  background: var(--navy);
+  background: #0e1f22;
   border: 1px solid rgba(15, 23, 42, 0.14);
   box-shadow: 0 24px 60px -20px rgba(15, 23, 42, 0.35);
 }
@@ -21,8 +21,8 @@
   align-items: center;
   gap: 0.4rem;
   min-width: 0;
-  font-size: 0.75rem;
-  color: var(--slate-400);
+  font-size: 0.9rem;
+  color: #b7c7c4;
 }
 .demo-url svg { flex-shrink: 0; }
 .demo-url span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -65,7 +65,7 @@
 }
 .demo-toggle:hover span,
 .demo-toggle:focus-visible span { opacity: 1; }
-.demo-toggle:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+.demo-toggle:focus-visible { outline: 3px solid var(--yellow); outline-offset: -3px; }
 .demo-toggle.is-stopped span {
   opacity: 1;
   right: auto;
@@ -75,7 +75,7 @@
   width: 64px;
   height: 64px;
   transform: translate(-50%, -50%);
-  background: var(--primary);
+  background: var(--board);
 }
 
 .demo-buffer {
@@ -85,8 +85,8 @@
   width: 22px;
   height: 22px;
   border-radius: 50%;
-  border: 2.5px solid rgba(37, 99, 235, 0.25);
-  border-top-color: var(--primary);
+  border: 2.5px solid rgb(20 73 60 / 0.25);
+  border-top-color: var(--board);
   /* Delayed so that a short stall never flashes a spinner. */
   opacity: 0;
   animation: demo-spin 0.8s linear infinite, demo-show 0.2s 0.5s forwards;

@@ -1,0 +1,5 @@
+.brand { display: inline-flex; align-items: center; gap: 0.6rem; color: inherit; white-space: nowrap; }
+.brand-name { font-size: 1.5rem; font-weight: 750; font-stretch: 112%; letter-spacing: -0.015em; line-height: 1; }
+.brand-by { display: inline-flex; align-items: center; gap: 0.4rem; margin-left: 0.35rem; font-size: 0.875rem; opacity: 0.85; }
+.brand-by svg { width: 78px; height: auto; }
+@media (max-width: 480px) { .brand-by { display: none; } }

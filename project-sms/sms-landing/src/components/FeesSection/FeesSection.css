@@ -1,0 +1,29 @@
+.fees-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 3rem clamp(2.5rem, 7vw, 7rem); align-items: center; }
+.fees-list { display: grid; gap: 0.7rem; max-width: 52ch; margin: 1.75rem 0 0 1.2rem; }
+.fees-list li { padding-left: 0.3rem; }
+.fees-list li::marker { color: var(--board); }
+.fees-limit { max-width: 52ch; margin-top: 1.75rem; font-weight: 600; }
+
+/* Account-book red along the bound edge. */
+.ledger { border: 1px solid var(--rule); border-left: 14px solid var(--pen-red); border-radius: 4px; background: var(--chalk); font-variant-numeric: tabular-nums; }
+.ledger-head { padding: 1.4rem 1.6rem 0.9rem; }
+.ledger-head p { color: var(--ink-soft); }
+.ledger dl > div { display: flex; justify-content: space-between; padding: 0.35rem 1.6rem; }
+.ledger .is-sum { font-weight: 700; }
+.ledger ul { margin-top: 0.8rem; list-style: none; }
+.ledger li { display: grid; grid-template-columns: minmax(0, 1fr) auto 156px; gap: 1.25rem; align-items: center; min-height: 76px; padding: 0.6rem 1.6rem; border-top: 1px solid var(--rule); }
+.ledger-what { display: grid; line-height: 1.3; }
+.ledger-what strong { font-weight: 600; }
+.ledger-what span { font-size: 1rem; color: var(--ink-soft); }
+.ledger-amount { font-size: 1.2rem; font-weight: 600; }
+.ledger li button { min-height: 44px; padding: 0 0.6rem; border: 0; border-radius: 8px; background: var(--board); color: var(--chalk); font-size: 1rem; font-weight: 600; cursor: pointer; transition: transform 160ms var(--ease-out), background-color 160ms ease, color 160ms ease; }
+.ledger li button:active { transform: scale(0.97); }
+.ledger li .is-paid { background: var(--mist); color: var(--board); }
+.ledger-foot { padding: 0.8rem 0 1rem; border-top: 2px solid var(--ink); }
+.ledger-foot .is-due { font-size: 1.6rem; font-weight: 750; font-stretch: 112%; }
+@media (max-width: 960px) { .fees-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 520px) {
+  .ledger-head, .ledger li, .ledger dl > div { padding-inline: 1rem; }
+  .ledger li { grid-template-columns: minmax(0, 1fr) auto; gap: 0.5rem 1rem; padding-block: 0.9rem; }
+  .ledger li button { grid-column: 1 / -1; }
+}

@@ -1,0 +1,24 @@
+.ident { background: var(--yellow); }
+.ident-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 3rem clamp(2.5rem, 6vw, 6rem); align-items: center; }
+.ident .lede { color: var(--ink); }
+.ident label { display: block; margin-top: 2rem; font-weight: 650; }
+.ident input { width: 100%; max-width: 26rem; height: 60px; margin-top: 0.4rem; padding: 0 1.1rem; border: 2px solid var(--ink); border-radius: 8px; background: var(--chalk); font-size: 1.35rem; font-weight: 600; }
+
+.portal { border-radius: 12px; overflow: hidden; background: var(--chalk); box-shadow: 0 24px 50px -24px rgb(70 50 0 / 0.6); }
+.portal-url { display: flex; align-items: center; gap: 0.5rem; height: 46px; padding: 0 1.1rem; background: var(--ink); color: var(--chalk); font-size: 1.05rem; }
+.portal-url svg { flex: none; margin-top: -0.15rem; }
+.portal-url span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.portal-body { display: grid; grid-template-columns: 220px minmax(0, 1fr); min-height: 400px; }
+.portal-side { padding: 1.4rem 1.2rem; background: #0e1f22; color: #b7c7c4; font-size: 1rem; }
+.portal-logo { display: grid; place-items: center; width: 46px; height: 46px; padding-top: 3px; border-radius: 50%; background: var(--chalk); color: #0e1f22; font-weight: 750; }
+.portal-name { margin-top: 0.7rem; color: var(--chalk); font-size: 1.1rem; font-weight: 650; line-height: 1.25; overflow-wrap: anywhere; }
+.portal-side ul { display: grid; gap: 0.45rem; margin-top: 1.2rem; list-style: none; }
+.portal-main { display: flex; flex-direction: column; justify-content: center; padding: 1.75rem; }
+.portal-hello { font-size: clamp(1.6rem, 2.9vw, 2.6rem); font-weight: 750; font-stretch: 112%; line-height: 1.05; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+.portal-hello + p { max-width: 32ch; margin-top: 0.8rem; color: var(--ink-soft); }
+@media (max-width: 960px) { .ident-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 520px) {
+  .portal-body { grid-template-columns: 148px minmax(0, 1fr); min-height: 350px; }
+  .portal-side { padding: 1.1rem 0.9rem; }
+  .portal-main { padding: 1rem; }
+}

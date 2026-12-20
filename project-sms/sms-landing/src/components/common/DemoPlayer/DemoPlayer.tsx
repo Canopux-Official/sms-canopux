@@ -9,6 +9,7 @@ import {
   videoSrc,
   type DemoVideo,
 } from '../../../data/videoManifest';
+import { PRODUCT } from '../../../data/site';
 import { releasePlayback, requestPlayback } from './playbackCoordinator';
 import './DemoPlayer.css';
 
@@ -113,7 +114,7 @@ export function DemoPlayer({
         </span>
         <span className="demo-url">
           <Lock size={10} />
-          <span>yourinstitute.sms.canopux.org/{video.path}</span>
+          <span>yourinstitute.{PRODUCT.host}/{video.path}</span>
         </span>
       </div>
 
@@ -124,7 +125,7 @@ export function DemoPlayer({
           sizes={sizes}
           width={VIDEO_WIDTH}
           height={VIDEO_HEIGHT}
-          alt={`${video.title} screen in Canopux SMS`}
+          alt={`${video.title} screen in ${PRODUCT.name}`}
           loading="lazy"
           decoding="async"
         />
