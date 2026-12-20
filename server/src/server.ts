@@ -65,7 +65,7 @@ import cookieParser from 'cookie-parser';
 
 app.use(cors({
   origin: (origin: any, callback: any) => {
-    const allowed = /^https:\/\/([a-z0-9-]+\.)?(vidyorbit|sms)\.canopux\.org$/;
+    const allowed = /^https:\/\/([a-z0-9-]+\.)?vidyorbit\.canopux\.org$/;
     if (!origin || allowed.test(origin) || origin.startsWith('http://localhost')) {
       callback(null, true);
     } else {

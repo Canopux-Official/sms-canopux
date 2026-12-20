@@ -7,8 +7,6 @@
 
 /** Institutes live at <slug>.INSTITUTE_DOMAIN. The server and master admin have their own copy. */
 export const INSTITUTE_DOMAIN = 'vidyorbit.canopux.org';
-/** Addresses used before the move. They still open, and point Google to the new address. */
-const OLD_DOMAIN = 'sms.canopux.org';
 
 export interface SeoOrg {
   name: string;
@@ -46,13 +44,9 @@ export interface Seo {
 /** Returns '' when the host is not an institute address. */
 export function slugFromHost(host: string): string {
   const name = host.toLowerCase().split(':')[0];
-  for (const domain of [INSTITUTE_DOMAIN, OLD_DOMAIN]) {
-    if (name.endsWith(`.${domain}`)) {
-      const slug = name.slice(0, -domain.length - 1);
-      return slug.includes('.') ? '' : slug;
-    }
-  }
-  return '';
+  if (!name.endsWith(`.${INSTITUTE_DOMAIN}`)) return '';
+  const slug = name.slice(0, -INSTITUTE_DOMAIN.length - 1);
+  return slug.includes('.') ? '' : slug;
 }
 
 export const instituteOrigin = (slug: string) => `https://${slug}.${INSTITUTE_DOMAIN}`;
