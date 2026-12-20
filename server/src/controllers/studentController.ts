@@ -13,7 +13,7 @@ import Subject from '../models/Subject';
 import TargetExam from '../models/TargetExam';
 import { FOREIGN_REF_MESSAGE, ownsRefs } from '../utils/ownRefs';
 import { escapeRegex, pageParams } from '../utils/parseInput';
-import { endSessions } from '../utils/sessions';
+import { endSessions, readRefreshToken } from '../utils/sessions';
 import { getFreeStudentPlaces, STUDENT_LIMIT_MESSAGE } from '../utils/studentLimit';
 
 const MAX_STUDENTS_PER_IMPORT = 2000;
@@ -440,7 +440,7 @@ export const changePassword = async (req: AuthRequest, res: Response) => {
 
         student.password = hashedPassword;
         await student.save();
-        await endSessions(student._id, req.cookies?.refreshToken);
+        await endSessions(student._id, readRefreshToken(req));
 
         return res.status(200).json({
             success: true,

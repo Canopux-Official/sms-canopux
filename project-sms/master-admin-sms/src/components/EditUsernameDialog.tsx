@@ -80,10 +80,10 @@ export default function EditUsernameDialog({
   const helperText = (() => {
     switch (status) {
       case 'checking': return 'Checking availability…';
-      case 'available': return 'This username is available';
-      case 'taken': return 'This username is already taken';
+      case 'available': return 'This code is available';
+      case 'taken': return 'This code is already taken';
       case 'invalid': return '3–32 characters: lowercase letters, numbers, hyphens, underscores (start and end with a letter or number)';
-      default: return 'Used by the institute to identify itself in the mobile app';
+      default: return 'Used by the institute to identify itself in the phone app';
     }
   })();
 
@@ -96,16 +96,16 @@ export default function EditUsernameDialog({
 
   return (
     <Dialog open={open} onClose={saving ? undefined : onClose} maxWidth="xs" fullWidth>
-      <DialogTitle>{currentUsername ? 'Edit username' : 'Set username'}</DialogTitle>
+      <DialogTitle>{currentUsername ? 'Edit institute code' : 'Set institute code'}</DialogTitle>
       <DialogContent>
         <DialogContentText sx={{ mb: 2 }}>
           {currentUsername
-            ? 'Changing the username takes effect immediately — the old one stops working in the mobile app, so let the institute know.'
-            : 'This institute has no mobile-app username yet. Choose a unique one.'}
+            ? 'Changing the code takes effect immediately — the old one stops working in the phone app, so let the institute know.'
+            : 'This institute has no institute code yet. Choose a unique one.'}
         </DialogContentText>
         {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
         <TextField
-          autoFocus fullWidth label="Username" value={username}
+          autoFocus fullWidth label="Institute code" value={username}
           onChange={(e) => setUsername(sanitizeUsername(e.target.value))}
           helperText={helperText} error={status === 'taken' || status === 'invalid'}
           slotProps={{ input: { endAdornment: adornment ? <InputAdornment position="end">{adornment}</InputAdornment> : undefined } }}

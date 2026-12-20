@@ -23,6 +23,7 @@ const PAGE_NAMES: Record<string, string> = {
   fees: 'Fee Management',
   'landing-page': 'Landing Page Content',
   billing: 'Billing & Plan',
+  app: 'Phone App',
   branding: 'Branding',
   control: 'Admin Access Control',
 };

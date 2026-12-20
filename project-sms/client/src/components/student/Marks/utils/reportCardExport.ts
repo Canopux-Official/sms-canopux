@@ -154,18 +154,6 @@ export const buildPdfFromJpeg = (jpeg: Uint8Array, imgW: number, imgH: number, t
   return new Blob([out], { type: 'application/pdf' });
 };
 
-export const downloadBlob = (blob: Blob, filename: string): void => {
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = filename;
-  a.style.display = 'none';
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  setTimeout(() => URL.revokeObjectURL(url), 10000);
-};
-
 export const buildFileBaseName = (enrollmentNumber: string | undefined, testName: string): string => {
   const slug = (s: string) =>
     s

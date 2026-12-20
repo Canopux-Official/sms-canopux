@@ -132,7 +132,7 @@ export default function CreateOrganization() {
     setSubmitError(null);
 
     if (slugStatus !== 'available') return setSubmitError('Please choose an available subdomain slug before continuing.');
-    if (usernameStatus !== 'available') return setSubmitError('Please choose an available username before continuing.');
+    if (usernameStatus !== 'available') return setSubmitError('Please choose an available institute code before continuing.');
     if (!PHONE_REGEX.test(contactPhone.trim())) {
       return setSubmitError('Contact phone must be exactly 10 digits (this becomes the admin login username).');
     }
@@ -169,7 +169,7 @@ export default function CreateOrganization() {
               <InstituteAddress organizationId={success.id} slug={success.slug} />
             </Box>
             <Typography variant="body1" sx={{ mb: 1 }}>
-              Mobile app username: <strong>{success.username}</strong>
+              Institute code for the phone app: <strong>{success.username}</strong>
             </Typography>
             <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
               {success.emailed
@@ -203,7 +203,7 @@ export default function CreateOrganization() {
     switch (usernameStatus) {
       case 'checking': return 'Checking availability…';
       case 'available': return `"${username}" is available`;
-      case 'taken': return 'This username is already taken';
+      case 'taken': return 'This code is already taken';
       case 'invalid': return '3–32 characters: lowercase letters, numbers, hyphens, underscores (start and end with a letter or number)';
       default: return 'Unique ID the institute uses in the mobile app (no subdomain there). Sent in the credentials email.';
     }
@@ -242,7 +242,7 @@ export default function CreateOrganization() {
               />
 
               <TextField
-                label="Username (Mobile App)" value={username} onChange={(e) => handleUsernameChange(e.target.value)} required fullWidth
+                label="Institute code (for the phone app)" value={username} onChange={(e) => handleUsernameChange(e.target.value)} required fullWidth
                 helperText={usernameHelperText} error={usernameStatus === 'taken' || usernameStatus === 'invalid'}
                 slotProps={{ input: { endAdornment: usernameAdornment ? <InputAdornment position="end">{usernameAdornment}</InputAdornment> : undefined } }}
               />

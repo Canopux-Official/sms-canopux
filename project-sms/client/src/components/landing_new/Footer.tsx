@@ -24,6 +24,7 @@ interface FooterProps {
   data?: FooterData
   orgName?: string
   logoUrl?: string
+  code?: string
 }
 
 const LINKS = [
@@ -34,7 +35,7 @@ const LINKS = [
   { label: 'Gallery', href: '#gallery' },
 ]
 
-export default function Footer({ data, orgName, logoUrl, sections }: FooterProps) {
+export default function Footer({ data, orgName, logoUrl, code, sections }: FooterProps) {
   const name = orgName || 'Our Institute'
   const phones = (data?.phones ?? []).filter(Boolean)
   const email = data?.email || ''
@@ -94,6 +95,11 @@ export default function Footer({ data, orgName, logoUrl, sections }: FooterProps
                 <Typography sx={{ fontWeight: 700, fontSize: '1.3rem' }}>{name}</Typography>
               </Box>
               <Typography sx={{ mt: 2, color: 'rgba(255,255,255,0.75)' }}>{data?.brandDescription || `The official website of ${name}.`}</Typography>
+              {code && (
+                <Typography sx={{ mt: 2, color: 'rgba(255,255,255,0.75)' }}>
+                  Vidyorbit app institute code: <Box component="span" sx={{ color: '#fff', fontWeight: 700 }}>{code}</Box>. <Link href="/login" color="inherit">See how to log in</Link>
+                </Typography>
+              )}
               {socials.length > 0 && (
                 <Box sx={{ display: 'flex', gap: 0.5, mt: 2, ml: -1 }}>
                   {socials.map((s) => (

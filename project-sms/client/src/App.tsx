@@ -20,6 +20,11 @@ import ImpersonateBridge from './pages/auth/ImpersonateBridge';
 import AdminDashboard from './pages/admin/AdminDashboard';
 
 import { validateToken } from './api/apiFunctions';
+import WelcomePage from './pages/app/WelcomePage';
+import FindInstitutePage from './pages/app/FindInstitutePage';
+import BookDemoPage from './pages/app/BookDemoPage';
+import { getSavedInstitute, isPhoneApp, signedInHome } from './utils/phoneApp';
+import { usePhoneBackButton } from './hooks/usePhoneBackButton';
 import StudentPage from './pages/student/StudentPage';
 import SplashScreen from './pages/landing/SplashScreen';
 
@@ -70,12 +75,27 @@ const ProtectedRoute = ({ children }: ProtectedRouteProps) => {
   return <>{children}</>;
 };
 
+const PhoneStart = () => {
+  if (!getSavedInstitute()) return <WelcomePage />;
+  return <Navigate to={signedInHome() ?? '/login'} replace />;
+};
+
 function AppLayout() {
+  usePhoneBackButton();
+
   return (
     <ThemeProvider theme={theme}>
       <CssBaseline />
       <Routes>
-        <Route path="/login" element={<LoginPage />} />
+        <Route path="/login" element={isPhoneApp && !getSavedInstitute() ? <Navigate to="/" replace /> : <LoginPage />} />
+
+        {isPhoneApp && (
+          <>
+            <Route path="/" element={<PhoneStart />} />
+            <Route path="/institute" element={<FindInstitutePage />} />
+            <Route path="/book-demo" element={<BookDemoPage />} />
+          </>
+        )}
 
         <Route path="/admin/impersonate" element={<ImpersonateBridge />} />
 
@@ -109,7 +129,7 @@ function App() {
         <QueryClientProvider client={queryClient}>
           <Router>
             <Routes>
-              <Route path="/" element={<LandingPage />} />
+              {!isPhoneApp && <Route path="/" element={<LandingPage />} />}
 
               <Route path="/*" element={<AppLayout />} />
             </Routes>

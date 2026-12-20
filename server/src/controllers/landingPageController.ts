@@ -15,7 +15,7 @@ const getLandingPage = async (req: TenantRequest, res: express.Response): Promis
         const [landingPage, org] = await Promise.all([
             LandingPage.findOne({ organizationId: req.organizationId }),
             Organization.findById(req.organizationId)
-                .select('name slug branding')
+                .select('name slug username branding websiteEnabled')
                 .lean(),
         ]);
 
@@ -24,9 +24,16 @@ const getLandingPage = async (req: TenantRequest, res: express.Response): Promis
                 _id: org._id,
                 name: org.name,
                 slug: org.slug,
+                code: org.username || org.slug,
                 branding: org.branding || {},
+                websiteEnabled: org.websiteEnabled !== false,
             }
             : null;
+
+        if (organization && !organization.websiteEnabled) {
+            res.status(200).json({ success: true, data: {}, organization });
+            return;
+        }
 
         if (!landingPage) {
             res.status(200).json({

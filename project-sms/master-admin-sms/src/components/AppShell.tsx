@@ -1,11 +1,12 @@
 import { type ReactNode } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import {
-  Avatar, Box, Divider, IconButton, List, ListItemButton, ListItemIcon, ListItemText,
+  Avatar, Box, Button, Divider, IconButton, List, ListItemButton, ListItemIcon, ListItemText,
   Stack, Toolbar, Tooltip, Typography,
 } from '@mui/material';
 import DomainIcon from '@mui/icons-material/Domain';
 import WorkspacePremiumIcon from '@mui/icons-material/WorkspacePremium';
+import EventAvailableIcon from '@mui/icons-material/EventAvailable';
 import LogoutIcon from '@mui/icons-material/Logout';
 import { CanopuxCredit, VidyorbitLogo } from './BrandLogo';
 import { SIDEBAR_WIDTH, navIconSx, navItemSx, navTextProps } from '../theme/theme';
@@ -13,6 +14,7 @@ import { usePlatformAuth } from '../context/PlatformAuthContext';
 
 const NAV_ITEMS = [
   { label: 'Organizations', icon: <DomainIcon />, path: '/organizations', match: (p: string) => p.startsWith('/organizations') },
+  { label: 'Demo requests', icon: <EventAvailableIcon />, path: '/demo-requests', match: (p: string) => p.startsWith('/demo-requests') },
   { label: 'Plans', icon: <WorkspacePremiumIcon />, path: '/plans', match: (p: string) => p.startsWith('/plans') },
 ];
 
@@ -113,6 +115,14 @@ export default function AppShell({ title, subtitle, actions, children }: AppShel
           <VidyorbitLogo on="dark" height={24} />
           <CanopuxCredit on="dark" />
         </Box>
+        <Stack direction="row" component="nav" sx={{ display: { xs: 'flex', sm: 'none' }, bgcolor: 'primary.main', px: 1, pb: 1, gap: 0.5, overflowX: 'auto' }}>
+          {NAV_ITEMS.map((item) => (
+            <Button key={item.path} size="small" onClick={() => navigate(item.path)} sx={{ flexShrink: 0, color: item.match(location.pathname) ? 'secondary.main' : '#fff' }}>
+              {item.label}
+            </Button>
+          ))}
+          <Button size="small" onClick={handleLogout} sx={{ flexShrink: 0, color: '#fff' }}>Sign out</Button>
+        </Stack>
         <Box
           sx={{
             px: { xs: 2, sm: 4 },

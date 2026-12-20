@@ -7,7 +7,7 @@ const MAX_PER_IP = 300;
 
 export const TOO_MANY_LOGINS = 'Too many login attempts. Please wait 15 minutes and try again.';
 
-const hit = async (key: string, retry = true): Promise<number> => {
+export const hit = async (key: string, retry = true): Promise<number> => {
   const now = new Date();
   const running = { $gt: ['$expiresAt', now] };
   try {

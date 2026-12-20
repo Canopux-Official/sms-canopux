@@ -7,6 +7,10 @@ import {
   InputAdornment,
   IconButton,
   Collapse,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
   ToggleButton,
   ToggleButtonGroup
 } from '@mui/material';
@@ -20,6 +24,8 @@ import VisibilityOff from '@mui/icons-material/VisibilityOff';
 import AccessTimeIcon from '@mui/icons-material/AccessTime';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
+import PhoneAndroidIcon from '@mui/icons-material/PhoneAndroid';
+import PhoneAppGuide from '../../components/PhoneAppGuide';
 import PoweredBy from '../../components/PoweredBy';
 import defaultLogo from '../../assets/brand/vidyorbit-icon.png';
 
@@ -27,22 +33,30 @@ import { getLoggedInUser, verifyOtp, resendOtp, validateToken, getLandingPage } 
 import SEO from '../../components/SEO';
 import { loginSeo } from '../../seo/instituteSeo';
 import { getOrgSlug } from '../../utils/tenant';
+import { getSavedInstitute, isPhoneApp, saveInstitute } from '../../utils/phoneApp';
 import { useOrgBranding } from '../../hooks/useOrgBranding';
 
 interface OrgInfo {
   name: string;
   slug: string;
   branding?: { logoUrl?: string };
+  code?: string;
+  websiteEnabled?: boolean;
 }
 
 
 const LoginPage = () => {
   const navigate = useNavigate();
 
-  const [org, setOrg] = useState<OrgInfo | null>(null);
+  const [org, setOrg] = useState<OrgInfo | null>(() => {
+    const saved = isPhoneApp ? getSavedInstitute() : null;
+    return saved && { name: saved.name, slug: saved.slug, branding: { logoUrl: saved.logoUrl } };
+  });
+  const hasWebsite = !isPhoneApp && org?.websiteEnabled !== false;
   const orgName = org?.name || 'Your Institute';
   const logoSrc = org?.branding?.logoUrl || defaultLogo;
 
+  const [guideOpen, setGuideOpen] = useState(false);
   const [step, setStep] = useState<'FORM' | 'OTP'>('FORM');
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
@@ -74,6 +88,10 @@ const LoginPage = () => {
         if (res.success) {
           const body = res.data as { organization?: OrgInfo | null };
           setOrg(body.organization ?? null);
+          if (isPhoneApp && body.organization) {
+            const { name, slug, branding } = body.organization;
+            saveInstitute({ name, slug, logoUrl: branding?.logoUrl });
+          }
         }
       } catch (error) {
         console.error('Failed to load organization info:', error);
@@ -353,7 +371,15 @@ const LoginPage = () => {
 
       <Box sx={loginStyles.rightSection}>
         <Box sx={loginStyles.formBox}>
-          <Typography variant="h4" sx={loginStyles.brandLogo} onClick={() => navigate('/')}>
+          <Box
+            component="img" src={logoSrc} alt=""
+            onError={(e: React.SyntheticEvent<HTMLImageElement>) => {
+              e.currentTarget.onerror = null;
+              e.currentTarget.src = defaultLogo;
+            }}
+            sx={{ display: { xs: 'inline-block', md: 'none' }, width: 84, height: 84, objectFit: 'contain', borderRadius: 3, mb: 2 }}
+          />
+          <Typography variant="h4" sx={loginStyles.brandLogo} onClick={hasWebsite ? () => navigate('/') : undefined}>
             {orgName}
           </Typography>
 
@@ -564,9 +590,28 @@ const LoginPage = () => {
             )}
           </AnimatePresence>
 
-          <Box onClick={() => navigate('/')} sx={{ display: 'inline-flex', alignItems: 'center', gap: 1, ...loginStyles.backLink, mt: 4 }}>
-            <ArrowBackIcon fontSize="inherit" /> Back to Website
-          </Box>
+          {!isPhoneApp && org?.code && (
+            <>
+              <Button fullWidth startIcon={<PhoneAndroidIcon />} onClick={() => setGuideOpen(true)} sx={{ mt: 2, textTransform: 'none' }}>
+                Phone app code: {org.code}
+              </Button>
+              <Dialog open={guideOpen} onClose={() => setGuideOpen(false)} maxWidth="sm" fullWidth>
+                <DialogTitle sx={{ fontWeight: 700 }}>Use {orgName} on your phone</DialogTitle>
+                <DialogContent>
+                  <PhoneAppGuide name={orgName} slug={org.slug} code={org.code} />
+                </DialogContent>
+                <DialogActions>
+                  <Button onClick={() => setGuideOpen(false)}>Close</Button>
+                </DialogActions>
+              </Dialog>
+            </>
+          )}
+
+          {(hasWebsite || isPhoneApp) && (
+            <Box onClick={() => navigate(isPhoneApp ? '/institute' : '/')} sx={{ display: 'inline-flex', alignItems: 'center', gap: 1, ...loginStyles.backLink, mt: 4 }}>
+              <ArrowBackIcon fontSize="inherit" /> {isPhoneApp ? 'Change institute' : 'Back to Website'}
+            </Box>
+          )}
 
           <PoweredBy on="light" sx={{ display: 'flex', mt: 3 }} />
         </Box>

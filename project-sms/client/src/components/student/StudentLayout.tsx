@@ -12,6 +12,7 @@ import NotificationsIcon from '@mui/icons-material/Notifications';
 import LogoutIcon from '@mui/icons-material/Logout';
 import LibraryBooksIcon from '@mui/icons-material/LibraryBooks';
 import CalendarMonthIcon from '@mui/icons-material/CalendarMonth';
+import PhoneAndroidIcon from '@mui/icons-material/PhoneAndroid';
 import PaymentsIcon from '@mui/icons-material/Payments';
 import AssessmentIcon from '@mui/icons-material/Assessment';
 
@@ -40,6 +41,7 @@ const StudentLayout: React.FC = () => {
     { text: 'Attendance', icon: <CalendarMonthIcon />, path: '/student/attendance' },
     { text: 'My Marks', icon: <AssessmentIcon />, path: '/student/marks' },
     { text: 'My Fees', icon: <PaymentsIcon />, path: '/student/fees' },
+    { text: 'Phone App', icon: <PhoneAndroidIcon />, path: '/student/app' },
   ];
 
   useEffect(() => {

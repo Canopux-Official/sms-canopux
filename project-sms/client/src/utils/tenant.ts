@@ -1,6 +1,9 @@
 import { slugFromHost } from '../seo/instituteSeo';
+import { getSavedInstitute, isPhoneApp } from './phoneApp';
 
 export function getOrgSlug(): string {
+    if (isPhoneApp) return getSavedInstitute()?.slug ?? '';
+
     const hostname = window.location.hostname;
 
     if (hostname === 'localhost' || hostname === '127.0.0.1') {

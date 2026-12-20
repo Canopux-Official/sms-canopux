@@ -1,12 +1,15 @@
 import axios, { AxiosError, type AxiosRequestConfig } from 'axios';
 
 import { getAuthHeaders } from '../utils/authHeader';
+import { refreshHeaders, saveFile, saveRefreshToken, type SavedInstitute } from '../utils/phoneApp';
 
 export interface OrganizationInfo {
   _id: string;
   name: string;
   slug?: string;
+  code?: string;
   logoUrl?: string;
+  websiteEnabled?: boolean;
 }
 
 export interface ValidateTokenResult {
@@ -24,8 +27,8 @@ const AUTH_ROUTES = ['/auth/refresh', '/auth/getLoggedInUser', '/auth/verifyOtp'
 let refreshing: Promise<string> | null = null;
 
 const refreshAuthToken = () => {
-  refreshing ??= axios
-    .post(`${import.meta.env.VITE_SERVER_LINK}/auth/refresh`, {})
+  refreshing ??= refreshHeaders()
+    .then((headers) => axios.post(`${import.meta.env.VITE_SERVER_LINK}/auth/refresh`, {}, { headers }))
     .then(({ data }) => {
       window.localStorage.setItem('authToken', data.authToken);
       return data.authToken as string;
@@ -109,6 +112,7 @@ export async function getLoggedInUser(formData: LoginPayload): Promise<ApiRespon
     if (response.status === 200) {
       if (response.data.authToken) {
         window.localStorage.setItem("authToken", response.data.authToken);
+        await saveRefreshToken(response.data.refreshToken);
       } else {
         window.localStorage.setItem("authEmail", response.data.email);
       }
@@ -180,6 +184,7 @@ export async function verifyOtp(payload: VerifyOtpPayload): Promise<ApiResponse>
     if (response.status === 201 || response.status === 200) {
       if (response.data.authToken) {
         window.localStorage.setItem("authToken", response.data.authToken);
+        await saveRefreshToken(response.data.refreshToken);
         window.localStorage.removeItem("authEmail");
       }
       return {
@@ -227,10 +232,11 @@ export async function validateToken(): Promise<ValidateTokenResult> {
 
 export async function logoutUser(): Promise<void> {
   try {
-    await axios.post(`${import.meta.env.VITE_SERVER_LINK}/auth/logout`, {}, { withCredentials: true });
+    await axios.post(`${import.meta.env.VITE_SERVER_LINK}/auth/logout`, {}, { headers: await refreshHeaders() });
   } catch (error) {
     console.error('Error logging out on server:', error);
   }
+  await saveRefreshToken(null);
 }
 
 export interface GetStudentsParams {
@@ -674,14 +680,7 @@ export async function downloadMyInvoicePdf(id: string, filename: string): Promis
       headers: getAuthHeaders(),
       responseType: 'blob',
     });
-    const blobUrl = window.URL.createObjectURL(new Blob([response.data], { type: 'application/pdf' }));
-    const link = document.createElement('a');
-    link.href = blobUrl;
-    link.download = `${filename}.pdf`;
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    window.URL.revokeObjectURL(blobUrl);
+    await saveFile(new Blob([response.data], { type: 'application/pdf' }), `${filename}.pdf`);
     return { success: true, data: null, status: response.status };
   } catch (error) {
     const axiosError = error as AxiosError;
@@ -706,3 +705,23 @@ export const getFeeReports = (queryString?: string) =>
 
 export const getMyFee = () => crudRequest('get', '/student/fee/my');
 export const getMyFeePayments = () => crudRequest('get', '/student/fee/my/payments');
+
+const publicRequest = async <T>(method: 'get' | 'post', path: string, pick: (body: any) => T, data?: unknown): Promise<ApiResponse<T>> => {
+  try {
+    const response = await axios({ method, url: `${import.meta.env.VITE_SERVER_LINK}${path}`, data });
+    return { success: true, data: pick(response.data), status: response.status };
+  } catch (error) {
+    const response = (error as AxiosError<{ message?: string }>).response;
+    return {
+      success: false,
+      status: response?.status,
+      message: response?.data?.message || 'No internet connection. Please check it and try again.',
+    };
+  }
+};
+
+export const findInstitute = (code: string) =>
+  publicRequest<SavedInstitute>('get', `/institute/${encodeURIComponent(code)}`, (body) => body.institute);
+
+export const bookDemo = (form: { name: string; institute: string; phone: string; city: string }) =>
+  publicRequest<null>('post', '/demo-requests', () => null, form);

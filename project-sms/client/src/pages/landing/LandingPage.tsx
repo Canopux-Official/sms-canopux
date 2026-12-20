@@ -7,6 +7,7 @@ import Courses from '../../components/landing_new/Courses';
 import Faculty from '../../components/landing_new/Faculty';
 import FAQ from '../../components/landing_new/FAQ';
 import Footer from '../../components/landing_new/Footer';
+import { Navigate } from 'react-router-dom';
 import theme from '../../theme/theme';
 import { getLandingPage } from '../../api/apiFunctions';
 import SEO from '../../components/SEO';
@@ -44,6 +45,8 @@ interface OrgInfo {
   name: string;
   slug: string;
   branding?: { logoUrl?: string, faviconUrl?: string };
+  code?: string;
+  websiteEnabled?: boolean;
 }
 
 const LandingPage = () => {
@@ -87,6 +90,8 @@ const LandingPage = () => {
     );
   }
 
+  if (org.websiteEnabled === false) return <Navigate to="/login" replace />;
+
   const sections = pageSections(data);
 
   return (
@@ -100,7 +105,7 @@ const LandingPage = () => {
       {Boolean(data?.faculty?.length) && <Faculty data={data?.faculty} stats={data?.facultyStats} />}
       {Boolean(data?.faqs?.length) && <FAQ data={data?.faqs} />}
       {Boolean(data?.gallery?.length) && <Gallery data={data?.gallery} orgName={org.name} />}
-      <Footer sections={sections} data={data?.footer} orgName={org?.name} logoUrl={org?.branding?.logoUrl} />
+      <Footer sections={sections} data={data?.footer} orgName={org?.name} logoUrl={org?.branding?.logoUrl} code={org.code} />
     </ThemeProvider>
   );
 };

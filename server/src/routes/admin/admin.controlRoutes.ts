@@ -4,8 +4,40 @@ import requireSuperAdmin from '../../middlewares/requireSuperAdmin';
 import Admin from '../../models/Admin';
 import bcrypt from 'bcryptjs';
 import { endSessions } from '../../utils/sessions';
+import Organization from '../../models/Organization';
+import { mailFrom, sendMail } from '../../config/mailer';
+import { emailBrandFooter, emailLoginGuide, escapeHtml } from '../../utils/emailBrand';
 
 const router = express.Router();
+
+const staffWelcomeEmail = (orgName: string, slug: string, code: string, name: string, phoneNumber: string, role: string) => `
+    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #e0e0e0; border-radius: 8px; overflow: hidden; background-color: #ffffff;">
+      <div style="background-color: #2E7D32; padding: 30px 20px; text-align: center;">
+        <h1 style="color: #ffffff; margin: 0; font-size: 22px; font-weight: 600;">${orgName}</h1>
+        <p style="color: #E8F5E9; margin: 5px 0 0; font-size: 14px;">Your staff login is ready</p>
+      </div>
+      <div style="padding: 30px; color: #333333; font-size: 15px; line-height: 1.6;">
+        <p style="margin-top: 0;">Hello ${name},</p>
+        <p>You can now log in to ${orgName}. Choose <strong>${role}</strong> on the login page and use your phone number <strong>${phoneNumber}</strong>.</p>
+        <p style="margin-bottom: 0;">For safety the password is not in this email. Please ask the person who added you.</p>
+      </div>
+${emailLoginGuide(slug, code)}
+${emailBrandFooter}
+    </div>`;
+
+const welcomeStaff = async (admin: { name: string; email: string; phoneNumber: string; role: string }, organizationId: unknown) => {
+    const org = await Organization.findById(organizationId).select('name slug username').lean();
+    if (!org) return;
+    await sendMail({
+        from: mailFrom(org.name),
+        to: admin.email,
+        subject: `Your staff login for ${org.name}`,
+        html: staffWelcomeEmail(
+            escapeHtml(org.name), org.slug, org.username || org.slug, escapeHtml(admin.name), escapeHtml(admin.phoneNumber),
+            admin.role === 'superadmin' ? 'Super Admin' : 'Admin'
+        ),
+    });
+};
 
 router.get('/getAllAdmins', verifyAuth, requireSuperAdmin, async (req: AuthRequest, res: express.Response): Promise<void> => {
     try {
@@ -78,6 +110,7 @@ router.post('/addAdmin', verifyAuth, requireSuperAdmin, async (req: AuthRequest,
         });
 
         await newAdmin.save();
+        await welcomeStaff(newAdmin, req.user?.organizationId).catch((error) => console.error('Failed to email new staff:', error));
         res.status(201).json({ success: true, message: 'Admin created successfully.', admin: newAdmin });
     } catch (error) {
         console.error("Error creating admin:", error);

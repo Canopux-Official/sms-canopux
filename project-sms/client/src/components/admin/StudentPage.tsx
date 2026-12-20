@@ -49,6 +49,7 @@ import {
 
 import { uploadImageToCloudinary } from '../landing_new/service/cloudinary_service';
 import { getCurrentAcademicSession } from '../../utils/session';
+import { saveFile } from '../../utils/phoneApp';
 
 interface StudentImportResult {
   addedCount?: number;
@@ -334,13 +335,9 @@ const StudentsPage: React.FC = () => {
     }
   };
 
-  const handleDownloadTemplate = () => {
-    const link = document.createElement("a");
-    link.href = "/Student_Import_Template.xlsx";
-    link.download = "Student_Import_Template.xlsx";
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+  const handleDownloadTemplate = async () => {
+    const response = await fetch('/Student_Import_Template.xlsx');
+    await saveFile(await response.blob(), 'Student_Import_Template.xlsx');
   };
 
   const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {

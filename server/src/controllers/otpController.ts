@@ -1,7 +1,7 @@
 import crypto from "crypto";
 import mongoose from "mongoose";
 import { mailFrom, sendMail } from "../config/mailer";
-import { emailBrandFooter, escapeHtml } from "../utils/emailBrand";
+import { emailBrandFooter, emailLoginGuide, escapeHtml } from "../utils/emailBrand";
 import bcrypt from "bcryptjs";
 import Otp from "../models/Otp";
 import Organization from "../models/Organization";
@@ -14,7 +14,7 @@ const LOCKED_MESSAGE = "Too many wrong codes. Please wait 5 minutes and login ag
 
 const newCode = () => String(crypto.randomInt(100000, 1000000));
 
-const getEmailTemplate = (otp: string, isResend: boolean, currentAttempts: number, orgName: string) => {
+const getEmailTemplate = (otp: string, isResend: boolean, currentAttempts: number, orgName: string, loginGuide: string) => {
   const title = isResend ? "New Verification Code" : "Login Verification Code";
   const subText = isResend ? "Here is your new login code." : "You requested a secure login.";
 
@@ -51,6 +51,7 @@ const getEmailTemplate = (otp: string, isResend: boolean, currentAttempts: numbe
         <p style="color: #999999; font-size: 13px; margin-top: 20px;">If you did not request this, please ignore this email.</p>
       </div>
 
+${loginGuide}
       <div style="background-color: #f5f5f5; padding: 15px; text-align: center; border-top: 1px solid #eeeeee;">
         <p style="color: #888888; font-size: 12px; margin: 0;">
           &copy; ${new Date().getFullYear()} ${orgName}. All rights reserved.
@@ -110,7 +111,7 @@ export const sendOtp = async (
       from: mailFrom(orgName),
       to: email,
       subject: "Your Login Verification Code",
-      html: getEmailTemplate(otp, false, 0, escapeHtml(orgName)),
+      html: getEmailTemplate(otp, false, 0, escapeHtml(orgName), org ? emailLoginGuide(org.slug, org.username || org.slug) : ''),
     };
 
     await sendMail(mailOptions);
@@ -217,7 +218,7 @@ export const resendOtp = async (email: string, organizationId: string) => {
       from: mailFrom(orgName),
       to: email,
       subject: "Your New Verification Code",
-      html: getEmailTemplate(otp, true, existingOtp.attempts, escapeHtml(orgName)),
+      html: getEmailTemplate(otp, true, existingOtp.attempts, escapeHtml(orgName), org ? emailLoginGuide(org.slug, org.username || org.slug) : ''),
     };
 
     await sendMail(mailOptions);

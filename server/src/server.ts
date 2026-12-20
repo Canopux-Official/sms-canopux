@@ -39,6 +39,8 @@ import resolveTenant from './middlewares/resolveTenant';
 
 import platformAuthRoutes from './routes/platform/platformAuthRoutes';
 import platformOrganizationRoutes from './routes/platform/organizationRoutes';
+import { bookDemo, findInstitute } from './controllers/publicController';
+import platformDemoRequestRoutes from './routes/platform/demoRequestRoutes';
 import platformPlanRoutes from './routes/platform/planRoutes';
 import platformInvoiceRoutes from './routes/platform/invoiceRoutes';
 import adminBillingRoutes from './routes/admin/admin.billingRoutes';
@@ -106,6 +108,9 @@ app.get('/landingPage', resolveTenant, (req: Request, res: Response) => {
   landingPageController.getLandingPage(req as any, res);
 });
 
+app.get('/institute/:code', findInstitute);
+app.post('/demo-requests', bookDemo);
+
 app.use('/auth', authRoutes);
 
 app.use('/admin/dashboard', adminDashboardRoutes);
@@ -138,6 +143,7 @@ app.use('/api/cron', cronRoutes);
 app.use('/platform/auth', platformAuthRoutes);
 app.use('/platform/organizations', platformOrganizationRoutes);
 app.use('/platform/plans', platformPlanRoutes);
+app.use('/platform/demo-requests', platformDemoRequestRoutes);
 app.use('/platform/invoices', platformInvoiceRoutes);
 
 app.use('/admin/billing', adminBillingRoutes);

@@ -7,6 +7,7 @@ import {
   createOrganization,
   updateOrganizationStatus,
   updateOrganizationUsername,
+  updateOrganizationWebsite,
   getOrganizationDetail,
   deleteOrganization,
   impersonateOrganizationAdmin,
@@ -25,6 +26,7 @@ router.post('/', verifyPlatformAuth, createOrganization);
 router.get('/:id', verifyPlatformAuth, getOrganizationDetail);
 router.patch('/:id/status', verifyPlatformAuth, updateOrganizationStatus);
 router.patch('/:id/username', verifyPlatformAuth, updateOrganizationUsername);
+router.patch('/:id/website', verifyPlatformAuth, updateOrganizationWebsite);
 router.post('/:id/subscription', verifyPlatformAuth, assignPlan);
 router.get('/:id/address', verifyPlatformAuth, getOrganizationAddress);
 router.post('/:id/address', verifyPlatformAuth, setUpOrganizationAddress);

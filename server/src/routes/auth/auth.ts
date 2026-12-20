@@ -10,7 +10,7 @@ import { changePassword } from '../../controllers/studentController';
 import verifyAuth, { AuthRequest, getAccessBlock } from '../../middlewares/verifyAuth';
 import resolveTenant, { TenantRequest } from '../../middlewares/resolveTenant';
 import { TOO_MANY_LOGINS, clearLoginAttempts, isLoginBlocked } from '../../utils/loginLimit';
-import { clearSessionCookie, hashToken, signAccessToken, startSession } from '../../utils/sessions';
+import { clearSessionCookie, hashToken, signAccessToken, readRefreshToken, startSession } from '../../utils/sessions';
 
 const router = express.Router();
 
@@ -54,14 +54,14 @@ router.post('/getLoggedInUser', resolveTenant, async (req: TenantRequest, res): 
         await clearLoginAttempts(ip, account);
 
         if (!user.email) {
-            const authToken = await startSession(req, res, 'Student', {
+            const tokens = await startSession(req, res, 'Student', {
                 id: user._id, role: 'student', organizationId: user.organizationId, currentClass: user.currentClass
             });
             return res.status(200).json({
                 success: true,
                 message: 'Login Successful (No email linked)',
                 email: null,
-                authToken
+                ...tokens
             });
         }
 
@@ -110,7 +110,7 @@ router.post('/verifyOtp', resolveTenant, async (req: TenantRequest, res): Promis
             return res.status(404).json({ success: false, message: 'User not found' });
         }
 
-        const authToken = await startSession(req, res, isAdmin ? 'Admin' : 'Student', isAdmin
+        const tokens = await startSession(req, res, isAdmin ? 'Admin' : 'Student', isAdmin
             ? { id: user._id, role: user.role, organizationId: user.organizationId }
             : { id: user._id, role: 'student', organizationId: user.organizationId, currentClass: user.currentClass });
 
@@ -118,7 +118,7 @@ router.post('/verifyOtp', resolveTenant, async (req: TenantRequest, res): Promis
             success: true,
             message: 'OTP verified successfully',
             email: user.email,
-            authToken
+            ...tokens
         });
     } catch (error) {
         console.error("Server Error:", error);
@@ -144,7 +144,7 @@ router.get('/verifyToken', verifyAuth, async (req: AuthRequest, res): Promise<an
 
         const organization = userExists.organizationId
             ? await Organization.findById(userExists.organizationId)
-                .select('name slug branding.logoUrl')
+                .select('name slug username branding.logoUrl websiteEnabled')
                 .lean()
             : null;
 
@@ -157,7 +157,9 @@ router.get('/verifyToken', verifyAuth, async (req: AuthRequest, res): Promise<an
                     _id: organization._id,
                     name: organization.name,
                     slug: organization.slug,
+                    code: organization.username || organization.slug,
                     logoUrl: organization.branding?.logoUrl,
+                    websiteEnabled: organization.websiteEnabled !== false,
                 }
                 : null,
         });
@@ -171,19 +173,19 @@ router.get('/verifyToken', verifyAuth, async (req: AuthRequest, res): Promise<an
 router.post('/changePassword', verifyAuth, changePassword);
 
 router.post('/refresh', async (req, res) => {
-    const refreshToken = req.cookies?.refreshToken;
+    const refreshToken = readRefreshToken(req);
     if (!refreshToken) {
         return res.status(401).json({ success: false, message: 'No refresh token provided' });
     }
 
     let decoded: any;
     try {
-        decoded = jwt.verify(String(refreshToken), process.env.JWT_SECRET as string, { algorithms: ['HS256'] });
+        decoded = jwt.verify(refreshToken, process.env.JWT_SECRET as string, { algorithms: ['HS256'] });
     } catch {
         return res.status(403).json({ success: false, message: 'Invalid or expired refresh token' });
     }
 
-    const session = await Session.exists({ refreshToken: hashToken(String(refreshToken)), userId: decoded.id });
+    const session = await Session.exists({ refreshToken: hashToken(refreshToken), userId: decoded.id });
     if (!session) {
         return res.status(403).json({ success: false, message: 'Session expired or invalidated' });
     }
@@ -202,9 +204,9 @@ router.post('/refresh', async (req, res) => {
 });
 
 router.post('/logout', async (req, res) => {
-    const refreshToken = req.cookies?.refreshToken;
+    const refreshToken = readRefreshToken(req);
     if (refreshToken) {
-        await Session.deleteOne({ refreshToken: hashToken(String(refreshToken)) });
+        await Session.deleteOne({ refreshToken: hashToken(refreshToken) });
     }
     clearSessionCookie(res);
     return res.status(200).json({ success: true, message: 'Logged out successfully' });

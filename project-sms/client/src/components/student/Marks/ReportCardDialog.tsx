@@ -23,10 +23,10 @@ import {
   buildFileBaseName,
   buildPdfFromJpeg,
   canvasToBlob,
-  downloadBlob,
   renderReportCardCanvas,
 } from './utils/reportCardExport';
 import { validateToken } from '../../../api/apiFunctions';
+import { saveFile } from '../../../utils/phoneApp';
 
 interface ReportCardDialogProps {
   open: boolean;
@@ -93,7 +93,7 @@ const ReportCardContent: React.FC<ContentProps> = ({ mark, student, institute, o
     try {
       const bytes = new Uint8Array(await jpeg.arrayBuffer());
       const pdf = buildPdfFromJpeg(bytes, canvas.width, canvas.height, `Report Card - ${mark.heading}`);
-      downloadBlob(pdf, `${fileBase}.pdf`);
+      await saveFile(pdf, `${fileBase}.pdf`);
     } catch (err) {
       console.error('Error creating PDF:', err);
       setDownloadError('Could not create the PDF. Please try again.');
@@ -109,7 +109,7 @@ const ReportCardContent: React.FC<ContentProps> = ({ mark, student, institute, o
     setDownloadError(null);
     try {
       const png = await canvasToBlob(canvas, 'image/png');
-      downloadBlob(png, `${fileBase}.png`);
+      await saveFile(png, `${fileBase}.png`);
     } catch (err) {
       console.error('Error creating image:', err);
       setDownloadError('Could not create the image. Please try again.');

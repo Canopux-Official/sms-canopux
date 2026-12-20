@@ -18,6 +18,7 @@ import LanguageIcon from '@mui/icons-material/Language';
 import PaymentsIcon from '@mui/icons-material/Payments';
 import AssessmentIcon from '@mui/icons-material/Assessment';
 import ReceiptLongIcon from '@mui/icons-material/ReceiptLong';
+import PhoneAndroidIcon from '@mui/icons-material/PhoneAndroid';
 import PaletteIcon from '@mui/icons-material/Palette';
 
 import { validateToken, type OrganizationInfo } from '../../api/apiFunctions';
@@ -74,6 +75,7 @@ const AdminSidebar: React.FC<AdminSidebarProps> = ({ mobileOpen, handleDrawerTog
     { text: 'Marks & Exams', icon: <AssessmentIcon />, path: '/admin/marks', permissionKey: 'marks' },
     { text: 'Fee Management', icon: <PaymentsIcon />, path: '/admin/fees', permissionKey: 'fees' },
     { text: 'Landing Page Content', icon: <LanguageIcon />, path: '/admin/landing-page', permissionKey: 'landingPage' },
+    { text: 'Phone App', icon: <PhoneAndroidIcon />, path: '/admin/app', permissionKey: null },
   ];
 
   if (role === 'superadmin') {
@@ -89,6 +91,7 @@ const AdminSidebar: React.FC<AdminSidebarProps> = ({ mobileOpen, handleDrawerTog
   }
 
   const menuItems = allMenuItems.filter((item) => {
+    if (item.permissionKey === 'landingPage' && organization?.websiteEnabled === false) return false;
     if (role === 'superadmin') return true;
     if (!item.permissionKey) return true;
     return permissions?.[item.permissionKey] === true;
@@ -133,11 +136,11 @@ const AdminSidebar: React.FC<AdminSidebarProps> = ({ mobileOpen, handleDrawerTog
         variant="temporary"
         open={mobileOpen}
         onClose={handleDrawerToggle}
-        ModalProps={{ keepMounted: true, style: { zIndex: 1200 } }}
+        ModalProps={{ keepMounted: true }}
         sx={{
           display: { xs: 'block', sm: 'none' },
           '& .MuiDrawer-paper': { boxSizing: 'border-box', width: DRAWER_WIDTH, ...drawerPaperStyles },
-          zIndex: 1200,
+          zIndex: 'modal',
         }}
       >
         {drawerContent}

@@ -20,6 +20,7 @@ import AdminLandingPage from './AdminLandingPage';
 import AdminMarks from './AdminMarks';
 import AdminBilling from './AdminBilling';
 import AdminFeeManagement from './AdminFeeManagement';
+import PhoneAppPage from '../../components/PhoneAppPage';
 import AdminBrandingPage from '../../components/admin/settings/AdminBranding';
 
 const AdminDashboard: React.FC = () => {
@@ -52,6 +53,7 @@ const AdminDashboard: React.FC = () => {
             <Route path="fees" element={<AdminFeeManagement />} />
             <Route path="billing" element={<AdminBilling />} />
             <Route path="branding" element={<AdminBrandingPage />} />
+            <Route path="app" element={<PhoneAppPage />} />
             <Route path="streams" element={<StreamPage />} />
             <Route path="target-exams" element={<TargetExamPage />} />
             <Route path="landing-page" element={<AdminLandingPage />} />

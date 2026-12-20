@@ -52,7 +52,7 @@ export const getBranding = async (req: AuthRequest, res: Response): Promise<void
     try {
         const organizationId = req.user?.organizationId;
 
-        const org = await Organization.findById(organizationId).select('name slug subdomain branding');
+        const org = await Organization.findById(organizationId).select('name slug username subdomain branding');
 
         if (!org) {
             res.status(404).json({
@@ -149,7 +149,7 @@ export const updateBranding = async (req: AuthRequest, res: Response): Promise<v
             organizationId,
             { $set: updates },
             { returnDocument: 'after', runValidators: true }
-        ).select('name slug subdomain branding');
+        ).select('name slug username subdomain branding');
 
         if (!org) {
             res.status(404).json({

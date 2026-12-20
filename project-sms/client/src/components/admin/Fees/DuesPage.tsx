@@ -9,6 +9,7 @@ import DownloadIcon from '@mui/icons-material/Download';
 import { FeeContainer, FeeHeader } from './FeeStructurePage.styles';
 import { getFeeDues, getFeeReports, getActiveStreams } from '../../../api/apiFunctions';
 import type { IDueRow } from './types';
+import { saveFile } from '../../../utils/phoneApp';
 
 interface ILookup { _id: string; name: string; }
 
@@ -74,12 +75,7 @@ const DuesPage: React.FC = () => {
     ].join(','));
     const csv = [header.join(','), ...lines].join('\n');
     const blob = new Blob([csv], { type: 'text/csv' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `fee-dues-${new Date().toISOString().slice(0, 10)}.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
+    saveFile(blob, `fee-dues-${new Date().toISOString().slice(0, 10)}.csv`);
   };
 
   return (

@@ -6,6 +6,7 @@ export const NoticeCard = styled(Paper)(({ theme }) => ({
   borderRadius: theme.shape.borderRadius,
   border: `1px solid ${theme.palette.divider}`,
   marginBottom: theme.spacing(2),
+  [theme.breakpoints.down('sm')]: { padding: theme.spacing(2) },
   transition: 'all 0.2s',
   '&:hover': {
     boxShadow: theme.shadows[2],

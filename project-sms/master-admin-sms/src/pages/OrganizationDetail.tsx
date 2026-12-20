@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
-  Alert, Box, Button, CircularProgress, Divider, IconButton, Paper, Stack, Tooltip, Typography,
+  Alert, Box, Button, CircularProgress, Divider, IconButton, Paper, Stack, Tooltip, Typography, FormControlLabel, Switch,
 } from '@mui/material';
 import EditIcon from '@mui/icons-material/Edit';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
@@ -30,6 +30,8 @@ import SubscriptionTimelineBar from '../components/SubscriptionTimelineBar';
 import ConfirmDialog from '../components/ConfirmDialog';
 import DeleteOrganizationDialog from '../components/DeleteOrganizationDialog';
 import AssignPlanDialog from '../components/AssignPlanDialog';
+import { QRCodeSVG } from 'qrcode.react';
+import { setOrganizationWebsite } from '../api/platformApiFunctions';
 import EditUsernameDialog from '../components/EditUsernameDialog';
 
 const money = (n: number | undefined | null, currency = 'INR') => `${currency} ${(n ?? 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -68,6 +70,7 @@ export default function OrganizationDetail() {
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [deleteLoading, setDeleteLoading] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [websiteSaving, setWebsiteSaving] = useState(false);
   const [loginAsLoading, setLoginAsLoading] = useState(false);
 
   const [rowActionLoading, setRowActionLoading] = useState<string | null>(null);
@@ -179,6 +182,14 @@ export default function OrganizationDetail() {
       </AppShell>
     );
   }
+
+  const handleWebsite = async (enabled: boolean) => {
+    setWebsiteSaving(true);
+    const result = await setOrganizationWebsite(organization.id, enabled);
+    setWebsiteSaving(false);
+    if (result.success) setOrganization({ ...organization, websiteEnabled: enabled });
+    else setActionError(result.message || 'Could not change the website setting');
+  };
 
   const current = billing.currentSubscription;
   const sum = billing.invoiceSummary;
@@ -292,18 +303,23 @@ export default function OrganizationDetail() {
             <Typography variant="overline" color="text.secondary">Institute contact</Typography>
             <Stack spacing={1.25} sx={{ mt: 1 }}>
               <Stack spacing={0.1}>
-                <Typography variant="caption" color="text.secondary">Username (mobile app)</Typography>
+                <Typography variant="caption" color="text.secondary">Institute code (phone app)</Typography>
                 <Stack direction="row" alignItems="center" spacing={0.5}>
                   <Typography variant="body2" fontWeight={600} sx={{ fontFamily: organization.username ? "'Courier New', monospace" : undefined }}>
                     {organization.username || 'Not set'}
                   </Typography>
-                  <Tooltip title={organization.username ? 'Edit username' : 'Set username'}>
-                    <IconButton size="small" onClick={() => setUsernameDialogOpen(true)} aria-label="Edit username">
+                  <Tooltip title={organization.username ? 'Edit institute code' : 'Set institute code'}>
+                    <IconButton size="small" onClick={() => setUsernameDialogOpen(true)} aria-label="Edit institute code">
                       <EditIcon fontSize="small" />
                     </IconButton>
                   </Tooltip>
                 </Stack>
               </Stack>
+              <QRCodeSVG value={`https://${organization.slug}.${INSTITUTE_DOMAIN}/login`} size={104} marginSize={1} title="Phone app QR code" />
+              <FormControlLabel
+                control={<Switch checked={organization.websiteEnabled} disabled={websiteSaving} onChange={(_, on) => handleWebsite(on)} />}
+                label={<Typography variant="body2">Public website</Typography>}
+              />
               <Stack spacing={0.1}>
                 <Typography variant="caption" color="text.secondary">Superadmin</Typography>
                 <Typography fontWeight={600}>{organization.superAdmin?.name || '—'}</Typography>

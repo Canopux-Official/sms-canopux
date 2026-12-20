@@ -8,6 +8,7 @@ import OrganizationList from './pages/OrganizationList';
 import CreateOrganization from './pages/CreateOrganization';
 import OrganizationDetail from './pages/OrganizationDetail';
 import PlansPage from './pages/PlansPage';
+import DemoRequestsPage from './pages/DemoRequestsPage';
 
 function ProtectedRoute({ children }: { children: ReactNode }) {
   const { isAuthenticated } = usePlatformAuth();
@@ -55,6 +56,14 @@ function AppRoutes() {
         element={
           <ProtectedRoute>
             <PlansPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/demo-requests"
+        element={
+          <ProtectedRoute>
+            <DemoRequestsPage />
           </ProtectedRoute>
         }
       />

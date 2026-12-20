@@ -33,13 +33,13 @@ const MaterialStatsCard: React.FC = () => {
       aria-busy={loading}
       sx={{
         border: '1px solid', borderColor: 'grey.200',
-        borderRadius: 3, overflow: 'hidden',
+        borderRadius: { xs: 1.5, md: 3 }, overflow: 'hidden',
         display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)',
       }}
     >
       {STATS(stats).map(({ label, value, sub }, i) => (
         <Box key={label} sx={{ display: 'flex', alignItems: 'stretch' }}>
-          <Box sx={{ flex: 1, px: 3.5, py: 2.5, display: 'flex', flexDirection: 'column', gap: 0.5 }}>
+          <Box sx={{ flex: 1, px: { xs: 1.75, md: 3.5 }, py: { xs: 2, md: 2.5 }, display: 'flex', flexDirection: 'column', gap: 0.5 }}>
             <Typography
               sx={{ fontSize: 32, fontWeight: 700, color: 'text.primary', letterSpacing: '-1px', lineHeight: 1 }}
             >

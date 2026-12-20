@@ -12,6 +12,7 @@ import NoticeBoardPage from '../../components/student/Notices/NoticeBoardPage';
 import StudentFolderStructure from '../../components/student/Material/showFolder/ShowFolder';
 import StudentAttendance from '../../components/student/Attendance/components/StudentAttendance';
 import StudentMarks from '../../components/student/Marks/StudentMarks';
+import PhoneAppPage from '../../components/PhoneAppPage';
 import StudentFees from '../../components/student/Fees/StudentFees';
 
 const StudentPage: React.FC = () => {
@@ -30,6 +31,7 @@ const StudentPage: React.FC = () => {
           <Route path="attendance" element={<StudentAttendance />} />
           <Route path="marks" element={<StudentMarks />} />
           <Route path="fees" element={<StudentFees />} />
+          <Route path="app" element={<PhoneAppPage />} />
           
           <Route path="*" element={<Navigate to="dashboard" replace />} />
         </Route>

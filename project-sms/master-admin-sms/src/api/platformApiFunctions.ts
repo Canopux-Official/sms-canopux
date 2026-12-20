@@ -327,6 +327,7 @@ export interface OrganizationDetail {
   legalName: string;
   slug: string;
   username: string | null;
+  websiteEnabled: boolean;
   status: 'active' | 'suspended' | 'cancelled';
   subscriptionStatus: string;
   plan: PlanSummary | null;
@@ -687,3 +688,36 @@ export function buildInstituteImpersonationUrl(orgSlug: string, token: string): 
   const base = template.includes('{slug}') ? template.replace('{slug}', orgSlug) : template;
   return `${base.replace(/\/$/, '')}/admin/impersonate?impersonation_token=${encodeURIComponent(token)}`;
 }
+
+export type DemoStatus = 'new' | 'contacted' | 'closed';
+
+export interface DemoRequest {
+  id: string;
+  name: string;
+  institute: string;
+  phone: string;
+  city: string;
+  status: DemoStatus;
+  createdAt: string;
+}
+
+async function platformRequest<T>(method: 'get' | 'patch' | 'delete', path: string, fallback: string, data?: unknown): Promise<ApiResponse<T>> {
+  try {
+    const response = await axios({ method, url: `${BASE_URL}${path}`, data, headers: getPlatformAuthHeaders() });
+    return { success: true, data: response.data, status: response.status };
+  } catch (error) {
+    return { success: false, status: extractStatus(error), message: extractErrorMessage(error, fallback) };
+  }
+}
+
+export const setOrganizationWebsite = (id: string, enabled: boolean) =>
+  platformRequest<{ websiteEnabled: boolean }>('patch', `/platform/organizations/${id}/website`, 'Could not change the website setting', { enabled });
+
+export const getDemoRequests = () =>
+  platformRequest<{ requests: DemoRequest[]; newCount: number }>('get', '/platform/demo-requests', 'Could not load demo requests');
+
+export const updateDemoRequest = (id: string, status: DemoStatus) =>
+  platformRequest<{ request: DemoRequest }>('patch', `/platform/demo-requests/${id}`, 'Could not update the request', { status });
+
+export const deleteDemoRequest = (id: string) =>
+  platformRequest<null>('delete', `/platform/demo-requests/${id}`, 'Could not delete the request');

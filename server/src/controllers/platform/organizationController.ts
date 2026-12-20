@@ -5,7 +5,7 @@ import crypto from 'crypto';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { mailFrom, sendMail } from '../../config/mailer';
-import { emailBrandFooter, escapeHtml } from '../../utils/emailBrand';
+import { emailBrandFooter, emailLoginGuide, escapeHtml, loginUrl } from '../../utils/emailBrand';
 import Organization from '../../models/Organization';
 import Admin from '../../models/Admin';
 import LandingPage from '../../models/LandingPage';
@@ -29,7 +29,6 @@ import Session from '../../models/Session';
 import { PlatformAuthRequest } from '../../middlewares/verifyPlatformAuth';
 import { getOrganizationBillingSnapshot, serializePlan } from '../../services/billingService';
 import {
-  INSTITUTE_DOMAIN,
   addInstituteAddress,
   getInstituteAddressStatus,
   removeInstituteAddress,
@@ -51,7 +50,7 @@ const isValidUsernameFormat = (username: string): boolean =>
   /^[a-z0-9](?:[a-z0-9_-]{1,30}[a-z0-9])?$/.test(username);
 
 const USERNAME_FORMAT_MESSAGE =
-  'Username must be 3-32 characters: lowercase letters, numbers, hyphens and underscores only, and must start and end with a letter or number';
+  'Institute code must be 3-32 characters: lowercase letters, numbers, hyphens and underscores only, and must start and end with a letter or number';
 
 const generateTempPassword = (): string => {
   const random = crypto.randomBytes(9).toString('base64').replace(/[+/=]/g, '');
@@ -66,7 +65,6 @@ const buildCredentialsEmailHtml = (
   phoneNumber: string,
   tempPassword: string
 ): string => {
-  const loginUrl = `https://${slug}.${INSTITUTE_DOMAIN}`;
   return `
     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #e0e0e0; border-radius: 8px; overflow: hidden; background-color: #ffffff;">
       <div style="background-color: #2E7D32; padding: 30px 20px; text-align: center;">
@@ -80,10 +78,10 @@ const buildCredentialsEmailHtml = (
         <table style="width: 100%; border-collapse: collapse; margin: 20px 0;">
           <tr>
             <td style="padding: 8px 0; color: #777; font-size: 13px;">Login URL</td>
-            <td style="padding: 8px 0; font-size: 14px;"><a href="${loginUrl}" style="color: #2E7D32;">${loginUrl}</a></td>
+            <td style="padding: 8px 0; font-size: 14px;"><a href="${loginUrl(slug)}" style="color: #2E7D32;">${loginUrl(slug)}</a></td>
           </tr>
           <tr>
-            <td style="padding: 8px 0; color: #777; font-size: 13px;">Institute Username<br/><span style="font-size: 11px;">(only if you use our phone app)</span></td>
+            <td style="padding: 8px 0; color: #777; font-size: 13px;">Institute Code<br/><span style="font-size: 11px;">(to log in on the Vidyorbit phone app)</span></td>
             <td style="padding: 8px 0; font-size: 16px; font-family: 'Courier New', monospace; letter-spacing: 1px;">${username}</td>
           </tr>
           <tr>
@@ -98,10 +96,14 @@ const buildCredentialsEmailHtml = (
         <p style="color: #D32F2F; font-size: 13px;">
           For security, please log in and change this password from Admin Access Control.
         </p>
+        <p style="color: #555555; font-size: 13px; line-height: 1.6;">
+          To share the app with your staff and students, open <strong>Phone App</strong> in the menu. It has your institute code, a QR to print and a ready message to send.
+        </p>
         <p style="color: #999999; font-size: 12px; margin-top: 25px;">
           If you weren't expecting this email, please tell us at <a href="mailto:${SUPPORT_EMAIL}" style="color: #2E7D32;">${SUPPORT_EMAIL}</a> or ${SUPPORT_PHONE}.
         </p>
       </div>
+${emailLoginGuide(slug, username)}
       <div style="background-color: #f5f5f5; padding: 15px; text-align: center; border-top: 1px solid #eeeeee;">
         <p style="color: #888888; font-size: 12px; margin: 0;">&copy; ${new Date().getFullYear()} Canopux. All rights reserved.</p>
       </div>
@@ -254,7 +256,7 @@ export const createOrganization = async (req: Request, res: Response) => {
 
     const existingUsername = await Organization.findOne({ username }).select('_id');
     if (existingUsername) {
-      return res.status(409).json({ success: false, message: 'Username already taken' });
+      return res.status(409).json({ success: false, message: 'Institute code already taken' });
     }
 
     const contactName = String(primaryContact.name).trim();
@@ -268,6 +270,7 @@ export const createOrganization = async (req: Request, res: Response) => {
       subdomain: slug,
       status: 'active',
       branding: {},
+      websiteEnabled: req.body.websiteEnabled === true,
       customDomainStatus: 'none',
       subscriptionStatus: 'active',
       usage: { currentStudentCount: 0 },
@@ -342,7 +345,7 @@ export const createOrganization = async (req: Request, res: Response) => {
 
     if (error?.code === 11000) {
       const duplicatedField = Object.keys(error?.keyPattern || error?.keyValue || {})[0];
-      const message = duplicatedField === 'username' ? 'Username already taken' : 'Slug already taken';
+      const message = duplicatedField === 'username' ? 'Institute code already taken' : 'Slug already taken';
       return res.status(409).json({ success: false, message });
     }
 
@@ -387,6 +390,22 @@ export const updateOrganizationStatus = async (req: Request, res: Response) => {
   }
 };
 
+export const updateOrganizationWebsite = async (req: Request, res: Response) => {
+  try {
+    const id = String(req.params.id);
+    const { enabled } = req.body;
+    if (!mongoose.Types.ObjectId.isValid(id) || typeof enabled !== 'boolean') {
+      return res.status(400).json({ success: false, message: 'enabled must be true or false' });
+    }
+    const organization = await Organization.findByIdAndUpdate(id, { $set: { websiteEnabled: enabled } }).select('_id');
+    if (!organization) return res.status(404).json({ success: false, message: 'Organization not found' });
+    return res.status(200).json({ success: true, websiteEnabled: enabled });
+  } catch (error) {
+    console.error('Error updating website setting:', error);
+    return res.status(500).json({ success: false, message: 'Could not change the website setting' });
+  }
+};
+
 export const updateOrganizationUsername = async (req: Request, res: Response) => {
   try {
     const id = String(req.params.id);
@@ -408,7 +427,7 @@ export const updateOrganizationUsername = async (req: Request, res: Response) =>
 
     const existing = await Organization.findOne({ username, _id: { $ne: id } }).select('_id');
     if (existing) {
-      return res.status(409).json({ success: false, message: 'Username already taken' });
+      return res.status(409).json({ success: false, message: 'Institute code already taken' });
     }
 
     const organization = await Organization.findByIdAndUpdate(
@@ -429,7 +448,7 @@ export const updateOrganizationUsername = async (req: Request, res: Response) =>
   } catch (error: any) {
     console.error('Error updating organization username:', error);
     if (error?.code === 11000) {
-      return res.status(409).json({ success: false, message: 'Username already taken' });
+      return res.status(409).json({ success: false, message: 'Institute code already taken' });
     }
     return res.status(500).json({ success: false, message: 'Server error updating organization username' });
   }
@@ -463,6 +482,7 @@ export const getOrganizationDetail = async (req: Request, res: Response) => {
                 slug: organization.slug,
                 username: organization.username || null,
                 status: normalizeStatus(organization.status),
+                websiteEnabled: organization.websiteEnabled !== false,
                 subscriptionStatus: organization.subscriptionStatus === 'trialing' ? 'active' : organization.subscriptionStatus,
                 plan: organization.planId ? serializePlan(organization.planId) : null,
                 usage: { currentStudentCount: activeStudentCount },

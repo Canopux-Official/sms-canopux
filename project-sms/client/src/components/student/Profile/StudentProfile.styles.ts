@@ -19,6 +19,7 @@ export const SectionCard = styled(Paper)(({ theme }) => ({
   borderRadius: theme.shape.borderRadius,
   border: `1px solid ${theme.palette.divider}`,
   marginBottom: theme.spacing(3),
+  [theme.breakpoints.down('sm')]: { padding: theme.spacing(2) },
   backgroundColor: '#fff',
 }));
 

@@ -6,6 +6,7 @@ export interface IOrganization extends Document {
     slug: string;
     username?: string;
     status: 'active' | 'suspended' | 'cancelled';
+    websiteEnabled?: boolean;
 
     branding: {
         logoUrl?: string;
@@ -82,6 +83,9 @@ const OrganizationSchema: Schema = new Schema({
         type: String,
         enum: ['active', 'suspended', 'cancelled'],
         default: 'active',
+    },
+    websiteEnabled: {
+        type: Boolean,
     },
 
     branding: {

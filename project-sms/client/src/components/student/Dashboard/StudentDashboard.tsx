@@ -123,7 +123,7 @@ const StudentDashboard: React.FC = () => {
         </Stack>
       </Paper>
 
-      <Box sx={{ p: { xs: 2, md: 2.5 }, display: 'flex', flexDirection: 'column', gap: 2 }}>
+      <Box sx={{ p: { xs: 0, md: 2.5 }, display: 'flex', flexDirection: 'column', gap: 2 }}>
 
         <MaterialStatsCard />
 
@@ -136,10 +136,10 @@ const StudentDashboard: React.FC = () => {
 
           <Paper
             elevation={0}
-            sx={{ border: '1px solid', borderColor: 'grey.200', borderRadius: 3, overflow: 'hidden' }}
+            sx={{ border: '1px solid', borderColor: 'grey.200', borderRadius: { xs: 1.5, md: 3 }, overflow: 'hidden' }}
           >
             <Box sx={{
-              px: 2.5, py: 1.75,
+              px: { xs: 2, md: 2.5 }, py: 1.75,
               display: 'flex', alignItems: 'center', justifyContent: 'space-between',
               borderBottom: '1px solid', borderColor: 'grey.100',
             }}>
@@ -185,10 +185,10 @@ const StudentDashboard: React.FC = () => {
 
             <Paper
               elevation={0}
-              sx={{ border: '1px solid', borderColor: 'grey.200', borderRadius: 3, overflow: 'hidden' }}
+              sx={{ border: '1px solid', borderColor: 'grey.200', borderRadius: { xs: 1.5, md: 3 }, overflow: 'hidden' }}
             >
               <Box sx={{
-                px: 2.5, py: 1.75,
+                px: { xs: 2, md: 2.5 }, py: 1.75,
                 display: 'flex', alignItems: 'center',
                 borderBottom: '1px solid', borderColor: 'grey.100',
                 gap: 1,
@@ -210,7 +210,7 @@ const StudentDashboard: React.FC = () => {
                 )}
               </Box>
 
-              <Box sx={{ px: 2.5, py: 1.25 }}>
+              <Box sx={{ px: { xs: 2, md: 2.5 }, py: 1.25 }}>
                 {notices.length === 0 ? (
                   <Typography variant="body2" color="text.disabled" sx={{ textAlign: 'center', py: 3 }}>
                     No announcements
@@ -244,7 +244,7 @@ const StudentDashboard: React.FC = () => {
 
             <Paper
               elevation={0}
-              sx={{ border: '1px solid', borderColor: 'grey.200', borderRadius: 3, p: 2.5 }}
+              sx={{ border: '1px solid', borderColor: 'grey.200', borderRadius: { xs: 1.5, md: 3 }, p: { xs: 2, md: 2.5 } }}
             >
               <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 1.5 }}>
                 <SupportIcon sx={{ fontSize: 17, color: 'text.secondary' }} />
