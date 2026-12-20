@@ -13,7 +13,7 @@ import { requirePermission } from '../../middlewares/requirePermission';
 
 const router = express.Router();
 
-router.get('/getAllStudents', verifyAuth, requirePermission(['students', 'session']), getAllStudents);
+router.get('/getAllStudents', verifyAuth, requirePermission(['students', 'session', 'fees']), getAllStudents);
 router.post('/add', verifyAuth, requirePermission('students'), addStudent);
 router.post('/bulk-add', verifyAuth, requirePermission('students'), bulkAddStudents);
 router.put('/update/:id', verifyAuth, requirePermission(['students', 'session']), updateStudent);

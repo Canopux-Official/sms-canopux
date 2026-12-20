@@ -558,6 +558,7 @@ interface AdminPermissions {
     attendance: boolean;
     landingPage: boolean;
     marks: boolean;
+    fees: boolean;
 }
 
 interface AdminUser {
@@ -579,7 +580,8 @@ const permissionLabels: Record<keyof AdminPermissions, string> = {
     notice: "Add Notice",
     attendance: "Attendance",
     landingPage: "Landing Page Manager",
-    marks: "Marks & Exams"
+    marks: "Marks & Exams",
+    fees: "Fee Management"
 };
 
 const AdminAccessControl: React.FC = () => {
@@ -665,7 +667,7 @@ const AdminAccessControl: React.FC = () => {
             ...(currentPermissions || {
                 students: false, streams: false, targetExams: false,
                 subjects: false, session: false, upload: false,
-                notice: false, attendance: false, landingPage: false, marks: false
+                notice: false, attendance: false, landingPage: false, marks: false, fees: false
             }),
             [key]: currentPermissions ? !currentPermissions[key] : true
         };
@@ -679,7 +681,7 @@ const AdminAccessControl: React.FC = () => {
             adminDataToSubmit.permissions = {
                 students: true, streams: true, targetExams: true,
                 subjects: true, session: true, upload: true,
-                notice: true, attendance: true, landingPage: true, marks: true
+                notice: true, attendance: true, landingPage: true, marks: true, fees: true
             };
         }
         

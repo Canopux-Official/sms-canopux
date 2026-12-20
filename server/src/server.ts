@@ -28,6 +28,9 @@ import cronRoutes from './routes/cronRoutes';
 import adminLandingPageRoutes from './routes/admin/admin.landingPageRoutes';
 import adminMarksRoutes from './routes/admin/admin.marksRoutes';
 import studentMarksRoutes from './routes/student/studentMarksRoutes';
+import adminFeeStructureRoutes from './routes/admin/admin.feeStructureRoutes';
+import adminFeeRoutes from './routes/admin/admin.feeRoutes';
+import studentFeeRoutes from './routes/student/studentFeeRoutes';
 import landingPageController from './controllers/landingPageController';
 import resolveTenant from './middlewares/resolveTenant';
 
@@ -149,6 +152,10 @@ app.use('/student/material', studentMaterialRoutes);
 app.use('/student/notice', studentNoticeRoutes);
 app.use('/student/attendance', studentAttendanceRoutes);
 app.use('/student/marks', studentMarksRoutes);
+
+app.use('/admin/feeStructure', adminFeeStructureRoutes);
+app.use('/admin/fee', adminFeeRoutes);
+app.use('/student/fee', studentFeeRoutes);
 
 // Cron
 app.use('/api/cron', cronRoutes);

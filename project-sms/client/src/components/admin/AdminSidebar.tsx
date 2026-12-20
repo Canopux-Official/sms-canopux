@@ -20,6 +20,7 @@ import EditCalendarIcon from '@mui/icons-material/EditCalendar';
 import PushPinIcon from '@mui/icons-material/PushPin';
 import VpnKeyIcon from '@mui/icons-material/VpnKey';
 import LanguageIcon from '@mui/icons-material/Language';
+import PaymentsIcon from '@mui/icons-material/Payments';
 import AssessmentIcon from '@mui/icons-material/Assessment';
 import ReceiptLongIcon from '@mui/icons-material/ReceiptLong';
 import PaletteIcon from '@mui/icons-material/Palette';
@@ -88,6 +89,7 @@ const AdminSidebar: React.FC<AdminSidebarProps> = ({ mobileOpen, handleDrawerTog
     { text: 'Add Notice', icon: <PushPinIcon />, path: '/admin/notice', permissionKey: 'notice' },
     { text: 'Attendance', icon: <EditCalendarIcon />, path: '/admin/attendance', permissionKey: 'attendance' },
     { text: 'Marks & Exams', icon: <AssessmentIcon />, path: '/admin/marks', permissionKey: 'marks' },
+    { text: 'Fee Management', icon: <PaymentsIcon />, path: '/admin/fees', permissionKey: 'fees' },
     { text: 'Landing Page Content', icon: <LanguageIcon />, path: '/admin/landing-page', permissionKey: 'landingPage' },
   ];
 

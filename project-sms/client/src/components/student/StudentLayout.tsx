@@ -14,6 +14,7 @@ import NotificationsIcon from '@mui/icons-material/Notifications';
 import LogoutIcon from '@mui/icons-material/Logout';
 import LibraryBooksIcon from '@mui/icons-material/LibraryBooks'; // Added for Materials
 import CalendarMonthIcon from '@mui/icons-material/CalendarMonth';
+import PaymentsIcon from '@mui/icons-material/Payments';
 import AssessmentIcon from '@mui/icons-material/Assessment';
 
 import { RootContainer, StyledDrawer, StyledAppBar, MainContent, LogoSection } from './StudentLayout.styles';
@@ -41,6 +42,7 @@ const StudentLayout: React.FC = () => {
     { text: 'Notice Board', icon: <NotificationsIcon />, path: '/student/notices' },
     { text: 'Attendance', icon: <CalendarMonthIcon />, path: '/student/attendance' },
     { text: 'My Marks', icon: <AssessmentIcon />, path: '/student/marks' },
+    { text: 'My Fees', icon: <PaymentsIcon />, path: '/student/fees' },
   ];
 
   useEffect(() => {

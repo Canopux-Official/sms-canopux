@@ -21,6 +21,9 @@ import Otp from '../../models/Otp';
 import Subscription from '../../models/Subscription';
 import Invoice from '../../models/Invoice';
 import Counter from '../../models/Counter';
+import FeeStructure from '../../models/FeeStructure';
+import StudentFee from '../../models/StudentFee';
+import FeePayment from '../../models/FeePayment';
 import { PlatformAuthRequest } from '../../middlewares/verifyPlatformAuth';
 import { getOrganizationBillingSnapshot, serializePlan } from '../../services/billingService';
 
@@ -344,7 +347,8 @@ export const createOrganization = async (req: Request, res: Response) => {
         notice: true,
         attendance: true,
         marks: true,
-        landingPage: true
+        landingPage: true,
+        fees: true
       }
     });
 
@@ -608,7 +612,10 @@ export const deleteOrganization = async (req: Request, res: Response) => {
       LandingPage.deleteMany(byOrg),
       Invoice.deleteMany(byOrg),
       Subscription.deleteMany(byOrg),
-      Counter.deleteOne({ _id: `enrollmentNumber_${String(orgId)}` }),
+      FeePayment.deleteMany(byOrg),
+      StudentFee.deleteMany(byOrg),
+      FeeStructure.deleteMany(byOrg),
+      Counter.deleteMany({ _id: { $in: [`enrollmentNumber_${String(orgId)}`, `receiptNumber_${String(orgId)}`] } }),
     ]);
 
     // Last step: once this succeeds the institute (and its slug) is gone for good.

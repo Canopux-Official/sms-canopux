@@ -90,6 +90,7 @@ export interface IAdmin extends Document {
     attendance: boolean;
     marks: boolean;
     landingPage: boolean;
+    fees: boolean;
   };
 }
 
@@ -135,7 +136,8 @@ const AdminSchema: Schema = new Schema({
     notice: { type: Boolean, default: false },
     attendance: { type: Boolean, default: false },
     marks: { type: Boolean, default: false },
-    landingPage: { type: Boolean, default: false }
+    landingPage: { type: Boolean, default: false },
+    fees: { type: Boolean, default: false }
   }
 }, { timestamps: true });
 

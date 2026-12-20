@@ -65,6 +65,7 @@ import NoticeBoardPage from '../../components/student/Notices/NoticeBoardPage';
 import StudentFolderStructure from '../../components/student/Material/showFolder/ShowFolder';
 import StudentAttendance from '../../components/student/Attendance/components/StudentAttendance';
 import StudentMarks from '../../components/student/Marks/StudentMarks';
+import StudentFees from '../../components/student/Fees/StudentFees';
 
 const StudentPage: React.FC = () => {
   return (
@@ -83,6 +84,7 @@ const StudentPage: React.FC = () => {
           <Route path="material" element={<StudentFolderStructure />} />
           <Route path="attendance" element={<StudentAttendance />} />
           <Route path="marks" element={<StudentMarks />} />
+          <Route path="fees" element={<StudentFees />} />
           
           {/* Fallback Route */}
           <Route path="*" element={<Navigate to="dashboard" replace />} />

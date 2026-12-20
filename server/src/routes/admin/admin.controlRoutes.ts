@@ -145,7 +145,7 @@ router.put('/updateAdmin/:id', verifyAuth, requireSuperAdmin, async (req: AuthRe
                 students: true, streams: true, targetExams: true,
                 subjects: true, session: true, upload: true,
                 notice: true, attendance: true, marks: true,
-                landingPage: true
+                landingPage: true, fees: true
             };
         }
 
