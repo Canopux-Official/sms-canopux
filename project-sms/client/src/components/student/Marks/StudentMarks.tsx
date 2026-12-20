@@ -1,3 +1,4 @@
+import PageTitle from '../../PageTitle';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   Container,
@@ -123,14 +124,9 @@ const StudentMarks: React.FC = () => {
   };
 
   return (
-    <Container maxWidth="lg" sx={{ py: { xs: 2, sm: 4 }, px: { xs: 2, sm: 3 } }}>
+    <Container maxWidth={false} disableGutters>
       <Box sx={{ mb: 3 }}>
-        <Typography variant="h5" component="h1" sx={{ fontWeight: 700, color: '#333', fontSize: { xs: '1.25rem', sm: '1.5rem' }, mb: 0.5 }}>
-          My Marks
-        </Typography>
-        <Typography variant="body2" sx={{ color: '#666', fontSize: { xs: '0.8rem', sm: '0.875rem' } }}>
-          Published test results, along with class average and rank.
-        </Typography>
+        <PageTitle title="My Marks" subtitle="Published test results, along with class average and rank." />
       </Box>
 
       {loading && (

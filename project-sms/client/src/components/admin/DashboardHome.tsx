@@ -1,4 +1,5 @@
 
+import PageTitle from '../PageTitle';
 import { Typography, Box, CircularProgress } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import PeopleIcon from '@mui/icons-material/People';
@@ -86,12 +87,7 @@ const DashboardHome: React.FC = () => {
   return (
     <DashboardContainer>
       <Box mb={1}>
-        <Typography variant="h5" fontWeight="700" color="text.primary">
-          Overview
-        </Typography>
-        <Typography variant="body2" color="text.secondary">
-          Welcome back to your admin panel.
-        </Typography>
+        <PageTitle title="Dashboard" subtitle="Welcome back to your admin panel." />
       </Box>
 
       {loading ? (

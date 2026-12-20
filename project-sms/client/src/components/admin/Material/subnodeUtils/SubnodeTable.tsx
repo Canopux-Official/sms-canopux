@@ -67,7 +67,7 @@ const SubnodeTable: React.FC<SubnodeTableProps> = ({
       : (typeof node.subject === 'object' && node.subject?.name) || '';
 
   const getDueTone = (lastDate?: string) => {
-    if (!lastDate) return { color: '#5f6368', fontWeight: 400 };
+    if (!lastDate) return { color: '#546e7a', fontWeight: 400 };
     const due = new Date(lastDate);
     due.setHours(23, 59, 59, 999);
     const days = (due.getTime() - Date.now()) / 86400000;
@@ -105,7 +105,7 @@ const SubnodeTable: React.FC<SubnodeTableProps> = ({
 
               {/* Name and Date */}
               <Box sx={{ flex: 1, minWidth: 0 }}>
-                <Typography variant="body1" sx={{ fontWeight: 600, color: '#1a1a1a', fontSize: '0.95rem' }}>
+                <Typography variant="body1" sx={{ fontWeight: 600, color: '#0f2027', fontSize: '0.95rem' }}>
                   {getNodeName(node)}
                 </Typography>
                 {!!node.fileDetails?.length && (
@@ -128,7 +128,7 @@ const SubnodeTable: React.FC<SubnodeTableProps> = ({
                     />
                   </Tooltip>
                 )}
-                <Typography variant="caption" sx={{ color: '#5f6368', fontSize: '0.75rem' }}>
+                <Typography variant="caption" sx={{ color: '#546e7a', fontSize: '0.75rem' }}>
                   {formatDate(node.lastDate)}
                 </Typography>
               </Box>
@@ -137,7 +137,7 @@ const SubnodeTable: React.FC<SubnodeTableProps> = ({
               <IconButton
                 size="small"
                 onClick={(e) => handleViewClick(e, node)}
-                sx={{ color: '#5f6368', '&:hover': { color: '#1976d2', bgcolor: '#e3f2fd' } }}
+                sx={{ color: '#546e7a', '&:hover': { color: '#1976d2', bgcolor: '#e3f2fd' } }}
               >
                 <VisibilityIcon fontSize="small" />
               </IconButton>
@@ -146,7 +146,7 @@ const SubnodeTable: React.FC<SubnodeTableProps> = ({
               <IconButton
                 size="small"
                 onClick={(e) => { e.stopPropagation(); onEdit(node); }}
-                sx={{ color: '#5f6368' }}
+                sx={{ color: '#546e7a' }}
               >
                 <EditIcon fontSize="small" />
               </IconButton>
@@ -155,7 +155,7 @@ const SubnodeTable: React.FC<SubnodeTableProps> = ({
               <IconButton
                 size="small"
                 onClick={(e) => { e.stopPropagation(); onDelete(node._id); }}
-                sx={{ color: '#5f6368' }}
+                sx={{ color: '#546e7a' }}
               >
                 <DeleteIcon fontSize="small" />
               </IconButton>
@@ -189,19 +189,19 @@ const SubnodeTable: React.FC<SubnodeTableProps> = ({
         <Table>
           <TableHead>
             <TableRow sx={{ backgroundColor: '#fafafa' }}>
-              <TableCell sx={{ fontWeight: 600, color: '#616161' }}>Name</TableCell>
-              <TableCell sx={{ fontWeight: 600, color: '#616161', display: { xs: 'none', md: 'table-cell' } }}>
+              <TableCell sx={{ fontWeight: 600, color: '#546e7a' }}>Name</TableCell>
+              <TableCell sx={{ fontWeight: 600, color: '#546e7a', display: { xs: 'none', md: 'table-cell' } }}>
                 Type
               </TableCell>
               {!isTablet && (
-                <TableCell sx={{ fontWeight: 600, color: '#616161', display: { xs: 'none', md: 'table-cell' } }}>
+                <TableCell sx={{ fontWeight: 600, color: '#546e7a', display: { xs: 'none', md: 'table-cell' } }}>
                   Description
                 </TableCell>
               )}
-              <TableCell sx={{ fontWeight: 600, color: '#616161', display: { xs: 'none', md: 'table-cell' } }}>
+              <TableCell sx={{ fontWeight: 600, color: '#546e7a', display: { xs: 'none', md: 'table-cell' } }}>
                 Due Date
               </TableCell>
-              <TableCell align="right" sx={{ fontWeight: 600, color: '#616161' }}>
+              <TableCell align="right" sx={{ fontWeight: 600, color: '#546e7a' }}>
                 Actions
               </TableCell>
             </TableRow>
@@ -226,7 +226,7 @@ const SubnodeTable: React.FC<SubnodeTableProps> = ({
                     ) : (
                       <FileIcon sx={{ color: '#42A5F5', fontSize: '1.5rem' }} />
                     )}
-                    <Typography variant="body1" sx={{ fontWeight: 600, color: '#1a1a1a', fontSize: '0.95rem' }}>
+                    <Typography variant="body1" sx={{ fontWeight: 600, color: '#0f2027', fontSize: '0.95rem' }}>
                       {getNodeName(node)}
                     </Typography>
                   </Box>
@@ -234,7 +234,7 @@ const SubnodeTable: React.FC<SubnodeTableProps> = ({
 
                 {/* Type */}
                 <TableCell sx={{ display: { xs: 'none', md: 'table-cell' } }}>
-                  <Typography variant="body2" sx={{ color: '#5f6368', fontSize: '0.875rem' }}>
+                  <Typography variant="body2" sx={{ color: '#546e7a', fontSize: '0.875rem' }}>
                     {node.type === 'folder' ? 'Folder' : 'File'}
                   </Typography>
                 </TableCell>
@@ -246,7 +246,7 @@ const SubnodeTable: React.FC<SubnodeTableProps> = ({
                       variant="body2"
                       title={node.description || ''}
                       sx={{
-                        color: '#5f6368',
+                        color: '#546e7a',
                         fontSize: '0.875rem',
                         maxWidth: 250,
                         overflow: 'hidden',
@@ -273,7 +273,7 @@ const SubnodeTable: React.FC<SubnodeTableProps> = ({
                       <IconButton
                         size="small"
                         onClick={(e) => handleViewClick(e, node)}
-                        sx={{ color: '#5f6368', '&:hover': { backgroundColor: '#e3f2fd', color: '#1976d2' } }}
+                        sx={{ color: '#546e7a', '&:hover': { backgroundColor: '#e3f2fd', color: '#1976d2' } }}
                       >
                         <VisibilityIcon fontSize="small" />
                       </IconButton>

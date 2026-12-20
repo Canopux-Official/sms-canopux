@@ -63,9 +63,9 @@ export interface ReportCardAssets {
 /*  Look & feel                                                               */
 /* -------------------------------------------------------------------------- */
 
-const FONT_SANS = '"Open Sans", "Helvetica Neue", Arial, sans-serif';
-const FONT_HEAD = '"Montserrat", "Open Sans", "Helvetica Neue", Arial, sans-serif';
-const FONT_SERIF = 'Georgia, "Times New Roman", "Noto Serif", serif';
+const FONT_SANS = '"Anek Latin", "Segoe UI", Arial, sans-serif';
+const FONT_HEAD = FONT_SANS;
+const FONT_SERIF = FONT_SANS;
 
 const C = {
   teal: '#0A4A52',

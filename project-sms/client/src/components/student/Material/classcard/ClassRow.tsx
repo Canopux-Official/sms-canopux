@@ -88,7 +88,7 @@ export const ClassRow: React.FC<{
                                         fontSize: "0.7rem",
                                         fontWeight: 500,
                                         backgroundColor: "#f5f5f5",
-                                        color: "#616161",
+                                        color: "#546e7a",
                                     }}
                                 />
                             )}
@@ -108,7 +108,7 @@ export const ClassRow: React.FC<{
                             fontSize: "0.75rem",
                             fontWeight: 500,
                             borderColor: "#bdbdbd",
-                            color: "#616161",
+                            color: "#546e7a",
                         }}
                     />
                 ) : (

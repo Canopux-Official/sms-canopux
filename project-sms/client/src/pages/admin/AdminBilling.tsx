@@ -3,6 +3,7 @@
 // The institute's own read-only view of its plan, subscription history, and invoices —
 // mirrors what the platform admin sees for this org, minus anything editable. Superadmin
 // only (gated both here and server-side in billingController.ts).
+import PageTitle from '../../components/PageTitle';
 import { SUPPORT } from '../../utils/support';
 import { useState, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
@@ -72,7 +73,7 @@ export default function AdminBilling() {
 
   if (summaryError) {
     return (
-      <Box sx={{ p: { xs: 2, md: 3 } }}>
+      <Box>
         <Alert severity={summaryQuery.data?.status === 403 ? 'info' : 'error'}>
           {summaryQuery.data?.status === 403
             ? 'Billing details are only visible to the institute superadmin.'
@@ -87,14 +88,13 @@ export default function AdminBilling() {
   const current = summary.currentSubscription;
 
   return (
-    <Box sx={{ p: { xs: 2, md: 3 } }}>
+    <Box>
       <Stack spacing={0.5} sx={{ mb: 3 }}>
-        <Typography variant="h5" fontWeight={800}>Billing & Plan</Typography>
-        <Typography variant="body2" color="text.secondary">Your subscription, invoices, and monthly usage</Typography>
+        <PageTitle title="Billing & Plan" subtitle="Your subscription, invoices, and monthly usage" />
       </Stack>
 
       <Stack spacing={3}>
-        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr 1fr', md: 'repeat(4, 1fr)' }, gap: 2 }}>
+        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'repeat(2, minmax(0, 1fr))', md: 'repeat(4, minmax(0, 1fr))' }, gap: 2 }}>
           <StatBox
             label="Students"
             value={current?.maxStudents != null ? `${current.maxStudents} limit` : 'Unlimited'}

@@ -232,7 +232,7 @@ export default function OrganizationDetail() {
         )}
 
         {/* Overview stat row — all figures come from the ledger below */}
-        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr 1fr', md: 'repeat(4, 1fr)' }, gap: 2 }}>
+        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'repeat(2, minmax(0, 1fr))', md: 'repeat(4, minmax(0, 1fr))' }, gap: 2 }}>
           <StatCard label="Status" value={<OrgStatusBadge status={organization.status} />} icon={<GroupIcon />} accent="#0b2021" />
           <StatCard
             label="Total invoiced"
@@ -251,7 +251,7 @@ export default function OrganizationDetail() {
         </Box>
 
         {/* Plan / subscription + admin info */}
-        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '2fr 1fr' }, gap: 2 }}>
+        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'minmax(0, 2fr) minmax(0, 1fr)' }, gap: 2 }}>
           <Paper variant="outlined" sx={{ p: 3, borderRadius: 3 }}>
             <Stack direction="row" justifyContent="space-between" alignItems="flex-start" sx={{ mb: 2 }}>
               <Stack spacing={0.25}>

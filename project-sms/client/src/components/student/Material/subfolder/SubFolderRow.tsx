@@ -74,7 +74,7 @@ export const SubfolderRow: React.FC<{
               sx={{
                 fontWeight: 600,
                 fontSize: "0.9rem",
-                color: "#111827",
+                color: "#0f2027",
                 overflow: "hidden",
                 textOverflow: "ellipsis",
                 whiteSpace: "nowrap",
@@ -163,7 +163,7 @@ export const SubfolderRow: React.FC<{
               size="small"
               onClick={handleViewClick}
               sx={{
-                color: "#6b7280",
+                color: "#546e7a",
                 bgcolor: "#f3f4f6",
                 width: 30,
                 height: 30,

@@ -1,3 +1,4 @@
+import PageTitle from '../../PageTitle';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   Box, Typography, Stack, TextField, MenuItem, Button, Checkbox,
@@ -112,10 +113,7 @@ const AssignFeePage: React.FC = () => {
     <FeeContainer>
       <FeeHeader>
         <Box>
-          <Typography variant="h5" fontWeight="700">Assign Fees</Typography>
-          <Typography variant="body2" color="text.secondary">
-            Apply a fee template to a batch of students, with optional scholarship/discount.
-          </Typography>
+          <PageTitle title="Assign Fees" subtitle="Apply a fee template to a batch of students, with optional scholarship/discount." />
         </Box>
       </FeeHeader>
 

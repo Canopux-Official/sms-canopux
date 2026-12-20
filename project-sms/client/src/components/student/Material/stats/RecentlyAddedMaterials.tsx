@@ -73,8 +73,8 @@ const MaterialRow: React.FC<{
           }}
         >
           {isVideo
-            ? <VideoIcon sx={{ fontSize: 18, color: '#6b7280' }} />
-            : <FileIcon sx={{ fontSize: 18, color: '#6b7280' }} />}
+            ? <VideoIcon sx={{ fontSize: 18, color: '#546e7a' }} />
+            : <FileIcon sx={{ fontSize: 18, color: '#546e7a' }} />}
         </Box>
 
         {/* Name + Subject */}
@@ -84,7 +84,7 @@ const MaterialRow: React.FC<{
             sx={{
               fontWeight: 600,
               fontSize: { xs: '0.85rem', sm: '0.875rem' },
-              color: '#111827',
+              color: '#0f2027',
               overflow: 'hidden',
               textOverflow: 'ellipsis',
               whiteSpace: 'nowrap',
@@ -174,7 +174,7 @@ const RecentlyAddedMaterials: React.FC<Props> = ({
       {showHeader && (
         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
           <Box>
-            <Typography variant="subtitle1" fontWeight={700} color="#111827">
+            <Typography variant="subtitle1" fontWeight={700} color="#0f2027">
               Recently Added Materials
             </Typography>
             <Typography variant="caption" color="text.secondary">
@@ -186,7 +186,7 @@ const RecentlyAddedMaterials: React.FC<Props> = ({
             onClick={() => { load(); setSnack(true); }}
             sx={{ border: '1px solid #e5e7eb', borderRadius: 1.5, p: 0.75 }}
           >
-            <RefreshIcon fontSize="small" sx={{ color: '#6b7280' }} />
+            <RefreshIcon fontSize="small" sx={{ color: '#546e7a' }} />
           </IconButton>
         </Box>
       )}

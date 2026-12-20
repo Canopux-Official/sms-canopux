@@ -1,3 +1,4 @@
+import PageTitle from '../../PageTitle';
 import React, { useEffect, useState } from 'react';
 import {
   Box, Typography, Stack, TextField, MenuItem, Button, Paper, Chip,
@@ -109,10 +110,7 @@ const CollectPaymentPage: React.FC = () => {
     <FeeContainer>
       <FeeHeader>
         <Box>
-          <Typography variant="h5" fontWeight="700">Collect Payment</Typography>
-          <Typography variant="body2" color="text.secondary">
-            Search a student, pick a pending installment, and record what they paid.
-          </Typography>
+          <PageTitle title="Collect Payment" subtitle="Search a student, pick a pending installment, and record what they paid." />
         </Box>
       </FeeHeader>
 

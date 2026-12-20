@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import PageTitle from '../PageTitle';
 import { useState, useEffect, useCallback } from 'react';
 import {
   Typography, Button, Box, Table, TableBody, TableCell,
@@ -371,11 +372,10 @@ const SessionPage: React.FC = () => {
   const paginatedData = filteredStudents.slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage);
 
   return (
-    <Box sx={{ p: { xs: 2, sm: 3 }, display: 'flex', flexDirection: 'column', flexGrow: 1 }}>
+    <Box sx={{ display: 'flex', flexDirection: 'column', flexGrow: 1 }}>
 
       <Box mb={3}>
-        <Typography variant="h5" fontWeight="700">Session & Promotion Manager</Typography>
-        <Typography variant="body2" color="text.secondary">Upgrade batches and roll over academic sessions.</Typography>
+        <PageTitle title="Session Manager" subtitle="Upgrade batches and roll over academic sessions." />
       </Box>
 
       {/* 1. Control Panel */}

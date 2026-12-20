@@ -4,7 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { Outlet, useNavigate, useLocation } from 'react-router-dom';
 import {
   Box, IconButton, List, ListItem, ListItemButton,
-  ListItemIcon, ListItemText, Typography, Toolbar, Avatar,
+  ListItemIcon, ListItemText, Typography, Toolbar,
   Stack, Button, Dialog, DialogTitle, DialogContent, DialogContentText, DialogActions
 } from '@mui/material';
 import MenuIcon from '@mui/icons-material/Menu';
@@ -17,9 +17,10 @@ import CalendarMonthIcon from '@mui/icons-material/CalendarMonth';
 import PaymentsIcon from '@mui/icons-material/Payments';
 import AssessmentIcon from '@mui/icons-material/Assessment';
 
-import { RootContainer, StyledDrawer, StyledAppBar, MainContent, LogoSection } from './StudentLayout.styles';
+import { RootContainer, StyledDrawer, StyledAppBar, MainContent } from './StudentLayout.styles';
 import PoweredBy from '../PoweredBy';
-import LogoImg from '../../assets/brand/vidyorbit-icon.png';
+import SidebarBrand from '../SidebarBrand';
+import { navIconSx, navItemSx, navTextProps } from '../../theme/theme';
 import { logoutUser, validateToken, type OrganizationInfo } from '../../api/apiFunctions';
 import { useOrgBranding } from '../../hooks/useOrgBranding';
 
@@ -27,11 +28,8 @@ const StudentLayout: React.FC = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [logoutOpen, setLogoutOpen] = useState(false);
   const [org, setOrg] = useState<OrganizationInfo | null>(null);
-  const [logoFailed, setLogoFailed] = useState(false);
   const navigate = useNavigate();
 
-  const orgName = org?.name || 'Your Institute';
-  const logoSrc = org?.logoUrl && !logoFailed ? org.logoUrl : LogoImg;
   const location = useLocation();
 
   const handleDrawerToggle = () => setMobileOpen(!mobileOpen);
@@ -58,50 +56,20 @@ const StudentLayout: React.FC = () => {
 
   const drawerContent = (
     <>
-      <LogoSection>
-        <Avatar
-          src={logoSrc}
-          alt={orgName}
-          imgProps={{ onError: () => setLogoFailed(true) }}
-          sx={{ bgcolor: 'white', p: 0.5, width: 40, height: 40, flexShrink: 0 }}
-        />
-        <Box sx={{ minWidth: 0 }}>
-          <Typography
-            variant="subtitle1"
-            fontWeight={800}
-            color="white"
-            title={orgName}
-            sx={{
-              lineHeight: 1.2,
-              display: '-webkit-box',
-              WebkitLineClamp: 2,
-              WebkitBoxOrient: 'vertical',
-              overflow: 'hidden',
-              wordBreak: 'break-word',
-            }}
-          >
-            {orgName}
-          </Typography>
-          <Typography variant="caption" color="#b4acac">Student Portal</Typography>
-        </Box>
-      </LogoSection>
-      <List sx={{ mt: 2 }}>
+      <SidebarBrand name={org?.name} logoUrl={org?.logoUrl} caption="Student Portal" />
+      <List sx={{ px: 1, py: 1 }}>
         {menuItems.map((item) => {
           const isActive = location.pathname === item.path;
           return (
             <ListItem key={item.text} disablePadding>
               <ListItemButton
                 onClick={() => { navigate(item.path); setMobileOpen(false); }}
-                sx={{
-                  borderLeft: isActive ? '4px solid #4caf50' : '4px solid transparent', // Green accent
-                  bgcolor: isActive ? 'rgba(76, 175, 80, 0.1)' : 'transparent',
-                  '&:hover': { bgcolor: 'rgba(255, 255, 255, 0.05)' }
-                }}
+                sx={navItemSx(isActive)}
               >
-                <ListItemIcon sx={{ color: isActive ? '#4caf50' : 'white', minWidth: 40 }}>
+                <ListItemIcon sx={navIconSx(isActive)}>
                   {item.icon}
                 </ListItemIcon>
-                <ListItemText primary={item.text} primaryTypographyProps={{ fontWeight: isActive ? 600 : 400 }} />
+                <ListItemText primary={item.text} primaryTypographyProps={navTextProps(isActive)} />
               </ListItemButton>
             </ListItem>
           );
@@ -120,7 +88,9 @@ const StudentLayout: React.FC = () => {
             <MenuIcon />
           </IconButton>
 
-          <Box sx={{ flexGrow: 1 }} />
+          <Typography variant="h6" component="div" noWrap sx={{ flexGrow: 1 }}>
+            {menuItems.find((item) => item.path === location.pathname)?.text}
+          </Typography>
 
           <Stack direction="row" spacing={2} alignItems="center">
             {/* Profile Preview */}
@@ -160,7 +130,7 @@ const StudentLayout: React.FC = () => {
                 sx: { borderRadius: 3, p: 1 }
               }}
             >
-              <DialogTitle sx={{ fontWeight: 700, color: '#0a2540' }}>Confirm Logout</DialogTitle>
+              <DialogTitle sx={{ fontWeight: 700, color: '#0f2027' }}>Confirm Logout</DialogTitle>
               <DialogContent>
                 <DialogContentText sx={{ color: '#475569' }}>
                   Are you sure you want to log out of the student portal?

@@ -1,8 +1,10 @@
 // pages/admin/AdminBranding.tsx
+import PageTitle from '../../PageTitle';
 import { useEffect, useMemo, useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
     Container,
+    useTheme,
     Box,
     Typography,
     Button,
@@ -39,7 +41,7 @@ const FALLBACK_DEFAULTS: Branding = {
 //     { name: 'Violet', primary: '#7C3AED', secondary: '#2E1065' },
 //     { name: 'Crimson', primary: '#DC2626', secondary: '#450A0A' },
 //     { name: 'Amber', primary: '#D97706', secondary: '#451A03' },
-//     { name: 'Mono', primary: '#1A1A1A', secondary: '#475569' },
+//     { name: 'Mono', primary: '#0f2027', secondary: '#475569' },
 // ];
 
 const HEX_REGEX = /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/;
@@ -77,7 +79,7 @@ const SectionHeader = ({
                     height: 36,
                     borderRadius: 1.5,
                     bgcolor: '#f0f0f0',
-                    color: '#1a1a1a',
+                    color: '#0f2027',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -87,7 +89,7 @@ const SectionHeader = ({
                 {icon}
             </Box>
             <Box>
-                <Typography fontWeight={600} color="#1a1a1a" sx={{ lineHeight: 1.3 }}>
+                <Typography fontWeight={600} color="#0f2027" sx={{ lineHeight: 1.3 }}>
                     {title}
                 </Typography>
                 <Typography variant="body2" color="text.secondary">
@@ -192,8 +194,6 @@ const AdminBrandingPage = () => {
 
     const saved = response?.data;
     // const defaults = response?.defaults || FALLBACK_DEFAULTS;
-    const fonts = useMemo(() => response?.allowedFonts || ['Inter'], [response]);
-
     // Fill the form whenever fresh data arrives
     useEffect(() => {
         if (saved) {
@@ -201,21 +201,6 @@ const AdminBrandingPage = () => {
             setForm(saved.branding);
         }
     }, [saved]);
-
-    // Load the allowed Google Fonts once so the dropdown + preview can render them
-    useEffect(() => {
-        if (!fonts.length) return;
-        const id = 'branding-fonts';
-        let link = document.getElementById(id) as HTMLLinkElement | null;
-        if (!link) {
-            link = document.createElement('link');
-            link.id = id;
-            link.rel = 'stylesheet';
-            document.head.appendChild(link);
-        }
-        const families = fonts.map((f) => `family=${f.replace(/ /g, '+')}:wght@400;500;600;700`).join('&');
-        link.href = `https://fonts.googleapis.com/css2?${families}&display=swap`;
-    }, [fonts]);
 
     const setField = (key: keyof Branding, value: string) =>
         setForm((prev) => ({ ...prev, [key]: value }));
@@ -258,25 +243,26 @@ const AdminBrandingPage = () => {
     if (isLoading) {
         return (
             <Box sx={{ display: 'flex', justifyContent: 'center', py: 10 }}>
-                <CircularProgress size={50} sx={{ color: '#1a1a1a' }} />
+                <CircularProgress size={50} sx={{ color: '#0f2027' }} />
             </Box>
         );
     }
 
     if (isError || !saved) {
         return (
-            <Container maxWidth="xl" sx={{ py: 3 }}>
+            <Container maxWidth={false} disableGutters>
                 <Alert severity="error">Failed to load branding settings. Please refresh the page.</Alert>
             </Container>
         );
     }
 
     const displayName = name.trim() || 'Your Institute';
-    const fontStack = `'${form.fontFamily}', sans-serif`;
+    // The preview uses the app's own colours; only the name, logo and icon can be changed.
+    const { primary } = useTheme().palette;
 
     return (
         <Box sx={{ minHeight: '100vh' }}>
-            <Container maxWidth="xl" sx={{ py: 3 }}>
+            <Container maxWidth={false} disableGutters>
                 {/* ------------------------------ Header ------------------------------ */}
                 <Box
                     sx={{
@@ -290,9 +276,7 @@ const AdminBrandingPage = () => {
                 >
                     <Box>
                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                            <Typography variant="h4" component="h1" fontWeight="600" color="#1a1a1a">
-                                Branding
-                            </Typography>
+                            <PageTitle title="Branding" />
                             {isDirty && (
                                 <Chip
                                     label="Unsaved changes"
@@ -317,9 +301,9 @@ const AdminBrandingPage = () => {
                                 fontWeight: 600,
                                 px: 3,
                                 py: 1.2,
-                                color: '#1a1a1a',
+                                color: '#0f2027',
                                 borderColor: '#d0d0d0',
-                                '&:hover': { borderColor: '#1a1a1a', bgcolor: 'transparent' },
+                                '&:hover': { borderColor: '#0f2027', bgcolor: 'transparent' },
                             }}
                         >
                             Discard
@@ -332,9 +316,9 @@ const AdminBrandingPage = () => {
                             onClick={() => updateMutation.mutate()}
                             disabled={!isDirty || hasError || updateMutation.isPending}
                             sx={{
-                                bgcolor: '#1a1a1a',
+                                bgcolor: 'primary.main',
                                 color: 'white',
-                                '&:hover': { bgcolor: '#333' },
+                                '&:hover': { bgcolor: 'primary.light' },
                                 fontWeight: 600,
                                 px: 3,
                                 py: 1.2,
@@ -485,7 +469,7 @@ const AdminBrandingPage = () => {
                                                     overflow: 'hidden',
                                                     cursor: 'pointer',
                                                     position: 'relative',
-                                                    border: active ? '2px solid #1a1a1a' : '2px solid #e8e8e8',
+                                                    border: active ? '2px solid #0f2027' : '2px solid #e8e8e8',
                                                     display: 'flex',
                                                     flexDirection: 'column',
                                                     transition: 'transform .15s',
@@ -554,7 +538,7 @@ const AdminBrandingPage = () => {
                                 </Select>
                             </FormControl>
                             <Box sx={{ mt: 2, p: 2, borderRadius: 1.5, bgcolor: '#f8f9fa', fontFamily: fontStack }}>
-                                <Typography sx={{ fontFamily: 'inherit', fontWeight: 600, fontSize: 18, color: '#1a1a1a' }}>
+                                <Typography sx={{ fontFamily: 'inherit', fontWeight: 600, fontSize: 18, color: '#0f2027' }}>
                                     The quick brown fox jumps over the lazy dog
                                 </Typography>
                                 <Typography sx={{ fontFamily: 'inherit', fontSize: 13, color: '#666', mt: 0.5 }}>
@@ -586,7 +570,7 @@ const AdminBrandingPage = () => {
                             }}
                         >
                             <VisibilityOutlinedIcon fontSize="small" sx={{ color: '#666' }} />
-                            <Typography fontWeight={600} color="#1a1a1a">
+                            <Typography fontWeight={600} color="#0f2027">
                                 Live Preview
                             </Typography>
                             <Typography variant="caption" color="text.secondary" sx={{ ml: 'auto' }}>
@@ -601,8 +585,7 @@ const AdminBrandingPage = () => {
                                     overflow: 'hidden',
                                     border: '1px solid #dcdfe4',
                                     bgcolor: 'white',
-                                    fontFamily: fontStack,
-                                    boxShadow: '0 8px 24px rgba(0,0,0,0.08)',
+                                                                        boxShadow: '0 8px 24px rgba(0,0,0,0.08)',
                                 }}
                             >
                                 {/* Browser tab */}
@@ -628,9 +611,9 @@ const AdminBrandingPage = () => {
                                         {form.faviconUrl && isUrlOk(form.faviconUrl) ? (
                                             <img src={form.faviconUrl} alt="" style={{ width: 14, height: 14, objectFit: 'contain' }} />
                                         ) : (
-                                            <Box sx={{ width: 14, height: 14, borderRadius: '3px', bgcolor: form.primaryColor }} />
+                                            <Box sx={{ width: 14, height: 14, borderRadius: '3px', bgcolor: primary.main }} />
                                         )}
-                                        <Typography noWrap sx={{ fontSize: 12, fontFamily: 'inherit', color: '#333' }}>
+                                        <Typography noWrap sx={{ fontSize: 12, color: '#333' }}>
                                             {displayName}
                                         </Typography>
                                     </Box>
@@ -639,7 +622,7 @@ const AdminBrandingPage = () => {
                                 {/* Navbar */}
                                 <Box
                                     sx={{
-                                        bgcolor: form.secondaryColor,
+                                        bgcolor: primary.main,
                                         color: 'white',
                                         px: 2.5,
                                         py: 1.5,
@@ -658,7 +641,7 @@ const AdminBrandingPage = () => {
                                                     width: 30,
                                                     height: 30,
                                                     borderRadius: 1,
-                                                    bgcolor: form.primaryColor,
+                                                    bgcolor: primary.main,
                                                     display: 'flex',
                                                     alignItems: 'center',
                                                     justifyContent: 'center',
@@ -670,7 +653,7 @@ const AdminBrandingPage = () => {
                                                 {displayName.charAt(0).toUpperCase()}
                                             </Box>
                                         )}
-                                        <Typography noWrap sx={{ fontWeight: 600, fontSize: 16, fontFamily: 'inherit' }}>
+                                        <Typography noWrap sx={{ fontWeight: 600, fontSize: 16 }}>
                                             {displayName}
                                         </Typography>
                                     </Box>
@@ -684,38 +667,36 @@ const AdminBrandingPage = () => {
                                 {/* Hero */}
                                 <Box sx={{ p: 3, borderBottom: '1px solid #f0f0f0' }}>
                                     <Typography
-                                        sx={{ fontWeight: 700, fontSize: 22, color: form.secondaryColor, fontFamily: 'inherit', mb: 0.5 }}
+                                        sx={{ fontWeight: 700, fontSize: 22, color: primary.main, mb: 0.5 }}
                                     >
                                         Welcome to {displayName}
                                     </Typography>
-                                    <Typography sx={{ fontSize: 14, color: '#666', fontFamily: 'inherit', mb: 2.5 }}>
+                                    <Typography sx={{ fontSize: 14, color: '#666', mb: 2.5 }}>
                                         This is how headings, buttons and text will look to your students.
                                     </Typography>
                                     <Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap' }}>
                                         <Box
                                             sx={{
-                                                bgcolor: form.primaryColor,
+                                                bgcolor: primary.main,
                                                 color: 'white',
                                                 px: 2.5,
                                                 py: 1,
                                                 borderRadius: 1.5,
                                                 fontSize: 14,
                                                 fontWeight: 600,
-                                                fontFamily: 'inherit',
                                             }}
                                         >
                                             Start Test
                                         </Box>
                                         <Box
                                             sx={{
-                                                border: `1.5px solid ${form.primaryColor}`,
-                                                color: form.primaryColor,
+                                                border: `1.5px solid ${primary.main}`,
+                                                color: primary.main,
                                                 px: 2.5,
                                                 py: 1,
                                                 borderRadius: 1.5,
                                                 fontSize: 14,
                                                 fontWeight: 600,
-                                                fontFamily: 'inherit',
                                             }}
                                         >
                                             View Results
@@ -729,13 +710,13 @@ const AdminBrandingPage = () => {
                                         sx={{
                                             bgcolor: 'white',
                                             border: '1px solid #eee',
-                                            borderLeft: `4px solid ${form.primaryColor}`,
+                                            borderLeft: `4px solid ${primary.main}`,
                                             borderRadius: 1.5,
                                             p: 2,
                                         }}
                                     >
                                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 0.5 }}>
-                                            <Typography sx={{ fontWeight: 600, fontSize: 14, fontFamily: 'inherit', color: form.secondaryColor }}>
+                                            <Typography sx={{ fontWeight: 600, fontSize: 14, color: primary.main }}>
                                                 Class Schedule Update
                                             </Typography>
                                             <Box
@@ -744,16 +725,15 @@ const AdminBrandingPage = () => {
                                                     px: 1,
                                                     py: '1px',
                                                     borderRadius: 10,
-                                                    bgcolor: `${HEX_REGEX.test(form.primaryColor) ? form.primaryColor : '#2563EB'}1A`,
-                                                    color: form.primaryColor,
+                                                    bgcolor: 'rgba(255,215,0,0.25)',
+                                                    color: primary.main,
                                                     fontWeight: 600,
-                                                    fontFamily: 'inherit',
                                                 }}
                                             >
                                                 Important
                                             </Box>
                                         </Box>
-                                        <Typography sx={{ fontSize: 13, color: '#777', fontFamily: 'inherit' }}>
+                                        <Typography sx={{ fontSize: 13, color: '#777' }}>
                                             Tomorrow's classes will begin at 9:00 AM sharp.
                                         </Typography>
                                     </Box>
@@ -764,8 +744,8 @@ const AdminBrandingPage = () => {
                                             { label: 'Avg. Score', value: '78%' },
                                         ].map((s) => (
                                             <Box key={s.label} sx={{ bgcolor: 'white', border: '1px solid #eee', borderRadius: 1.5, p: 2 }}>
-                                                <Typography sx={{ fontSize: 12, color: '#888', fontFamily: 'inherit' }}>{s.label}</Typography>
-                                                <Typography sx={{ fontSize: 24, fontWeight: 700, color: form.primaryColor, fontFamily: 'inherit' }}>
+                                                <Typography sx={{ fontSize: 12, color: '#888' }}>{s.label}</Typography>
+                                                <Typography sx={{ fontSize: 24, fontWeight: 700, color: primary.main }}>
                                                     {s.value}
                                                 </Typography>
                                             </Box>

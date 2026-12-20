@@ -81,12 +81,12 @@ const SubnodeHeader: React.FC<SubnodeHeaderProps> = ({
               display: 'flex',
               alignItems: 'center',
               cursor: 'pointer',
-              color: '#5f6368',
+              color: '#546e7a',
               transition: 'all 0.2s ease',
               padding: '4px 8px',
               borderRadius: '6px',
               '&:hover': {
-                color: '#1a472a',
+                color: '#0b2021',
                 backgroundColor: '#f1f3f4',
               },
             }}
@@ -102,7 +102,7 @@ const SubnodeHeader: React.FC<SubnodeHeaderProps> = ({
                 onClick={() => !isLast && onBreadcrumbClick(pathItem.id)}
                 sx={{
                   cursor: isLast ? 'default' : 'pointer',
-                  color: isLast ? '#1a472a' : '#5f6368',
+                  color: isLast ? '#0b2021' : '#546e7a',
                   fontSize: '0.875rem',
                   fontWeight: isLast ? 600 : 400,
                   maxWidth: { xs: '120px', sm: '180px', md: 'none' },
@@ -114,7 +114,7 @@ const SubnodeHeader: React.FC<SubnodeHeaderProps> = ({
                   transition: 'all 0.2s ease',
                   ...(!isLast && {
                     '&:hover': {
-                      color: '#1a472a',
+                      color: '#0b2021',
                       backgroundColor: '#f1f3f4',
                     },
                   }),
@@ -142,7 +142,7 @@ const SubnodeHeader: React.FC<SubnodeHeaderProps> = ({
             variant={isMobile ? 'h6' : 'h5'}
             sx={{
               fontWeight: 700,
-              color: '#1a1a1a',
+              color: '#0f2027',
               wordBreak: 'break-word',
             }}
           >
@@ -155,7 +155,7 @@ const SubnodeHeader: React.FC<SubnodeHeaderProps> = ({
               size="small"
               sx={{
                 backgroundColor: '#e8f5e9',
-                color: '#1a472a',
+                color: '#0b2021',
                 fontWeight: 600,
                 fontSize: '0.75rem',
               }}
@@ -208,7 +208,7 @@ const SubnodeHeader: React.FC<SubnodeHeaderProps> = ({
           onClick={onAddClick}
           disabled={isLoading}
           sx={{
-            background: '#1a472a',
+            background: '#0b2021',
             color: '#ffffff',
             fontWeight: 600,
             borderRadius: '8px',
@@ -236,7 +236,7 @@ const SubnodeHeader: React.FC<SubnodeHeaderProps> = ({
         <Typography
           variant="body2"
           sx={{
-            color: '#5f6368',
+            color: '#546e7a',
             mt: 1.5,
             lineHeight: 1.5,
             fontSize: '0.875rem',

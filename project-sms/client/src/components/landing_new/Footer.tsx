@@ -94,22 +94,22 @@ export default function Footer({ data, orgName, logoUrl, sections }: FooterProps
     <Box id="footer" component="footer">
 
       {/* CTA Section */}
-      <Box sx={{ bgcolor: '#e8f5e9', py: { xs: 7, md: 11 }, textAlign: 'center', px: 2 }}>
+      <Box sx={{ bgcolor: '#eef3f1', py: { xs: 7, md: 11 }, textAlign: 'center', px: 2 }}>
         <Container maxWidth="md">
           <Typography
             variant="h2"
             sx={{
               mb: 2,
               fontSize: { xs: '1.5rem', sm: '1.9rem', md: '2.6rem' },
-              fontFamily: 'Montserrat',
+              
               fontWeight: 800,
-              color: '#001a4d',
+              color: '#0f2027',
             }}
           >
             {d.ctaHeading}
           </Typography>
           <Typography sx={{
-            color: '#4a6741',
+            color: '#546e7a',
             mb: 4,
             fontSize: { xs: '0.88rem', md: '1rem' },
             lineHeight: 1.8,
@@ -124,15 +124,15 @@ export default function Footer({ data, orgName, logoUrl, sections }: FooterProps
               size="large"
               onClick={() => setContactOpen(true)}
               sx={{
-                bgcolor: '#2e7d32',
+                bgcolor: '#0b2021',
                 color: '#fff',
                 px: { xs: 3, md: 5 },
                 py: { xs: 1.2, md: 1.4 },
-                fontFamily: 'Montserrat',
+                
                 fontWeight: 700,
                 borderRadius: 2,
-                boxShadow: '0 4px 14px rgba(46,125,50,0.35)',
-                '&:hover': { bgcolor: '#256428' },
+                boxShadow: '0 4px 14px rgba(11,32,33,0.35)',
+                '&:hover': { bgcolor: '#203a43' },
                 fontSize: { xs: '0.85rem', md: '1rem' },
               }}
             >
@@ -149,8 +149,8 @@ export default function Footer({ data, orgName, logoUrl, sections }: FooterProps
             PaperProps={{ sx: { borderRadius: '20px', overflow: 'hidden' } }}
           >
             <DialogTitle sx={{
-              fontFamily: 'Montserrat', fontWeight: 800, fontSize: '1.1rem',
-              bgcolor: '#051911', color: '#d8ede0',
+              fontWeight: 800, fontSize: '1.1rem',
+              bgcolor: '#0b2021', color: '#d8ede0',
               display: 'flex', justifyContent: 'space-between', alignItems: 'center',
               px: 3, py: 2.5,
             }}>
@@ -170,7 +170,7 @@ export default function Footer({ data, orgName, logoUrl, sections }: FooterProps
                       width: 38, height: 38, borderRadius: '10px',
                       bgcolor: '#f0fdf4', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
                     }}>
-                      <PhoneIcon sx={{ fontSize: 18, color: '#2e7d32' }} />
+                      <PhoneIcon sx={{ fontSize: 18, color: '#0b2021' }} />
                     </Box>
                     <Box>
                       <Typography sx={{ fontSize: 11, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.08em', mb: 0.5, fontWeight: 600 }}>
@@ -178,7 +178,7 @@ export default function Footer({ data, orgName, logoUrl, sections }: FooterProps
                       </Typography>
                       {d.phones.map((phone, i) => (
                         <Typography key={i} component="a" href={`tel:${phone.replace(/\s/g, '')}`}
-                          sx={{ display: 'block', fontSize: '0.95rem', fontWeight: 600, color: '#0a2540', textDecoration: 'none', lineHeight: 1.6, '&:hover': { color: '#2e7d32' } }}>
+                          sx={{ display: 'block', fontSize: '0.95rem', fontWeight: 600, color: '#0f2027', textDecoration: 'none', lineHeight: 1.6, '&:hover': { color: '#0b2021' } }}>
                           {phone}
                         </Typography>
                       ))}
@@ -200,7 +200,7 @@ export default function Footer({ data, orgName, logoUrl, sections }: FooterProps
                         Email
                       </Typography>
                       <Typography component="a" href={`mailto:${d.email}`}
-                        sx={{ fontSize: '0.95rem', fontWeight: 600, color: '#0a2540', textDecoration: 'none', '&:hover': { color: '#2563eb' } }}>
+                        sx={{ fontSize: '0.95rem', fontWeight: 600, color: '#0f2027', textDecoration: 'none', '&:hover': { color: '#2563eb' } }}>
                         {d.email}
                       </Typography>
                     </Box>
@@ -220,7 +220,7 @@ export default function Footer({ data, orgName, logoUrl, sections }: FooterProps
                       <Typography sx={{ fontSize: 11, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.08em', mb: 0.5, fontWeight: 600 }}>
                         Address
                       </Typography>
-                      <Typography sx={{ fontSize: '0.9rem', fontWeight: 500, color: '#374151', lineHeight: 1.6 }}>
+                      <Typography sx={{ fontSize: '0.9rem', fontWeight: 500, color: '#0f2027', lineHeight: 1.6 }}>
                         {d.address}
                       </Typography>
                     </Box>
@@ -234,7 +234,7 @@ export default function Footer({ data, orgName, logoUrl, sections }: FooterProps
       </Box>
 
       {/* Main Footer */}
-      <Box sx={{ bgcolor: '#051911', color: '#d8ede0' }}>
+      <Box sx={{ bgcolor: '#0b2021', color: '#d8ede0' }}>
         <Container maxWidth="lg" sx={{ py: { xs: 5, md: 8 }, px: { xs: 3, md: 4 } }}>
 
           {/* Top: Brand + Columns */}
@@ -262,7 +262,7 @@ export default function Footer({ data, orgName, logoUrl, sections }: FooterProps
                   />
                 </Box>
                 <Box>
-                  <Typography sx={{ fontFamily: 'Montserrat', fontWeight: 800, fontSize: { xs: 13, md: 15 }, color: '#fff', lineHeight: 1.5 }}>
+                  <Typography sx={{ fontWeight: 800, fontSize: { xs: 13, md: 15 }, color: '#fff', lineHeight: 1.5 }}>
                     {displayName}
                   </Typography>
                 </Box>
@@ -306,7 +306,7 @@ export default function Footer({ data, orgName, logoUrl, sections }: FooterProps
             {/* Company Column (includes Courses link) */}
             <Box>
               <Typography sx={{
-                fontFamily: 'Montserrat', fontWeight: 700, mb: 2.5,
+                fontWeight: 700, mb: 2.5,
                 fontSize: { xs: 11, md: 12 }, color: '#fff',
                 textTransform: 'uppercase', letterSpacing: 1,
               }}>
@@ -337,7 +337,7 @@ export default function Footer({ data, orgName, logoUrl, sections }: FooterProps
             {/* Contact */}
             {hasContact && <Box>
               <Typography sx={{
-                fontFamily: 'Montserrat', fontWeight: 700, mb: 2.5,
+                fontWeight: 700, mb: 2.5,
                 fontSize: { xs: 11, md: 12 }, color: '#fff',
                 textTransform: 'uppercase', letterSpacing: 1,
               }}>

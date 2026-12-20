@@ -224,7 +224,7 @@ export const LoadingSpinner: React.FC<LoadingSpinnerProps> = ({
   return (
     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
       <CircularProgress size={size} />
-      <Typography variant="caption" sx={{ color: '#5f6368' }}>
+      <Typography variant="caption" sx={{ color: '#546e7a' }}>
         {text}
       </Typography>
     </Box>
@@ -253,7 +253,7 @@ export const FullPageLoading: React.FC<FullPageLoadingProps> = ({
       }}
     >
       <CircularProgress size={48} />
-      <Typography variant="h6" sx={{ color: '#5f6368' }}>
+      <Typography variant="h6" sx={{ color: '#546e7a' }}>
         {text}
       </Typography>
     </Box>

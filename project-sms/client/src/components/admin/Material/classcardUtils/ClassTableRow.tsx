@@ -69,7 +69,7 @@ const ClassTableRow: React.FC<ClassTableRowProps> = ({
                     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5 }}>
                         <Typography
                             variant="body1"
-                            sx={{ fontWeight: 600, color: '#1a1a1a', fontSize: '0.95rem' }}
+                            sx={{ fontWeight: 600, color: '#0f2027', fontSize: '0.95rem' }}
                         >
                             Class {classType}
                         </Typography>
@@ -97,7 +97,7 @@ const ClassTableRow: React.FC<ClassTableRowProps> = ({
                             />
                             <Typography
                                 variant="caption"
-                                sx={{ color: '#5f6368', fontSize: '0.75rem' }}
+                                sx={{ color: '#546e7a', fontSize: '0.75rem' }}
                             >
                                 {targetExam}
                             </Typography>
@@ -122,7 +122,7 @@ const ClassTableRow: React.FC<ClassTableRowProps> = ({
 
                 {/* Target Exam — hidden on mobile */}
                 <TableCell sx={{ display: { xs: 'none', sm: 'table-cell' } }}>
-                    <Typography variant="body2" sx={{ color: '#5f6368', fontSize: '0.875rem' }}>
+                    <Typography variant="body2" sx={{ color: '#546e7a', fontSize: '0.875rem' }}>
                         {targetExam}
                     </Typography>
                 </TableCell>

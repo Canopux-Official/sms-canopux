@@ -13,7 +13,7 @@ import {
     useTheme,
 } from '@mui/material';
 
-const headCell = { fontWeight: 600, color: '#616161' };
+const headCell = { fontWeight: 600, color: '#546e7a' };
 const pill = { borderRadius: '13px' };
 
 /** Same columns and breakpoints as the class table in ShowClass. */

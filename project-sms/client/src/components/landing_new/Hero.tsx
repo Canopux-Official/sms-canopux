@@ -41,9 +41,9 @@ function StatCard({ stat, animDelay, active, countDelay }: {
       textAlign: 'center',
     }}>
       <Typography sx={{
-        fontFamily: '"Fraunces", serif', fontWeight: 800,
+        fontWeight: 800,
         fontSize: { xs: '1.75rem', md: '2.25rem' },
-        color: '#0a2540', lineHeight: 1,
+        color: '#0f2027', lineHeight: 1,
         fontVariantNumeric: 'tabular-nums',
       }}>
         {display}{stat.suffix}
@@ -51,7 +51,7 @@ function StatCard({ stat, animDelay, active, countDelay }: {
       <Typography sx={{
         color: '#94a3b8', mt: 0.5,
         fontSize: { xs: '0.72rem', md: '0.8rem' },
-        fontFamily: '"DM Sans", sans-serif',
+        
         fontWeight: 500, letterSpacing: '0.04em',
         textTransform: 'uppercase',
       }}>
@@ -102,13 +102,13 @@ export default function Hero({ data, orgName = 'our institute' }: { orgName?: st
       <Box sx={{
         position: 'absolute', top: '-10%', right: '-5%',
         width: 600, height: 600, borderRadius: '50%',
-        background: 'radial-gradient(circle, rgba(196,122,58,0.06) 0%, transparent 70%)',
+        background: 'radial-gradient(circle, rgba(154,107,0,0.06) 0%, transparent 70%)',
         pointerEvents: 'none',
       }} />
       <Box sx={{
         position: 'absolute', bottom: '-20%', left: '-10%',
         width: 700, height: 700, borderRadius: '50%',
-        background: 'radial-gradient(circle, rgba(10,37,64,0.04) 0%, transparent 70%)',
+        background: 'radial-gradient(circle, rgba(15,32,39,0.04) 0%, transparent 70%)',
         pointerEvents: 'none',
       }} />
 
@@ -123,13 +123,13 @@ export default function Hero({ data, orgName = 'our institute' }: { orgName?: st
           <Box>
             <Box sx={{ opacity: 0, animation: 'fadeUp 0.6s ease forwards', animationDelay: '0ms', mb: 3 }}>
               <Chip
-                icon={<VerifiedIcon sx={{ fontSize: '14px !important', color: '#0a2540 !important' }} />}
+                icon={<VerifiedIcon sx={{ fontSize: '14px !important', color: '#0f2027 !important' }} />}
                 label={orgName}
                 size="small"
                 sx={{
-                  bgcolor: 'rgba(10,37,64,0.06)', color: '#0a2540',
-                  fontFamily: '"DM Sans", sans-serif', fontWeight: 600,
-                  fontSize: 12, border: '1px solid rgba(10,37,64,0.1)',
+                  bgcolor: 'rgba(15,32,39,0.06)', color: '#0f2027',
+                  fontWeight: 600,
+                  fontSize: 12, border: '1px solid rgba(15,32,39,0.1)',
                   borderRadius: '20px', px: 0.5,
                   '& .MuiChip-icon': { ml: 0.5 },
                 }}
@@ -139,13 +139,13 @@ export default function Hero({ data, orgName = 'our institute' }: { orgName?: st
             <Box sx={{ opacity: 0, animation: 'fadeUp 0.6s ease forwards', animationDelay: '80ms', mb: 3 }}>
               <Typography variant="h1" sx={{
                 fontSize: { xs: '2.4rem', sm: '3rem', md: '3.8rem' },
-                color: '#04301a', lineHeight: 1.08, letterSpacing: '-0.03em',
+                color: '#0f2027', lineHeight: 1.08, letterSpacing: '-0.03em',
                 mb: 2.5,
               }}>
                 {heroHeading}
               </Typography>
               <Typography sx={{
-                color: '#6b7280', fontSize: { xs: '1rem', md: '1.1rem' },
+                color: '#546e7a', fontSize: { xs: '1rem', md: '1.1rem' },
                 lineHeight: 1.75,
                 maxWidth: 480,
               }}>
@@ -161,10 +161,10 @@ export default function Hero({ data, orgName = 'our institute' }: { orgName?: st
                 endIcon={<ArrowForwardIcon sx={{ fontSize: '18px !important' }} />}
                 sx={{
                   px: 3.5, py: 1.4,
-                  bgcolor: '#0a4025', color: '#fff',
+                  bgcolor: '#0b2021', color: '#fff',
                   borderRadius: '12px', fontSize: '0.95rem',
-                  boxShadow: '0 4px 20px rgba(10,37,64,0.25)',
-                  '&:hover': { bgcolor: '#0d3057', boxShadow: '0 8px 28px rgba(10,37,64,0.35)', transform: 'translateY(-1px)' },
+                  boxShadow: '0 4px 20px rgba(15,32,39,0.25)',
+                  '&:hover': { bgcolor: '#203a43', boxShadow: '0 8px 28px rgba(15,32,39,0.35)', transform: 'translateY(-1px)' },
                   transition: 'all 0.25s',
                 }}
               >
@@ -177,7 +177,7 @@ export default function Hero({ data, orgName = 'our institute' }: { orgName?: st
               <Box sx={{
                 display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)',
                 gap: { xs: 2, md: 3 },
-                pt: 3.5, borderTop: '1px solid rgba(10,37,64,0.08)',
+                pt: 3.5, borderTop: '1px solid rgba(15,32,39,0.08)',
               }}>
                 {displayStats.map((stat: Stat, i: number) => (
                   <StatCard key={stat.label} stat={stat} animDelay={400 + i * 80} active={statsVisible} countDelay={i * 120} />
@@ -194,14 +194,14 @@ export default function Hero({ data, orgName = 'our institute' }: { orgName?: st
             <Box sx={{
               borderRadius: '28px', overflow: 'hidden',
               aspectRatio: '1', position: 'relative',
-              boxShadow: '0 32px 80px rgba(10,37,64,0.12), 0 8px 20px rgba(0,0,0,0.06)',
+              boxShadow: '0 32px 80px rgba(15,32,39,0.12), 0 8px 20px rgba(0,0,0,0.06)',
             }}>
               <Box component="img" src={data?.image || img} alt={`Students at ${orgName}`}
                 sx={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
               {/* Overlay gradient */}
               <Box sx={{
                 position: 'absolute', inset: 0,
-                background: 'linear-gradient(135deg, rgba(10,37,64,0.08) 0%, transparent 60%)',
+                background: 'linear-gradient(135deg, rgba(15,32,39,0.08) 0%, transparent 60%)',
               }} />
             </Box>
 
@@ -209,7 +209,7 @@ export default function Hero({ data, orgName = 'our institute' }: { orgName?: st
             <Box sx={{
               position: 'absolute', top: -20, right: -20,
               width: 80, height: 80,
-              backgroundImage: 'radial-gradient(rgba(196,122,58,0.4) 1px, transparent 1px)',
+              backgroundImage: 'radial-gradient(rgba(154,107,0,0.4) 1px, transparent 1px)',
               backgroundSize: '12px 12px',
               borderRadius: '50%',
               zIndex: -1,

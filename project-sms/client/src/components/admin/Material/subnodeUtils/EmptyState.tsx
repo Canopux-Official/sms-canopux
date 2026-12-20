@@ -26,7 +26,7 @@ const EmptyState: React.FC<EmptyStateProps> = ({ searchQuery }) => {
         sx={{
           mb: 1,
           fontWeight: 600,
-          color: '#1a1a1a',
+          color: '#0f2027',
         }}
       >
         {searchQuery ? 'No items found' : 'This folder is empty'}
@@ -34,7 +34,7 @@ const EmptyState: React.FC<EmptyStateProps> = ({ searchQuery }) => {
       <Typography
         variant="body2"
         sx={{
-          color: '#5f6368',
+          color: '#546e7a',
         }}
       >
         {searchQuery

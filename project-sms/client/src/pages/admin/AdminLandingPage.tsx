@@ -1,3 +1,4 @@
+import PageTitle from '../../components/PageTitle';
 import { NO_IMAGE } from '../../utils/noImage';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import {
@@ -33,7 +34,7 @@ import DeleteIcon from '@mui/icons-material/Delete';
 import CloudUploadIcon from '@mui/icons-material/CloudUpload';
 import { getLandingPage, updateLandingPage } from '../../api/apiFunctions';
 import { ThemeProvider, CssBaseline } from '@mui/material';
-import theme from '../../components/landing_new/theme/theme';
+import theme from '../../theme/theme';
 import Header from '../../components/landing_new/Header';
 import Hero from '../../components/landing_new/Hero';
 import Results from '../../components/landing_new/Results';
@@ -455,8 +456,7 @@ const AdminLandingPage: React.FC = () => {
                     <Container maxWidth="md" disableGutters>
                         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 4, flexWrap: 'wrap', gap: 2 }}>
                             <Box>
-                                <Typography variant="h4" fontWeight={800} sx={{ color: '#0b2021', fontSize: { xs: '1.75rem', sm: '2rem', md: '2.125rem' } }}>Landing Page Manager</Typography>
-                                <Typography variant="body2" color="text.secondary">Customize the content and layout of your public landing page.</Typography>
+                                <PageTitle title="Landing Page Content" subtitle="Customize the content and layout of your public landing page." />
                             </Box>
                             <Stack
                                 direction={{ xs: 'column', sm: 'row' }}
@@ -484,7 +484,7 @@ const AdminLandingPage: React.FC = () => {
                                         borderRadius: '8px',
                                         textTransform: 'none',
                                         fontWeight: 600,
-                                        '&:hover': { bgcolor: '#1a3a3a' },
+                                        '&:hover': { bgcolor: '#203a43' },
                                         '&.Mui-disabled': {
                                             bgcolor: 'rgba(0,0,0,0.12)',
                                             color: 'rgba(0,0,0,0.26)'
@@ -1396,12 +1396,12 @@ const AdminLandingPage: React.FC = () => {
                                     {/* Empty state */}
                                     {(!landingData?.gallery || landingData.gallery.length === 0) && !imageUploading && (
                                         <Box sx={{
-                                            border: '2px dashed rgba(10,37,64,0.2)',
+                                            border: '2px dashed rgba(15,32,39,0.2)',
                                             borderRadius: '12px',
                                             p: 6,
                                             textAlign: 'center',
                                         }}>
-                                            <CloudUploadIcon sx={{ fontSize: 40, color: 'rgba(10,37,64,0.2)', mb: 1.5 }} />
+                                            <CloudUploadIcon sx={{ fontSize: 40, color: 'rgba(15,32,39,0.2)', mb: 1.5 }} />
                                             <Typography variant="body2" color="text.secondary">
                                                 No photos yet — click "Upload Photos" to add some
                                             </Typography>
@@ -1450,7 +1450,7 @@ const AdminLandingPage: React.FC = () => {
                                                                         className="gallery-delete"
                                                                         sx={{
                                                                             position: 'absolute', inset: 0,
-                                                                            bgcolor: 'rgba(10,37,64,0.5)',
+                                                                            bgcolor: 'rgba(15,32,39,0.5)',
                                                                             opacity: 0,
                                                                             transition: 'opacity 0.2s ease',
                                                                             display: 'flex',
@@ -1646,7 +1646,7 @@ const AdminLandingPage: React.FC = () => {
                                         borderRadius: '8px',
                                         textTransform: 'none',
                                         fontWeight: 600,
-                                        '&:hover': { bgcolor: '#1a3a3a' }
+                                        '&:hover': { bgcolor: '#203a43' }
                                     }}
                                 >
                                     Yes, Publish
@@ -1673,11 +1673,11 @@ const AdminLandingPage: React.FC = () => {
                         display: { xs: 'none', md: 'block' },
                         width: '8px',
                         cursor: 'col-resize',
-                        bgcolor: isDragging ? '#c47a3a' : '#ddd',
+                        bgcolor: isDragging ? '#9a6b00' : '#ddd',
                         transition: 'background-color 0.2s',
                         zIndex: 10,
                         '&:hover': {
-                            bgcolor: '#c47a3a'
+                            bgcolor: '#9a6b00'
                         }
                     }}
                 />
@@ -1742,7 +1742,7 @@ const AdminLandingPage: React.FC = () => {
                                 boxShadow: '0 8px 24px rgba(11, 32, 33, 0.4)',
                                 whiteSpace: 'nowrap',
                                 '&:hover': {
-                                    bgcolor: '#1a3a3a',
+                                    bgcolor: '#203a43',
                                     transform: 'translateY(-2px)'
                                 },
                                 transition: 'all 0.2s'

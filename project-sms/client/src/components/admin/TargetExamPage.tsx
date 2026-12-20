@@ -1,3 +1,4 @@
+import PageTitle from '../PageTitle';
 import React, { useState, useEffect } from 'react';
 import { 
   Typography, Button, Box, IconButton, Switch, 
@@ -85,8 +86,7 @@ const TargetExamPage: React.FC = () => {
     <ExamContainer>
       <ExamHeader>
         <Box>
-          <Typography variant="h5" fontWeight="700">Target Exams</Typography>
-          <Typography variant="body2" color="text.secondary">Manage entrance exams.</Typography>
+          <PageTitle title="Target Exams Manager" subtitle="Manage entrance exams." />
         </Box>
         <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
             <TextField

@@ -8,9 +8,8 @@ import DomainIcon from '@mui/icons-material/Domain';
 import WorkspacePremiumIcon from '@mui/icons-material/WorkspacePremium';
 import LogoutIcon from '@mui/icons-material/Logout';
 import { CanopuxCredit, VidyorbitLogo } from './BrandLogo';
+import { SIDEBAR_WIDTH, navIconSx, navItemSx, navTextProps } from '../theme/theme';
 import { usePlatformAuth } from '../context/PlatformAuthContext';
-
-const SIDEBAR_WIDTH = 232;
 
 const NAV_ITEMS = [
   { label: 'Organizations', icon: <DomainIcon />, path: '/organizations', match: (p: string) => p.startsWith('/organizations') },
@@ -67,25 +66,18 @@ export default function AppShell({ title, subtitle, actions, children }: AppShel
           </Stack>
         </Toolbar>
 
-        <List sx={{ px: 1.5, mt: 1, flexGrow: 1 }}>
+        <List sx={{ px: 1, mt: 1, flexGrow: 1 }}>
           {NAV_ITEMS.map((item) => {
             const selected = item.match(location.pathname);
             return (
               <ListItemButton
                 key={item.path}
                 onClick={() => navigate(item.path)}
-                selected={selected}
-                sx={{
-                  borderRadius: 2,
-                  mb: 0.5,
-                  color: selected ? '#fff' : 'rgba(255,255,255,0.75)',
-                  bgcolor: selected ? 'rgba(255,255,255,0.12)' : 'transparent',
-                  '&:hover': { bgcolor: 'rgba(255,255,255,0.08)' },
-                  '&.Mui-selected:hover': { bgcolor: 'rgba(255,255,255,0.16)' },
-                }}
+                aria-current={selected ? 'page' : undefined}
+                sx={navItemSx(selected)}
               >
-                <ListItemIcon sx={{ color: 'inherit', minWidth: 38 }}>{item.icon}</ListItemIcon>
-                <ListItemText primaryTypographyProps={{ fontWeight: selected ? 700 : 500, fontSize: 14 }}>
+                <ListItemIcon sx={navIconSx(selected)}>{item.icon}</ListItemIcon>
+                <ListItemText primaryTypographyProps={navTextProps(selected)}>
                   {item.label}
                 </ListItemText>
               </ListItemButton>
@@ -95,7 +87,7 @@ export default function AppShell({ title, subtitle, actions, children }: AppShel
 
         <Divider sx={{ borderColor: 'rgba(255,255,255,0.12)', mx: 2 }} />
         <Stack direction="row" alignItems="center" spacing={1.5} sx={{ px: 2, py: 2 }}>
-          <Avatar sx={{ width: 34, height: 34, bgcolor: 'secondary.main', fontSize: 13, fontWeight: 700 }}>
+          <Avatar sx={{ width: 34, height: 34, bgcolor: 'secondary.main', color: 'secondary.contrastText', fontSize: 13, fontWeight: 700 }}>
             {initials}
           </Avatar>
           <Stack spacing={0} minWidth={0} flexGrow={1}>
@@ -139,7 +131,7 @@ export default function AppShell({ title, subtitle, actions, children }: AppShel
           }}
         >
           <Stack spacing={0.25}>
-            <Typography variant="h5" fontWeight={800}>
+            <Typography variant="h5" component="h1">
               {title}
             </Typography>
             {subtitle && (

@@ -1,0 +1,4 @@
+# This console is private. Every page also answers "noindex", which search engines can only
+# read if they are allowed to open it, so nothing is blocked here.
+User-agent: *
+Allow: /

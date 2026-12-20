@@ -1,3 +1,4 @@
+import PageTitle from '../../../PageTitle';
 import { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import type { Node } from "../../../admin/Material/types/node";
 import {
@@ -378,15 +379,12 @@ const StudentFolderStructure: React.FC = () => {
         pb: 6,
       }}
     >
-      <Container maxWidth="xl" sx={{ pt: { xs: 2, md: 4 }, pb: 2 }}>
+      <Container maxWidth={false} disableGutters>
         {/* Header Section */}
         <Box
           sx={{
             mb: 3,
-            pb: 2,
-            borderBottom: "2px solid",
-            borderColor: "divider",
-          }}
+                      }}
         >
           {/* Title Row */}
           <Box
@@ -396,33 +394,7 @@ const StudentFolderStructure: React.FC = () => {
               mb: 2,
             }}
           >
-            <Box
-              sx={{
-                width: { xs: 40, md: 48 },
-                height: { xs: 40, md: 48 },
-                borderRadius: "12px",
-                background: "linear-gradient(135deg, #06444a 0%, #1d3e46 100%)",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                mr: 2,
-                boxShadow: "0 4px 12px rgba(102, 126, 234, 0.3)",
-              }}
-            >
-              <FolderOpen sx={{ color: "white", fontSize: { xs: 24, md: 28 } }} />
-            </Box>
-            <Typography
-              variant={isMobile ? "h5" : "h4"}
-              sx={{
-                fontWeight: 700,
-                background: "linear-gradient(135deg, #042f1b 0%, #083542 100%)",
-                backgroundClip: "text",
-                WebkitBackgroundClip: "text",
-                WebkitTextFillColor: "transparent",
-              }}
-            >
-              My Classes
-            </Typography>
+            <PageTitle title="Study Materials" />
           </Box>
 
           {/* Search Bar */}
@@ -453,10 +425,10 @@ const StudentFolderStructure: React.FC = () => {
                 "& .MuiOutlinedInput-root": {
                   borderRadius: 2,
                   "&:hover fieldset": {
-                    borderColor: "#06444a",
+                    borderColor: "#0b2021",
                   },
                   "&.Mui-focused fieldset": {
-                    borderColor: "#06444a",
+                    borderColor: "#0b2021",
                   },
                 },
               }}
@@ -528,7 +500,7 @@ const StudentFolderStructure: React.FC = () => {
                       borderRadius: "8px",
                       fontWeight: isLast ? 600 : 500,
                       fontSize: { xs: "0.85rem", md: "0.95rem" },
-                      color: isLast ? "#105d65" : "#616161",
+                      color: isLast ? "#105d65" : "#546e7a",
                       backgroundColor: isLast ? "#f0fffa" : "transparent",
                       transition: "all 0.2s ease",
                       maxWidth: { xs: "150px", md: "200px" },
@@ -619,7 +591,7 @@ const StudentFolderStructure: React.FC = () => {
                   component="button"
                   onClick={handleClearSearch}
                   sx={{
-                    color: "#06444a",
+                    color: "#0b2021",
                     fontWeight: 600,
                     cursor: "pointer",
                     textDecoration: "underline",

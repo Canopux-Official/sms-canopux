@@ -43,7 +43,7 @@
 //       <Box sx={{
 //         position: 'relative', height: 270, mb: 1.8,
 //         borderRadius: '20px', overflow: 'hidden',
-//         boxShadow: hovered ? '0 16px 40px rgba(10,37,64,0.14)' : '0 4px 16px rgba(10,37,64,0.06)',
+//         boxShadow: hovered ? '0 16px 40px rgba(15,32,39,0.14)' : '0 4px 16px rgba(15,32,39,0.06)',
 //         transition: 'all 0.35s cubic-bezier(0.4, 0, 0.2, 1)',
 //         transform: hovered ? 'translateY(-5px)' : 'translateY(0)',
 //       }}>
@@ -59,7 +59,7 @@
 //         {/* Bottom gradient overlay */}
 //         <Box sx={{
 //           position: 'absolute', bottom: 0, left: 0, right: 0, height: '50%',
-//           background: 'linear-gradient(to top, rgba(10,37,64,0.75) 0%, transparent 100%)',
+//           background: 'linear-gradient(to top, rgba(15,32,39,0.75) 0%, transparent 100%)',
 //         }} />
 //         {/* Score badge bottom */}
 //         <Box sx={{
@@ -68,20 +68,20 @@
 //         }}>
 //           <Box>
 //             <Typography sx={{
-//               color: '#fff', fontFamily: '"DM Sans", sans-serif',
+//               color: '#fff', 
 //               fontWeight: 700, fontSize: 14, lineHeight: 1.2,
 //             }}>
 //               {student.name}
 //             </Typography>
-//             <Typography sx={{ color: 'rgba(255,255,255,0.75)', fontSize: 11, fontFamily: '"DM Sans", sans-serif' }}>
+//             <Typography sx={{ color: 'rgba(255,255,255,0.75)', fontSize: 11, }}>
 //               {student.exam}
 //             </Typography>
 //           </Box>
 //           <Box sx={{
-//             bgcolor: '#c47a3a', borderRadius: '10px',
+//             bgcolor: '#9a6b00', borderRadius: '10px',
 //             px: 1.2, py: 0.4,
 //           }}>
-//             <Typography sx={{ color: '#fff', fontFamily: '"DM Sans", sans-serif', fontWeight: 800, fontSize: 13 }}>
+//             <Typography sx={{ color: '#fff', fontWeight: 800, fontSize: 13 }}>
 //               {student.scoreLabel}
 //             </Typography>
 //           </Box>
@@ -102,7 +102,7 @@
 
 //       <Typography sx={{
 //         fontSize: 12, color: '#94a3b8',
-//         fontFamily: '"DM Sans", sans-serif', textAlign: 'center',
+//         textAlign: 'center',
 //       }}>
 //         {student.course}
 //       </Typography>
@@ -128,28 +128,28 @@
 //         <Box sx={{ textAlign: 'center', mb: 8, px: { xs: 1, sm: 2 } }}>
 //           <Typography sx={{
 //             display: 'inline-block',
-//             bgcolor: 'rgba(196,122,58,0.08)', color: '#c47a3a',
-//             fontFamily: '"DM Sans", sans-serif', fontWeight: 600,
+//             bgcolor: 'rgba(154,107,0,0.08)', color: '#9a6b00',
+//             fontWeight: 600,
 //             fontSize: 12, letterSpacing: '0.1em', textTransform: 'uppercase',
 //             px: 2, py: 0.6, borderRadius: '20px', mb: 2,
-//             border: '1px solid rgba(196,122,58,0.15)',
+//             border: '1px solid rgba(154,107,0,0.15)',
 //           }}>
 //             Achievements
 //           </Typography>
 //           <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 1.5 }}>
 //             <Typography variant="h2" sx={{
-//               color: '#04301a',
+//               color: '#0f2027',
 //               fontSize: { xs: '1.9rem', sm: '2.4rem', md: '3rem' },
 //               lineHeight: 1.1, letterSpacing: '-0.03em',
 //             }}>
 //               Success Stories
 //             </Typography>
-//             <AutoAwesomeIcon sx={{ color: '#c47a3a', fontSize: 26, mb: 0.5 }} />
+//             <AutoAwesomeIcon sx={{ color: '#9a6b00', fontSize: 26, mb: 0.5 }} />
 //           </Box>
 //           <Typography sx={{
-//             color: '#6b7280', mt: 1.5, maxWidth: 460, mx: 'auto',
+//             color: '#546e7a', mt: 1.5, maxWidth: 460, mx: 'auto',
 //             fontSize: { xs: '0.95rem', md: '1.05rem' },
-//             lineHeight: 1.7, fontFamily: '"DM Sans", sans-serif',
+//             lineHeight: 1.7, 
 //           }}>
 //             Real students, real results. See how our students have transformed their futures.
 //           </Typography>
@@ -213,7 +213,7 @@
 //           <Box sx={{ position: 'relative' }}>
 //             <IconButton onClick={() => { setDialogOpen(false); setIsPlayingVideo(false) }} size="small" sx={{
 //               position: 'absolute', top: 14, right: 14, zIndex: 10,
-//               color: '#374151', bgcolor: 'rgba(255,255,255,0.92)',
+//               color: '#0f2027', bgcolor: 'rgba(255,255,255,0.92)',
 //               '&:hover': { bgcolor: '#fff' },
 //               borderRadius: '10px', p: 0.7,
 //             }}>
@@ -269,7 +269,7 @@
 //                           }}>
 //                             <PlayArrowIcon sx={{ color: '#fff', fontSize: 40 }} />
 //                           </Box>
-//                           <Typography sx={{ color: '#fff', fontWeight: 600, fontSize: '1rem', fontFamily: '"DM Sans", sans-serif', letterSpacing: '0.5px' }}>
+//                           <Typography sx={{ color: '#fff', fontWeight: 600, fontSize: '1rem', letterSpacing: '0.5px' }}>
 //                             Watch Story
 //                           </Typography>
 //                         </Box>
@@ -282,53 +282,53 @@
 //               {/* Right: Details */}
 //               <Box sx={{ p: { xs: 3, sm: 4 }, display: 'flex', flexDirection: 'column', bgcolor: '#fff' }}>
 //                 <Chip
-//                   icon={<StarIcon sx={{ fontSize: '13px !important', color: '#c47a3a !important' }} />}
+//                   icon={<StarIcon sx={{ fontSize: '13px !important', color: '#9a6b00 !important' }} />}
 //                   label={selectedStudent.exam}
 //                   size="small"
 //                   sx={{
 //                     alignSelf: 'flex-start', mb: 2,
-//                     bgcolor: 'rgba(196,122,58,0.08)', color: '#c47a3a',
-//                     border: '1px solid rgba(196,122,58,0.15)',
-//                     fontFamily: '"DM Sans", sans-serif', fontWeight: 600,
+//                     bgcolor: 'rgba(154,107,0,0.08)', color: '#9a6b00',
+//                     border: '1px solid rgba(154,107,0,0.15)',
+//                     fontWeight: 600,
 //                     fontSize: 12, borderRadius: '8px',
 //                   }}
 //                 />
 
 //                 <Typography sx={{
-//                   fontFamily: '"Fraunces", serif', fontWeight: 800,
-//                   fontSize: { xs: '1.6rem', md: '1.9rem' }, color: '#0a2540',
+//                   fontWeight: 800,
+//                   fontSize: { xs: '1.6rem', md: '1.9rem' }, color: '#0f2027',
 //                   mb: 0.5, lineHeight: 1.1, letterSpacing: '-0.02em',
 //                 }}>
 //                   {selectedStudent.name}
 //                 </Typography>
-//                 <Typography sx={{ fontSize: '1rem', color: '#6b7280', mb: 3, fontFamily: '"DM Sans", sans-serif' }}>
+//                 <Typography sx={{ fontSize: '1rem', color: '#546e7a', mb: 3, }}>
 //                   {selectedStudent.achievement}
 //                 </Typography>
 
 //                 <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 2, mb: 3.5 }}>
 //                   <Box sx={{ bgcolor: '#f8fafc', p: 2, borderRadius: '14px', border: '1px solid #e2e8f0' }}>
-//                     <Typography sx={{ fontSize: '0.72rem', color: '#94a3b8', mb: 0.5, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', fontFamily: '"DM Sans", sans-serif' }}>
+//                     <Typography sx={{ fontSize: '0.72rem', color: '#94a3b8', mb: 0.5, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', }}>
 //                       Score
 //                     </Typography>
-//                     <Typography sx={{ fontFamily: '"Fraunces", serif', fontSize: '1.4rem', fontWeight: 800, color: '#059669' }}>
+//                     <Typography sx={{ fontSize: '1.4rem', fontWeight: 800, color: '#059669' }}>
 //                       {selectedStudent.scoreLabel}
 //                     </Typography>
 //                   </Box>
 //                   <Box sx={{ bgcolor: '#f8fafc', p: 2, borderRadius: '14px', border: '1px solid #e2e8f0' }}>
-//                     <Typography sx={{ fontSize: '0.72rem', color: '#94a3b8', mb: 0.5, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', fontFamily: '"DM Sans", sans-serif' }}>
+//                     <Typography sx={{ fontSize: '0.72rem', color: '#94a3b8', mb: 0.5, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', }}>
 //                       Program
 //                     </Typography>
-//                     <Typography sx={{ fontFamily: '"DM Sans", sans-serif', fontSize: '0.9rem', fontWeight: 700, color: '#0a2540', lineHeight: 1.3 }}>
+//                     <Typography sx={{ fontSize: '0.9rem', fontWeight: 700, color: '#0f2027', lineHeight: 1.3 }}>
 //                       {selectedStudent.course}
 //                     </Typography>
 //                   </Box>
 //                 </Box>
 
-//                 <Box sx={{ flex: 1, borderLeft: '3px solid #c47a3a', pl: 2.5 }}>
+//                 <Box sx={{ flex: 1, borderLeft: '3px solid #9a6b00', pl: 2.5 }}>
 //                   <Typography sx={{
-//                     fontSize: '0.95rem', color: '#374151',
+//                     fontSize: '0.95rem', color: '#0f2027',
 //                     lineHeight: 1.75, fontStyle: 'italic',
-//                     fontFamily: '"DM Sans", sans-serif',
+//                     
 //                   }}>
 //                     "{selectedStudent.bio}"
 //                   </Typography>
@@ -403,7 +403,7 @@ const formatYoutubeLink = (url?: string) => {
 //       <Box sx={{
 //         position: 'relative', height: 270, mb: 1.8,
 //         borderRadius: '20px', overflow: 'hidden',
-//         boxShadow: hovered ? '0 16px 40px rgba(10,37,64,0.14)' : '0 4px 16px rgba(10,37,64,0.06)',
+//         boxShadow: hovered ? '0 16px 40px rgba(15,32,39,0.14)' : '0 4px 16px rgba(15,32,39,0.06)',
 //         transition: 'all 0.35s cubic-bezier(0.4, 0, 0.2, 1)',
 //         transform: hovered ? 'translateY(-5px)' : 'translateY(0)',
 //       }}>
@@ -416,25 +416,25 @@ const formatYoutubeLink = (url?: string) => {
 //         />
 //         <Box sx={{
 //           position: 'absolute', bottom: 0, left: 0, right: 0, height: '55%',
-//           background: 'linear-gradient(to top, rgba(10,37,64,0.82) 0%, transparent 100%)',
+//           background: 'linear-gradient(to top, rgba(15,32,39,0.82) 0%, transparent 100%)',
 //         }} />
 //         <Box sx={{
 //           position: 'absolute', bottom: 12, left: 12, right: 12,
 //           display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end',
 //         }}>
 //           <Box>
-//             <Typography sx={{ color: '#fff', fontFamily: '"DM Sans", sans-serif', fontWeight: 700, fontSize: 14, lineHeight: 1.2 }}>
+//             <Typography sx={{ color: '#fff', fontWeight: 700, fontSize: 14, lineHeight: 1.2 }}>
 //               {student.name}
 //             </Typography>
 //             {/* ✅ show first exam name */}
-//             <Typography sx={{ color: 'rgba(255,255,255,0.7)', fontSize: 11, fontFamily: '"DM Sans", sans-serif' }}>
+//             <Typography sx={{ color: 'rgba(255,255,255,0.7)', fontSize: 11, }}>
 //               {firstScore?.exam || student.course}
 //             </Typography>
 //           </Box>
 //           {/* ✅ show first score in badge */}
 //           {firstScore && (
-//             <Box sx={{ bgcolor: '#c47a3a', borderRadius: '8px', px: 1.2, py: 0.4 }}>
-//               <Typography sx={{ color: '#fff', fontFamily: '"DM Sans", sans-serif', fontWeight: 800, fontSize: 13 }}>
+//             <Box sx={{ bgcolor: '#9a6b00', borderRadius: '8px', px: 1.2, py: 0.4 }}>
+//               <Typography sx={{ color: '#fff', fontWeight: 800, fontSize: 13 }}>
 //                 {firstScore.score}
 //               </Typography>
 //             </Box>
@@ -451,7 +451,7 @@ const formatYoutubeLink = (url?: string) => {
 //           </Box>
 //         )}
 //       </Box>
-//       <Typography sx={{ fontSize: 12, color: '#94a3b8', fontFamily: '"DM Sans", sans-serif', textAlign: 'center' }}>
+//       <Typography sx={{ fontSize: 12, color: '#94a3b8', textAlign: 'center' }}>
 //         {student.course}
 //       </Typography>
 //     </Box>
@@ -503,7 +503,7 @@ function StudentCard({ student, onSelect }: { student: Student; onSelect: (s: St
       {/* ── Image panel ── */}
       <motion.div
         style={{ position: 'relative', height: 270, marginBottom: 10, borderRadius: 20, overflow: 'hidden' }}
-        animate={{ boxShadow: hovered ? '0 16px 40px rgba(10,37,64,0.14)' : '0 4px 16px rgba(10,37,64,0.06)' }}
+        animate={{ boxShadow: hovered ? '0 16px 40px rgba(15,32,39,0.14)' : '0 4px 16px rgba(15,32,39,0.06)' }}
         transition={{ duration: 0.3 }}
       >
         <motion.img
@@ -518,14 +518,14 @@ function StudentCard({ student, onSelect }: { student: Student; onSelect: (s: St
         />
         <Box sx={{
           position: 'absolute', bottom: 0, left: 0, right: 0, height: '55%',
-          background: 'linear-gradient(to top, rgba(10,37,64,0.82) 0%, transparent 100%)',
+          background: 'linear-gradient(to top, rgba(15,32,39,0.82) 0%, transparent 100%)',
           pointerEvents: 'none',
         }} />
         <Box sx={{ position: 'absolute', bottom: 12, left: 12, right: 12 }}>
-          <Typography sx={{ color: '#fff', fontFamily: '"DM Sans", sans-serif', fontWeight: 700, fontSize: 14, lineHeight: 1.2 }}>
+          <Typography sx={{ color: '#fff', fontWeight: 700, fontSize: 14, lineHeight: 1.2 }}>
             {student.name}
           </Typography>
-          <Typography sx={{ color: 'rgba(255,255,255,0.7)', fontSize: 11, fontFamily: '"DM Sans", sans-serif' }}>
+          <Typography sx={{ color: 'rgba(255,255,255,0.7)', fontSize: 11, }}>
             {student.scores?.[0]?.exam || student.course}
           </Typography>
         </Box>
@@ -576,7 +576,7 @@ function StudentCard({ student, onSelect }: { student: Student; onSelect: (s: St
         </>
       )}
 
-      <Typography sx={{ fontSize: 12, color: '#94a3b8', fontFamily: '"DM Sans", sans-serif', textAlign: 'center', mt: '8px' }}>
+      <Typography sx={{ fontSize: 12, color: '#94a3b8', textAlign: 'center', mt: '8px' }}>
         {student.course}
       </Typography>
     </motion.div>
@@ -587,27 +587,27 @@ function ScoreChip({ s }: { s: ScoreEntry }) {
   return (
     <Box sx={{
       flexShrink: 0,
-      border: '0.5px solid rgba(196,122,58,0.25)',
+      border: '0.5px solid rgba(154,107,0,0.25)',
       borderRadius: '8px',
       px: '10px', py: '5px',
       display: 'flex', flexDirection: 'column', alignItems: 'center',
       minWidth: 58,
-      bgcolor: 'rgba(196,122,58,0.04)',
+      bgcolor: 'rgba(154,107,0,0.04)',
       userSelect: 'none',
       pointerEvents: 'none',
       mr: '6px',
     }}>
       <Typography sx={{
         fontSize: 9, fontWeight: 700, color: '#b08040',
-        fontFamily: '"DM Sans", sans-serif',
+        
         letterSpacing: '0.6px', textTransform: 'uppercase',
         lineHeight: 1.4, whiteSpace: 'nowrap',
       }}>
         {s.exam}
       </Typography>
       <Typography sx={{
-        fontSize: 15, fontWeight: 800, color: '#0d1117',
-        fontFamily: '"DM Sans", sans-serif', lineHeight: 1.25,
+        fontSize: 15, fontWeight: 800, color: '#0f2027',
+        lineHeight: 1.25,
       }}>
         {s.score}
       </Typography>
@@ -635,28 +635,28 @@ export default function Results({ data }: { data?: Student[] | unknown[] }) {
         <Box sx={{ textAlign: 'center', mb: 8, px: { xs: 1, sm: 2 } }}>
           <Typography sx={{
             display: 'inline-block',
-            bgcolor: 'rgba(196,122,58,0.08)', color: '#c47a3a',
-            fontFamily: '"DM Sans", sans-serif', fontWeight: 600,
+            bgcolor: 'rgba(154,107,0,0.08)', color: '#9a6b00',
+            fontWeight: 600,
             fontSize: 12, letterSpacing: '0.1em', textTransform: 'uppercase',
             px: 2, py: 0.6, borderRadius: '20px', mb: 2,
-            border: '1px solid rgba(196,122,58,0.15)',
+            border: '1px solid rgba(154,107,0,0.15)',
           }}>
             Achievements
           </Typography>
           <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 1.5 }}>
             <Typography variant="h2" sx={{
-              color: '#04301a',
+              color: '#0f2027',
               fontSize: { xs: '1.9rem', sm: '2.4rem', md: '3rem' },
               lineHeight: 1.1, letterSpacing: '-0.03em',
             }}>
               Success Stories
             </Typography>
-            <AutoAwesomeIcon sx={{ color: '#c47a3a', fontSize: 26, mb: 0.5 }} />
+            <AutoAwesomeIcon sx={{ color: '#9a6b00', fontSize: 26, mb: 0.5 }} />
           </Box>
           <Typography sx={{
-            color: '#6b7280', mt: 1.5, maxWidth: 460, mx: 'auto',
+            color: '#546e7a', mt: 1.5, maxWidth: 460, mx: 'auto',
             fontSize: { xs: '0.95rem', md: '1.05rem' },
-            lineHeight: 1.7, fontFamily: '"DM Sans", sans-serif',
+            lineHeight: 1.7, 
           }}>
             Real students, real results. See how our students have transformed their futures.
           </Typography>
@@ -795,7 +795,7 @@ export default function Results({ data }: { data?: Student[] | unknown[] }) {
                   <Typography sx={{
                     color: 'rgba(255,255,255,0.88)',
                     fontSize: '0.78rem', fontWeight: 600,
-                    fontFamily: '"DM Sans", sans-serif', letterSpacing: '0.05em',
+                    letterSpacing: '0.05em',
                     textTransform: 'uppercase',
                   }}>
                     Watch Story
@@ -807,8 +807,8 @@ export default function Results({ data }: { data?: Student[] | unknown[] }) {
               {/* ✅ first score badge on image */}
               {!isPlayingVideo && selectedStudent.scores?.[0] && (
                 <Box sx={{ position: 'absolute', bottom: 16, left: 16, zIndex: 3 }}>
-                  <Box sx={{ bgcolor: '#c47a3a', borderRadius: '8px', px: 1.5, py: 0.5 }}>
-                    <Typography sx={{ color: '#fff', fontWeight: 800, fontSize: '0.95rem', fontFamily: '"DM Sans", sans-serif', lineHeight: 1 }}>
+                  <Box sx={{ bgcolor: '#9a6b00', borderRadius: '8px', px: 1.5, py: 0.5 }}>
+                    <Typography sx={{ color: '#fff', fontWeight: 800, fontSize: '0.95rem', lineHeight: 1 }}>
                       {selectedStudent.scores[0].score}
                     </Typography>
                   </Box>
@@ -825,9 +825,9 @@ export default function Results({ data }: { data?: Student[] | unknown[] }) {
               {/* Close button — unchanged */}
               <IconButton onClick={handleClose} size="small" sx={{
                 position: 'absolute', top: 14, right: 14, zIndex: 10,
-                color: '#6b7280', bgcolor: '#f9fafb', border: '1px solid #e5e7eb',
+                color: '#546e7a', bgcolor: '#f9fafb', border: '1px solid #e5e7eb',
                 borderRadius: '8px', p: 0.55,
-                '&:hover': { bgcolor: '#f1f5f9', color: '#111827' },
+                '&:hover': { bgcolor: '#f1f5f9', color: '#0f2027' },
                 transition: 'all 0.15s ease',
               }}>
                 <CloseIcon sx={{ fontSize: 16 }} />
@@ -840,14 +840,14 @@ export default function Results({ data }: { data?: Student[] | unknown[] }) {
                   {(selectedStudent.scores || []).map((entry, i) => (
                     <Box key={i} sx={{
                       display: 'inline-flex', alignItems: 'center', gap: 0.6,
-                      bgcolor: 'rgba(196,122,58,0.06)',
-                      border: '1px solid rgba(196,122,58,0.18)',
+                      bgcolor: 'rgba(154,107,0,0.06)',
+                      border: '1px solid rgba(154,107,0,0.18)',
                       borderRadius: '6px', px: 1.2, py: 0.4,
                     }}>
-                      <StarIcon sx={{ fontSize: 11, color: '#c47a3a' }} />
+                      <StarIcon sx={{ fontSize: 11, color: '#9a6b00' }} />
                       <Typography sx={{
-                        fontSize: '0.7rem', fontWeight: 700, color: '#c47a3a',
-                        fontFamily: '"DM Sans", sans-serif', letterSpacing: '0.05em',
+                        fontSize: '0.7rem', fontWeight: 700, color: '#9a6b00',
+                        letterSpacing: '0.05em',
                       }}>
                         {entry.exam}
                       </Typography>
@@ -857,14 +857,14 @@ export default function Results({ data }: { data?: Student[] | unknown[] }) {
 
                 {/* Student name — unchanged */}
                 <Typography sx={{
-                  fontFamily: '"Fraunces", serif', fontWeight: 800,
-                  fontSize: { xs: '1.65rem', sm: '1.9rem' }, color: '#0d1117',
+                  fontWeight: 800,
+                  fontSize: { xs: '1.65rem', sm: '1.9rem' }, color: '#0f2027',
                   lineHeight: 1.1, letterSpacing: '-0.025em', mb: 0.8, pr: 4,
                 }}>
                   {selectedStudent.name}
                 </Typography>
 
-                {/* <Typography sx={{ fontSize: '0.85rem', color: '#6b7280', fontFamily: '"DM Sans", sans-serif', lineHeight: 1.55 }}>
+                {/* <Typography sx={{ fontSize: '0.85rem', color: '#546e7a', lineHeight: 1.55 }}>
                   {selectedStudent.achievement}
                 </Typography> */}
               </Box>
@@ -879,12 +879,12 @@ export default function Results({ data }: { data?: Student[] | unknown[] }) {
                       <Typography sx={{
                         fontSize: '0.62rem', fontWeight: 700, color: '#b0b8c4',
                         textTransform: 'uppercase', letterSpacing: '0.1em',
-                        fontFamily: '"DM Sans", sans-serif', mb: 0.4,
+                        mb: 0.4,
                       }}>
                         {entry.exam}
                       </Typography>
                       <Typography sx={{
-                        fontFamily: '"Fraunces", serif',
+                        
                         fontSize: { xs: '1.3rem', sm: '1.5rem' },
                         fontWeight: 800, color: '#16a34a', lineHeight: 1,
                       }}>
@@ -906,13 +906,13 @@ export default function Results({ data }: { data?: Student[] | unknown[] }) {
                   <Typography sx={{
                     fontSize: '0.62rem', fontWeight: 700, color: '#b0b8c4',
                     textTransform: 'uppercase', letterSpacing: '0.1em',
-                    fontFamily: '"DM Sans", sans-serif', mb: 0.4,
+                    mb: 0.4,
                   }}>
                     Program
                   </Typography>
                   <Typography sx={{
-                    fontFamily: '"DM Sans", sans-serif', fontSize: '0.9rem',
-                    fontWeight: 700, color: '#0d1117', lineHeight: 1.35,
+                    fontSize: '0.9rem',
+                    fontWeight: 700, color: '#0f2027', lineHeight: 1.35,
                   }}>
                     {selectedStudent.course}
                   </Typography>
@@ -928,7 +928,7 @@ export default function Results({ data }: { data?: Student[] | unknown[] }) {
                     <Typography sx={{
                       fontSize: '0.62rem', fontWeight: 700, color: '#b0b8c4',
                       textTransform: 'uppercase', letterSpacing: '0.1em',
-                      fontFamily: '"DM Sans", sans-serif', mb: 1.2,
+                      mb: 1.2,
                     }}>
                       Current Status
                     </Typography>
@@ -937,11 +937,11 @@ export default function Results({ data }: { data?: Student[] | unknown[] }) {
                         <Box key={i} sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                           <Box sx={{
                             width: 6, height: 6, borderRadius: '50%',
-                            bgcolor: '#c47a3a', flexShrink: 0,
+                            bgcolor: '#9a6b00', flexShrink: 0,
                           }} />
                           <Typography sx={{
-                            fontSize: '0.88rem', color: '#374151',
-                            fontFamily: '"DM Sans", sans-serif', fontWeight: 500,
+                            fontSize: '0.88rem', color: '#0f2027',
+                            fontWeight: 500,
                           }}>
                             {line}
                           </Typography>
@@ -959,22 +959,22 @@ export default function Results({ data }: { data?: Student[] | unknown[] }) {
                 display: 'flex', flexDirection: 'column', justifyContent: 'center',
               }}>
                 <Typography sx={{
-                  fontFamily: 'Georgia, "Times New Roman", serif',
+                  
                   fontSize: '4rem', lineHeight: 0.7, color: '#e2e8f0', mb: 1, userSelect: 'none',
                 }}>
                   &ldquo;
                 </Typography>
                 <Typography sx={{
-                  fontSize: { xs: '0.9rem', sm: '0.95rem' }, color: '#374151',
-                  lineHeight: 1.85, fontFamily: '"DM Sans", sans-serif', fontWeight: 400,
+                  fontSize: { xs: '0.9rem', sm: '0.95rem' }, color: '#0f2027',
+                  lineHeight: 1.85, fontWeight: 400,
                 }}>
                   {selectedStudent.bio}
                 </Typography>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 2 }}>
-                  <Box sx={{ height: '1px', width: 24, bgcolor: '#c47a3a' }} />
+                  <Box sx={{ height: '1px', width: 24, bgcolor: '#9a6b00' }} />
                   <Typography sx={{
-                    fontSize: '0.78rem', fontWeight: 700, color: '#c47a3a',
-                    fontFamily: '"DM Sans", sans-serif', letterSpacing: '0.04em',
+                    fontSize: '0.78rem', fontWeight: 700, color: '#9a6b00',
+                    letterSpacing: '0.04em',
                   }}>
                     {selectedStudent.name}
                   </Typography>

@@ -9,7 +9,7 @@ interface StatCardProps {
   hint?: string;
 }
 
-export default function StatCard({ label, value, icon, accent = '#2f6fed', hint }: StatCardProps) {
+export default function StatCard({ label, value, icon, accent = '#203A43', hint }: StatCardProps) {
   return (
     <Paper
       variant="outlined"

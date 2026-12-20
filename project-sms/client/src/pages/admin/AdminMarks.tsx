@@ -1,3 +1,4 @@
+import PageTitle from '../../components/PageTitle';
 import React, { useMemo, useState } from 'react';
 import {
   Container,
@@ -174,7 +175,7 @@ const AdminMarks: React.FC = () => {
 
   if (view.mode === 'assign') {
     return (
-      <Container maxWidth="lg" sx={{ py: 3 }}>
+      <Container maxWidth={false} disableGutters>
         <AssignStudentsPanel
           test={view.test}
           onBack={() => setView({ mode: 'list' })}
@@ -186,22 +187,17 @@ const AdminMarks: React.FC = () => {
 
   if (view.mode === 'entry') {
     return (
-      <Container maxWidth="lg" sx={{ py: 3 }}>
+      <Container maxWidth={false} disableGutters>
         <MarksEntryPanel test={view.test} onBack={() => setView({ mode: 'list' })} />
       </Container>
     );
   }
 
   return (
-    <Container maxWidth="lg" sx={{ py: 3 }}>
+    <Container maxWidth={false} disableGutters>
       <Box display="flex" justifyContent="space-between" alignItems="center" flexWrap="wrap" gap={2} mb={3}>
         <Box>
-          <Typography variant="h5" fontWeight={700}>
-            Marks & Exams
-          </Typography>
-          <Typography variant="body2" color="text.secondary">
-            Create tests, assign eligible students and publish results.
-          </Typography>
+          <PageTitle title="Marks & Exams" subtitle="Create tests, assign eligible students and publish results." />
         </Box>
         <Button variant="contained" startIcon={<AddIcon />} onClick={handleOpenCreate}>
           Create Test

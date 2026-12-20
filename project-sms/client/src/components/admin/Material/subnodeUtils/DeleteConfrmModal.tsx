@@ -54,7 +54,7 @@ const DeleteConfirmDialog: React.FC<DeleteConfirmDialogProps> = ({
           fontWeight: 600,
           pb: 2,
           fontSize: '1.25rem',
-          color: '#1a1a1a',
+          color: '#0f2027',
           display: 'flex',
           alignItems: 'center',
           gap: 1,
@@ -67,7 +67,7 @@ const DeleteConfirmDialog: React.FC<DeleteConfirmDialogProps> = ({
         <Typography
           sx={{
             mb: 2,
-            color: '#5f6368',
+            color: '#546e7a',
             fontSize: '0.9375rem',
           }}
         >
@@ -99,7 +99,7 @@ const DeleteConfirmDialog: React.FC<DeleteConfirmDialogProps> = ({
           sx={{
             fontWeight: 600,
             textTransform: 'none',
-            color: '#5f6368',
+            color: '#546e7a',
             borderRadius: '8px',
           }}
         >

@@ -5,8 +5,7 @@
 import React from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
-  List, ListItem, ListItemButton, ListItemIcon, ListItemText,
-  Divider, Drawer, Box, Typography,
+  List, ListItem, ListItemButton, ListItemIcon, ListItemText, Drawer, Box, 
 } from '@mui/material';
 
 import DashboardIcon from '@mui/icons-material/Dashboard';
@@ -26,27 +25,28 @@ import ReceiptLongIcon from '@mui/icons-material/ReceiptLong';
 import PaletteIcon from '@mui/icons-material/Palette';
 
 import { validateToken, type OrganizationInfo } from '../../api/apiFunctions';
-import { LogoContainer, drawerPaperStyles } from './AdminSidebar.styles';
+import { drawerPaperStyles } from './AdminSidebar.styles';
 import PoweredBy from '../PoweredBy';
-import LogoImg from '../../assets/brand/vidyorbit-icon.png';
+import SidebarBrand from '../SidebarBrand';
+import { SIDEBAR_WIDTH, navIconSx, navItemSx, navTextProps } from '../../theme/theme';
 import { useOrgBranding } from '../../hooks/useOrgBranding';
 
 interface AdminSidebarProps {
   mobileOpen: boolean;
   handleDrawerToggle: () => void;
+  onAdminLoaded: (name: string) => void;
 }
 
 // Single source of truth — AdminDashboard.tsx no longer needs its own copy
-export const DRAWER_WIDTH = 220;
+export const DRAWER_WIDTH = SIDEBAR_WIDTH;
 
-const AdminSidebar: React.FC<AdminSidebarProps> = ({ mobileOpen, handleDrawerToggle }) => {
+const AdminSidebar: React.FC<AdminSidebarProps> = ({ mobileOpen, handleDrawerToggle, onAdminLoaded }) => {
   const navigate = useNavigate();
   const location = useLocation();
 
   const [role, setRole] = React.useState('');
   const [permissions, setPermissions] = React.useState<Record<string, boolean> | null>(null);
   const [organization, setOrganization] = React.useState<OrganizationInfo | null>(null);
-  const [logoFailed, setLogoFailed] = React.useState(false);
 
   // React.useEffect(() => {
   //   const fetchProfile = async () => {
@@ -67,15 +67,14 @@ const AdminSidebar: React.FC<AdminSidebarProps> = ({ mobileOpen, handleDrawerTog
         setRole(res.role || '');
         setPermissions(res.user?.permissions || {});
         setOrganization(res.organization ?? null);
+        onAdminLoaded(String(res.user?.name ?? ''));
       }
     };
     fetchProfile();
-  }, []);
+  }, [onAdminLoaded]);
 
 
 
-  const logoSrc = organization?.logoUrl && !logoFailed ? organization.logoUrl : LogoImg;
-  const orgName = organization?.name || 'Your Institute';
 
   useOrgBranding(organization?.name, organization?.logoUrl, 'Admin');
 
@@ -87,7 +86,7 @@ const AdminSidebar: React.FC<AdminSidebarProps> = ({ mobileOpen, handleDrawerTog
     { text: 'Subjects Manager', icon: <LibraryBooksIcon />, path: '/admin/subjects', permissionKey: 'subjects' },
     { text: 'Session Manager', icon: <SettingsSuggestIcon />, path: '/admin/session', permissionKey: 'session' },
     { text: 'Upload Material', icon: <UploadFileIcon />, path: '/admin/upload', permissionKey: 'upload' },
-    { text: 'Add Notice', icon: <PushPinIcon />, path: '/admin/notice', permissionKey: 'notice' },
+    { text: 'Notice Board', icon: <PushPinIcon />, path: '/admin/notice', permissionKey: 'notice' },
     { text: 'Attendance', icon: <EditCalendarIcon />, path: '/admin/attendance', permissionKey: 'attendance' },
     { text: 'Marks & Exams', icon: <AssessmentIcon />, path: '/admin/marks', permissionKey: 'marks' },
     { text: 'Fee Management', icon: <PaymentsIcon />, path: '/admin/fees', permissionKey: 'fees' },
@@ -114,50 +113,9 @@ const AdminSidebar: React.FC<AdminSidebarProps> = ({ mobileOpen, handleDrawerTog
 
   const drawerContent = (
     <>
-      <LogoContainer>
-        <Box display="flex" alignItems="center" gap={1.5} sx={{ minWidth: 0 }}>
-          <Box sx={{
-            backgroundColor: '#FFFFFF',
-            borderRadius: '50%',
-            padding: '7px',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            boxShadow: '0 4px 12px rgba(6,100,102,0.15)',
-            width: 44,
-            height: 44,
-            flexShrink: 0,
-          }}>
-            <img
-              src={logoSrc}
-              alt={orgName}
-              onError={() => setLogoFailed(true)}
-              style={{ height: 30, width: 30, objectFit: 'contain' }}
-            />
-          </Box>
-          <Typography
-            variant="subtitle1"
-            fontWeight={800}
-            lineHeight={1.2}
-            title={orgName}
-            sx={{
-              color: 'white',
-              minWidth: 0,
-              display: '-webkit-box',
-              WebkitLineClamp: 2,
-              WebkitBoxOrient: 'vertical',
-              overflow: 'hidden',
-              wordBreak: 'break-word',
-            }}
-          >
-            {orgName}
-          </Typography>
-        </Box>
-      </LogoContainer>
+      <SidebarBrand name={organization?.name} logoUrl={organization?.logoUrl} caption="Admin Panel" />
 
-      <Divider sx={{ borderColor: 'rgba(255,255,255,0.1)' }} />
-
-      <List sx={{ px: 0.75, py: 0.5 }}>
+      <List sx={{ px: 1, py: 1 }}>
         {menuItems.map((item) => {
           const isActive = location.pathname === item.path;
           return (
@@ -167,30 +125,14 @@ const AdminSidebar: React.FC<AdminSidebarProps> = ({ mobileOpen, handleDrawerTog
                   navigate(item.path);
                   if (mobileOpen) handleDrawerToggle();
                 }}
-                sx={{
-                  minHeight: 48,
-                  px: 2,
-                  borderRadius: 1.5,
-                  borderLeft: isActive ? '3px solid #FFD700' : '3px solid transparent',
-                  backgroundColor: isActive ? 'rgba(255,215,0,0.07)' : 'transparent',
-                  '&:hover': { backgroundColor: 'rgba(255,255,255,0.08)' },
-                }}
+                sx={navItemSx(isActive)}
               >
-                <ListItemIcon sx={{
-                  minWidth: 0,
-                  mr: 1.5,
-                  justifyContent: 'center',
-                  color: isActive ? '#FFD700' : '#ffffff',
-                }}>
+                <ListItemIcon sx={navIconSx(isActive)}>
                   {item.icon}
                 </ListItemIcon>
                 <ListItemText
                   primary={item.text}
-                  primaryTypographyProps={{
-                    fontSize: '0.85rem',
-                    fontWeight: isActive ? 600 : 400,
-                    noWrap: true,
-                  }}
+                  primaryTypographyProps={navTextProps(isActive)}
                 />
               </ListItemButton>
             </ListItem>

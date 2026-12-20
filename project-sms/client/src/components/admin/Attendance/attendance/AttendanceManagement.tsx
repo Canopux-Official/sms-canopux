@@ -324,13 +324,7 @@ const AttendanceManagement: React.FC = () => {
     }
 
     return (
-        <Container
-            maxWidth="xl"
-            sx={{
-                py: { xs: 2, sm: 2.5, md: 3 },
-                px: { xs: 1.5, sm: 2, md: 3 },
-            }}
-        >
+        <Container maxWidth={false} disableGutters>
             <Box sx={{ flexGrow: 1 }}>
                 {/* Filters */}
                 <Box sx={{ mb: { xs: 2, md: 3 } }}>

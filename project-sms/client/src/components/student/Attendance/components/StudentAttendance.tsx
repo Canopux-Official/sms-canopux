@@ -1,10 +1,10 @@
 // pages/StudentAttendance.tsx
 
+import PageTitle from '../../../PageTitle';
 import React, { useState, useEffect } from 'react';
 import {
   Container,
   Box,
-  Typography,
   CircularProgress,
   Alert,
 } from '@mui/material';
@@ -76,36 +76,11 @@ const StudentAttendance: React.FC = () => {
   };
 
   return (
-    <Container 
-      maxWidth="lg" 
-      sx={{ 
-        py: { xs: 2, sm: 4 },
-        px: { xs: 2, sm: 3 },
-      }}
+    <Container maxWidth={false} disableGutters
     >
       {/* Page Header */}
       <Box sx={{ mb: 3 }}>
-        <Typography 
-          variant="h5" 
-          component="h1"
-          sx={{ 
-            fontWeight: 700,
-            color: '#333',
-            fontSize: { xs: '1.25rem', sm: '1.5rem' },
-            mb: 0.5,
-          }}
-        >
-          My Attendance
-        </Typography>
-        <Typography 
-          variant="body2" 
-          sx={{ 
-            color: '#666',
-            fontSize: { xs: '0.8rem', sm: '0.875rem' },
-          }}
-        >
-          Track your attendance throughout the year
-        </Typography>
+        <PageTitle title="Attendance" subtitle="Track your attendance throughout the year" />
       </Box>
 
       {/* Year Selector */}

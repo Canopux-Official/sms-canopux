@@ -59,9 +59,9 @@ export default function Gallery({ data, orgName }: GalleryProps) {
                 <Box sx={{ textAlign: 'center', mb: { xs: 5, md: 10 }, px: { xs: 0, sm: 2 } }}>
                     <Typography sx={{
                         display: 'inline-block',
-                        bgcolor: 'rgba(10,37,64,0.05)',
-                        color: '#0a2540',
-                        fontFamily: '"DM Sans", sans-serif',
+                        bgcolor: 'rgba(15,32,39,0.05)',
+                        color: '#0f2027',
+                        
                         fontWeight: 600,
                         fontSize: { xs: 11, sm: 12 },
                         letterSpacing: '0.1em',
@@ -69,12 +69,12 @@ export default function Gallery({ data, orgName }: GalleryProps) {
                         px: 2, py: 0.6,
                         borderRadius: '20px',
                         mb: 2,
-                        border: '1px solid rgba(10,37,64,0.1)',
+                        border: '1px solid rgba(15,32,39,0.1)',
                     }}>
                         Our Moments
                     </Typography>
                     <Typography variant="h2" sx={{
-                        color: '#04301a',
+                        color: '#0f2027',
                         mb: 1.5,
                         fontSize: { xs: '1.6rem', sm: '2.4rem', md: '3rem' },
                         lineHeight: 1.1,
@@ -83,12 +83,12 @@ export default function Gallery({ data, orgName }: GalleryProps) {
                         Life at {orgName || 'our institute'}
                     </Typography>
                     <Typography sx={{
-                        color: '#6b7280',
+                        color: '#546e7a',
                         maxWidth: 480,
                         mx: 'auto',
                         fontSize: { xs: '0.88rem', md: '1.05rem' },
                         lineHeight: 1.7,
-                        fontFamily: '"DM Sans", sans-serif',
+                        
                     }}>
                         A glimpse into our classrooms, events, and the moments that make us proud.
                     </Typography>
@@ -123,11 +123,11 @@ export default function Gallery({ data, orgName }: GalleryProps) {
                                         cursor: 'pointer',
                                         lineHeight: 0,
                                         // Subtle shadow on mobile for depth
-                                        boxShadow: '0 2px 8px rgba(10,37,64,0.08)',
+                                        boxShadow: '0 2px 8px rgba(15,32,39,0.08)',
                                         transition: 'transform 0.3s cubic-bezier(0.4,0,0.2,1), box-shadow 0.3s ease',
                                         '&:hover': {
                                             transform: { xs: 'none', sm: 'scale(1.015)' }, // no scale on mobile (feels laggy)
-                                            boxShadow: { xs: '0 2px 8px rgba(10,37,64,0.08)', sm: '0 8px 24px rgba(10,37,64,0.15)' },
+                                            boxShadow: { xs: '0 2px 8px rgba(15,32,39,0.08)', sm: '0 8px 24px rgba(15,32,39,0.15)' },
                                             zIndex: 2,
                                         },
                                         // Active press effect for mobile tap feedback
@@ -154,7 +154,7 @@ export default function Gallery({ data, orgName }: GalleryProps) {
                                     <Box sx={{
                                         position: 'absolute',
                                         inset: 0,
-                                        bgcolor: 'rgba(10,37,64,0.38)',
+                                        bgcolor: 'rgba(15,32,39,0.38)',
                                         opacity: hovered === realIdx ? 1 : 0,
                                         transition: 'opacity 0.25s ease',
                                         display: { xs: 'none', sm: 'flex' }, // hidden on mobile
@@ -171,7 +171,7 @@ export default function Gallery({ data, orgName }: GalleryProps) {
                                             transform: hovered === realIdx ? 'scale(1)' : 'scale(0.7)',
                                             transition: 'transform 0.25s ease',
                                         }}>
-                                            <ZoomInIcon sx={{ fontSize: 18, color: '#0a2540' }} />
+                                            <ZoomInIcon sx={{ fontSize: 18, color: '#0f2027' }} />
                                         </Box>
                                     </Box>
                                 </Box>
@@ -186,11 +186,11 @@ export default function Gallery({ data, orgName }: GalleryProps) {
                         display: 'inline-block',
                         fontSize: { xs: 11, sm: 12 },
                         color: '#94a3b8',
-                        fontFamily: '"DM Sans", sans-serif',
-                        bgcolor: 'rgba(10,37,64,0.04)',
+                        
+                        bgcolor: 'rgba(15,32,39,0.04)',
                         px: 2, py: 0.5,
                         borderRadius: '20px',
-                        border: '1px solid rgba(10,37,64,0.07)',
+                        border: '1px solid rgba(15,32,39,0.07)',
                     }}>
                         {data.length} {data.length === 1 ? 'photo' : 'photos'} — tap to view
                     </Typography>
@@ -300,7 +300,7 @@ export default function Gallery({ data, orgName }: GalleryProps) {
                                     <Typography sx={{
                                         color: 'rgba(255,255,255,0.7)',
                                         fontSize: 13,
-                                        fontFamily: '"DM Sans", sans-serif',
+                                        
                                     }}>
                                         {lightboxIdx + 1} / {data.length}
                                     </Typography>
@@ -322,7 +322,7 @@ export default function Gallery({ data, orgName }: GalleryProps) {
                                 px: 2, py: 0.4,
                                 borderRadius: '20px',
                                 fontSize: 12,
-                                fontFamily: '"DM Sans", sans-serif',
+                                
                             }}>
                                 {lightboxIdx + 1} / {data.length}
                             </Box>

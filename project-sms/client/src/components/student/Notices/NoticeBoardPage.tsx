@@ -1,7 +1,7 @@
 // Updated src/pages/NoticeBoardPage.tsx
+import PageTitle from '../../PageTitle';
 import React, { useState, useEffect } from 'react';
 import { Typography, Box, Chip, Stack, Alert, CircularProgress } from '@mui/material';
-import CampaignIcon from '@mui/icons-material/Campaign';
 import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline';
 import { NoticeCard, DateBadge } from './NoticeBoardPage.styles';
 import type { Notice } from '../../admin/Notice/types/types';
@@ -36,12 +36,10 @@ const NoticeBoardPage: React.FC = () => {
   };
 
   return (
-    <Box maxWidth="md">
+    <Box>
       <Stack direction="row" alignItems="center" spacing={2} mb={4}>
-        <CampaignIcon color="secondary" sx={{ fontSize: 40 }} />
         <Box>
-          <Typography variant="h4" fontWeight={700}>Notice Board</Typography>
-          <Typography variant="body1" color="text.secondary">Stay updated with latest announcements.</Typography>
+          <PageTitle title="Notice Board" subtitle="Stay updated with latest announcements." />
         </Box>
       </Stack>
 

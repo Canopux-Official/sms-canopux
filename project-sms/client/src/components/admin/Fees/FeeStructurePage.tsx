@@ -1,3 +1,4 @@
+import PageTitle from '../../PageTitle';
 import React, { useEffect, useState } from 'react';
 import {
   Typography, Button, Box, IconButton, Switch,
@@ -147,10 +148,7 @@ const FeeStructurePage: React.FC = () => {
     <FeeContainer>
       <FeeHeader>
         <Box>
-          <Typography variant="h5" fontWeight="700">Fee Structures</Typography>
-          <Typography variant="body2" color="text.secondary">
-            Define fee templates per class, stream, target exam and academic session.
-          </Typography>
+          <PageTitle title="Fee Structures" subtitle="Define fee templates per class, stream, target exam and academic session." />
         </Box>
         <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
           <TextField

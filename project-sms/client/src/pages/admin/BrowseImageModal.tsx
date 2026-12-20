@@ -81,7 +81,7 @@ export default function BrowseImageModal({ open, onClose, onSelect }: BrowseImag
         display: 'flex', alignItems: 'center', justifyContent: 'space-between',
       }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.2 }}>
-          <CollectionsIcon sx={{ color: '#c47a3a', fontSize: 20 }} />
+          <CollectionsIcon sx={{ color: '#9a6b00', fontSize: 20 }} />
           <Box>
             <Typography sx={{ fontWeight: 700, fontSize: '0.95rem', lineHeight: 1.2 }}>
               Browse Student Images
@@ -143,14 +143,14 @@ export default function BrowseImageModal({ open, onClose, onSelect }: BrowseImag
       <Box sx={{ px: 3, pb: 2, maxHeight: 380, overflowY: 'auto' }}>
         {loading ? (
           <Box sx={{ display: 'flex', justifyContent: 'center', py: 6 }}>
-            <CircularProgress size={32} sx={{ color: '#c47a3a' }} />
+            <CircularProgress size={32} sx={{ color: '#9a6b00' }} />
           </Box>
         ) : error ? (
           <Box sx={{ textAlign: 'center', py: 6 }}>
             <Typography color="error" fontSize="0.9rem">{error}</Typography>
             <Button
               size="small"
-              sx={{ mt: 1.5, color: '#c47a3a' }}
+              sx={{ mt: 1.5, color: '#9a6b00' }}
               onClick={() => {
                 setError(null)
                 setLoading(true)
@@ -188,10 +188,10 @@ export default function BrowseImageModal({ open, onClose, onSelect }: BrowseImag
                     borderRadius: '10px',
                     overflow: 'hidden',
                     position: 'relative',
-                    border: isSelected ? '2.5px solid #c47a3a' : '2.5px solid transparent',
-                    outline: isSelected ? '3px solid rgba(196,122,58,0.15)' : 'none',
+                    border: isSelected ? '2.5px solid #9a6b00' : '2.5px solid transparent',
+                    outline: isSelected ? '3px solid rgba(154,107,0,0.15)' : 'none',
                     transition: 'all 0.15s ease',
-                    '&:hover': { border: '2.5px solid rgba(196,122,58,0.5)' },
+                    '&:hover': { border: '2.5px solid rgba(154,107,0,0.5)' },
                   }}
                 >
                   <Box
@@ -219,7 +219,7 @@ export default function BrowseImageModal({ open, onClose, onSelect }: BrowseImag
                     <Box sx={{
                       position: 'absolute', top: 6, right: 6,
                       width: 20, height: 20, borderRadius: '50%',
-                      bgcolor: '#c47a3a',
+                      bgcolor: '#9a6b00',
                       display: 'flex', alignItems: 'center', justifyContent: 'center',
                     }}>
                       <CheckIcon sx={{ fontSize: 13, color: '#fff' }} />
@@ -251,7 +251,7 @@ export default function BrowseImageModal({ open, onClose, onSelect }: BrowseImag
             disabled={!selectedUrl}
             onClick={handleConfirm}
             sx={{
-              borderRadius: '8px', bgcolor: '#c47a3a',
+              borderRadius: '8px', bgcolor: '#9a6b00',
               '&:hover': { bgcolor: '#a8652f' },
               '&:disabled': { bgcolor: '#e5e7eb', color: '#9ca3af' },
             }}

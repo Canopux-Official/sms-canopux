@@ -148,7 +148,7 @@ export const MobileClassCard: React.FC<{
                   height: 20,
                   fontSize: "0.65rem",
                   backgroundColor: "#f5f5f5",
-                  color: "#616161",
+                  color: "#546e7a",
                 }}
               />
             )}
@@ -161,7 +161,7 @@ export const MobileClassCard: React.FC<{
                   height: 20,
                   fontSize: "0.65rem",
                   borderColor: "#bdbdbd",
-                  color: "#616161",
+                  color: "#546e7a",
                 }}
               />
             )}

@@ -1,3 +1,4 @@
+import PageTitle from '../PageTitle';
 import React, { useState, useEffect } from 'react';
 import { 
   Typography, Button, Box, IconButton, Switch, 
@@ -97,8 +98,7 @@ const SubjectsPage: React.FC = () => {
     <SubjectContainer>
       <SubjectHeader>
         <Box>
-          <Typography variant="h5" fontWeight="700">Subject Management</Typography>
-          <Typography variant="body2" color="text.secondary">Define available subjects.</Typography>
+          <PageTitle title="Subjects Manager" subtitle="Define available subjects." />
         </Box>
         <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
             <TextField

@@ -42,12 +42,12 @@ const SectionLabel: React.FC<{ icon: React.ReactNode; label: string; count?: num
     count,
 }) => (
     <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 1.5 }}>
-        <Box sx={{ color: "#6b7280", display: "flex", alignItems: "center" }}>{icon}</Box>
+        <Box sx={{ color: "#546e7a", display: "flex", alignItems: "center" }}>{icon}</Box>
         <Typography
             variant="caption"
             sx={{
                 fontWeight: 700,
-                color: "#6b7280",
+                color: "#546e7a",
                 textTransform: "uppercase",
                 letterSpacing: 0.8,
                 fontSize: "0.7rem",
@@ -64,7 +64,7 @@ const SectionLabel: React.FC<{ icon: React.ReactNode; label: string; count?: num
                         bgcolor: "#e5e7eb",
                         borderRadius: 10,
                         fontSize: "0.65rem",
-                        color: "#374151",
+                        color: "#0f2027",
                         fontWeight: 700,
                         verticalAlign: "middle",
                     }}
@@ -158,7 +158,7 @@ const ModalContent: React.FC<NodeDetailModalProps & { isMobile: boolean }> = ({
                                 variant="h6"
                                 sx={{
                                     fontWeight: 700,
-                                    color: "#111827",
+                                    color: "#0f2027",
                                     lineHeight: 1.3,
                                     fontSize: { xs: "0.95rem", sm: "1.05rem" },
                                     wordBreak: "break-word",
@@ -188,7 +188,7 @@ const ModalContent: React.FC<NodeDetailModalProps & { isMobile: boolean }> = ({
                             flexShrink: 0,
                             color: "#9ca3af",
                             mt: 0.25,
-                            "&:hover": { bgcolor: "rgba(0,0,0,0.06)", color: "#374151" },
+                            "&:hover": { bgcolor: "rgba(0,0,0,0.06)", color: "#0f2027" },
                         }}
                     >
                         <Close fontSize="small" />
@@ -215,7 +215,7 @@ const ModalContent: React.FC<NodeDetailModalProps & { isMobile: boolean }> = ({
                             <Typography
                                 variant="body2"
                                 sx={{
-                                    color: "#374151",
+                                    color: "#0f2027",
                                     lineHeight: 1.75,
                                     pl: 3.2,
                                     fontSize: { xs: "0.88rem", sm: "0.875rem" },
@@ -244,7 +244,7 @@ const ModalContent: React.FC<NodeDetailModalProps & { isMobile: boolean }> = ({
                                             height: 26,
                                             fontSize: "0.78rem",
                                             bgcolor: "#f3f4f6",
-                                            color: "#374151",
+                                            color: "#0f2027",
                                             fontWeight: 500,
                                             border: "1px solid #e5e7eb",
                                         }}
@@ -260,7 +260,7 @@ const ModalContent: React.FC<NodeDetailModalProps & { isMobile: boolean }> = ({
                             <SectionLabel icon={<CalendarToday sx={{ fontSize: 16 }} />} label="Created Date" />
                             <Typography
                                 variant="body2"
-                                sx={{ color: "#374151", pl: 3.2, fontWeight: 500, fontSize: { xs: "0.88rem", sm: "0.875rem" } }}
+                                sx={{ color: "#0f2027", pl: 3.2, fontWeight: 500, fontSize: { xs: "0.88rem", sm: "0.875rem" } }}
                             >
                                 {createdDate}
                             </Typography>
@@ -272,7 +272,7 @@ const ModalContent: React.FC<NodeDetailModalProps & { isMobile: boolean }> = ({
                             <SectionLabel icon={<CalendarToday sx={{ fontSize: 16 }} />} label="Due Date" />
                             <Typography
                                 variant="body2"
-                                sx={{ color: "#374151", pl: 3.2, fontWeight: 500, fontSize: { xs: "0.88rem", sm: "0.875rem" } }}
+                                sx={{ color: "#0f2027", pl: 3.2, fontWeight: 500, fontSize: { xs: "0.88rem", sm: "0.875rem" } }}
                             >
                                 {dueDate}
                             </Typography>

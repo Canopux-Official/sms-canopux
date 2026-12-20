@@ -1,3 +1,4 @@
+import PageTitle from '../../components/PageTitle';
 import { useState, useMemo } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
@@ -207,26 +208,21 @@ const AdminNoticePage = () => {
 
   return (
     <Box sx={{ minHeight: '100vh' }}>
-      <Container maxWidth="xl" sx={{ py: 3 }}>
+      <Container maxWidth={false} disableGutters>
         {/* Header */}
         <Box sx={{ mb: 3 }}>
           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
             <Box>
-              <Typography variant="h4" component="h1" fontWeight="600" color="#1a1a1a">
-                Notice Board Management
-              </Typography>
-              <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
-                Manage and organize all notices for students and staff
-              </Typography>
+              <PageTitle title="Notice Board" subtitle="Manage and organize all notices for students and staff" />
             </Box>
             <Button
               variant="contained"
               startIcon={<AddIcon />}
               onClick={handleCreate}
               sx={{
-                bgcolor: '#1a1a1a',
+                bgcolor: 'primary.main',
                 color: 'white',
-                '&:hover': { bgcolor: '#333' },
+                '&:hover': { bgcolor: 'primary.light' },
                 fontWeight: 600,
                 px: 3,
                 py: 1.2,
@@ -378,7 +374,7 @@ const AdminNoticePage = () => {
         {/* Main Table */}
         {loading ? (
           <Box sx={{ display: 'flex', justifyContent: 'center', py: 8 }}>
-            <CircularProgress size={50} sx={{ color: '#1a1a1a' }} />
+            <CircularProgress size={50} sx={{ color: '#0f2027' }} />
           </Box>
         ) : (
           <Paper sx={{ borderRadius: 2, boxShadow: '0 1px 3px rgba(0,0,0,0.08)', overflow: 'hidden' }}>
@@ -386,25 +382,25 @@ const AdminNoticePage = () => {
               <Table>
                 <TableHead>
                   <TableRow sx={{ bgcolor: '#f8f9fa' }}>
-                    <TableCell sx={{ fontWeight: 600, color: '#1a1a1a', fontSize: '0.875rem', py: 2 }}>
+                    <TableCell sx={{ fontWeight: 600, color: '#0f2027', fontSize: '0.875rem', py: 2 }}>
                       Heading
                     </TableCell>
-                    <TableCell sx={{ fontWeight: 600, color: '#1a1a1a', fontSize: '0.875rem' }}>
+                    <TableCell sx={{ fontWeight: 600, color: '#0f2027', fontSize: '0.875rem' }}>
                       Description
                     </TableCell>
-                    <TableCell sx={{ fontWeight: 600, color: '#1a1a1a', fontSize: '0.875rem' }}>
+                    <TableCell sx={{ fontWeight: 600, color: '#0f2027', fontSize: '0.875rem' }}>
                       Tag
                     </TableCell>
-                    <TableCell sx={{ fontWeight: 600, color: '#1a1a1a', fontSize: '0.875rem' }}>
+                    <TableCell sx={{ fontWeight: 600, color: '#0f2027', fontSize: '0.875rem' }}>
                       Class Type
                     </TableCell>
-                    <TableCell sx={{ fontWeight: 600, color: '#1a1a1a', fontSize: '0.875rem' }}>
+                    <TableCell sx={{ fontWeight: 600, color: '#0f2027', fontSize: '0.875rem' }}>
                       Streams
                     </TableCell>
-                    <TableCell sx={{ fontWeight: 600, color: '#1a1a1a', fontSize: '0.875rem' }}>
+                    <TableCell sx={{ fontWeight: 600, color: '#0f2027', fontSize: '0.875rem' }}>
                       Target Exams
                     </TableCell>
-                    <TableCell sx={{ fontWeight: 600, color: '#1a1a1a', fontSize: '0.875rem' }} align="center">
+                    <TableCell sx={{ fontWeight: 600, color: '#0f2027', fontSize: '0.875rem' }} align="center">
                       Actions
                     </TableCell>
                   </TableRow>
@@ -430,7 +426,7 @@ const AdminNoticePage = () => {
                         }}
                       >
                         <TableCell sx={{ py: 2.5 }}>
-                          <Typography variant="body2" fontWeight="500" color="#1a1a1a">
+                          <Typography variant="body2" fontWeight="500" color="#0f2027">
                             {notice.heading}
                           </Typography>
                         </TableCell>
@@ -551,7 +547,7 @@ const AdminNoticePage = () => {
                                 size="small"
                                 sx={{
                                   color: '#666',
-                                  '&:hover': { bgcolor: '#f5f5f5', color: '#1a1a1a' }
+                                  '&:hover': { bgcolor: '#f5f5f5', color: '#0f2027' }
                                 }}
                               >
                                 <EditIcon fontSize="small" />

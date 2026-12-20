@@ -168,6 +168,7 @@ import AdminBrandingPage from '../../components/admin/settings/AdminBranding';
 
 const AdminDashboard: React.FC = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [adminName, setAdminName] = useState('');
   const handleDrawerToggle = () => setMobileOpen((o) => !o);
 
   return (
@@ -178,11 +179,12 @@ const AdminDashboard: React.FC = () => {
       <AdminSidebar
         mobileOpen={mobileOpen}
         handleDrawerToggle={handleDrawerToggle}
+        onAdminLoaded={setAdminName}
       />
 
       {/* Main Content Area */}
       <MainContent>
-        <AdminHeader handleDrawerToggle={handleDrawerToggle} />
+        <AdminHeader adminName={adminName} handleDrawerToggle={handleDrawerToggle} />
         <ContentWrapper>
           <Routes>
             <Route path="/" element={<DashboardHome />} />

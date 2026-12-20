@@ -1,7 +1,8 @@
+import { SIDEBAR_WIDTH } from '../../theme/theme';
 import { styled } from '@mui/material/styles';
 import { Box, Drawer, AppBar } from '@mui/material';
 
-const DRAWER_WIDTH = 260;
+const DRAWER_WIDTH = SIDEBAR_WIDTH;
 
 export const RootContainer = styled(Box)(({ theme }) => ({
   display: 'flex',
@@ -42,12 +43,4 @@ export const MainContent = styled(Box)(({ theme }) => ({
   [theme.breakpoints.down('sm')]: {
     padding: theme.spacing(2),
   },
-}));
-
-export const LogoSection = styled(Box)(({ theme }) => ({
-  padding: theme.spacing(3),
-  display: 'flex',
-  alignItems: 'center',
-  gap: theme.spacing(2),
-  borderBottom: '1px solid rgba(255, 255, 255, 0.1)',
 }));

@@ -1,3 +1,4 @@
+import PageTitle from '../../PageTitle';
 import React, { useEffect, useState } from 'react';
 import {
   Typography, Box, Stack, Chip, CircularProgress, Alert, MenuItem, TextField,
@@ -68,7 +69,7 @@ const StudentFees: React.FC = () => {
   if (fees.length === 0) {
     return (
       <FeeContainer>
-        <Typography variant="h5" fontWeight={700}>My Fees</Typography>
+        <PageTitle title="My Fees" />
         <Alert severity="info">No fee has been assigned to your account yet. Please check with the office.</Alert>
       </FeeContainer>
     );
@@ -77,10 +78,7 @@ const StudentFees: React.FC = () => {
   return (
     <FeeContainer>
       <Box>
-        <Typography variant="h5" fontWeight={700}>My Fees</Typography>
-        <Typography variant="body2" color="text.secondary">
-          Your fee summary, installment schedule and payment history.
-        </Typography>
+        <PageTitle title="My Fees" subtitle="Your fee summary, installment schedule and payment history." />
       </Box>
 
       {fees.length > 1 && (

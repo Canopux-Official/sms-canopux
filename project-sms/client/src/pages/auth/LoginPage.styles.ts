@@ -31,7 +31,7 @@ export const loginStyles: Record<string, SxProps<Theme>> = {
     }
   },
   welcomeText: {
-    fontFamily: '"Montserrat", sans-serif',
+    
     fontWeight: 800,
     fontSize: { md: '2.4rem', lg: '3rem' },
     wordBreak: 'break-word',
@@ -68,7 +68,7 @@ export const loginStyles: Record<string, SxProps<Theme>> = {
   // The Logo on the Form Side
   // Find 'brandLogo' in your existing styles and update it:
   brandLogo: {
-    fontFamily: '"Montserrat", sans-serif',
+    
     fontWeight: 800,
     fontSize: { xs: '1.8rem', md: '2rem' }, // Responsive font size
     mb: 1,

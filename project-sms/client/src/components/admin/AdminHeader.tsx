@@ -11,11 +11,30 @@ import { StyledAppBar, HeaderContent, ProfileSection } from './AdminHeader.style
 import { useLocation, useNavigate } from 'react-router-dom';
 import { logoutUser } from '../../api/apiFunctions';
 
+// The same names as in the sidebar
+const PAGE_NAMES: Record<string, string> = {
+  students: 'Students Directory',
+  streams: 'Streams Manager',
+  'target-exams': 'Target Exams Manager',
+  subjects: 'Subjects Manager',
+  session: 'Session Manager',
+  upload: 'Upload Material',
+  notice: 'Notice Board',
+  attendance: 'Attendance',
+  marks: 'Marks & Exams',
+  fees: 'Fee Management',
+  'landing-page': 'Landing Page Content',
+  billing: 'Billing & Plan',
+  branding: 'Branding',
+  control: 'Admin Access Control',
+};
+
 interface AdminHeaderProps {
   handleDrawerToggle: () => void;
+  adminName: string;
 }
 
-const AdminHeader: React.FC<AdminHeaderProps> = ({ handleDrawerToggle }) => {
+const AdminHeader: React.FC<AdminHeaderProps> = ({ handleDrawerToggle, adminName }) => {
   const navigate = useNavigate();
   const location = useLocation();
   const theme = useTheme();
@@ -23,9 +42,7 @@ const AdminHeader: React.FC<AdminHeaderProps> = ({ handleDrawerToggle }) => {
 
   const [logoutOpen, setLogoutOpen] = React.useState(false);
 
-  const headName = location.pathname.split('/')[2]
-    ? location.pathname.split('/')[2].toLocaleUpperCase()
-    : 'DASHBOARD';
+  const headName = PAGE_NAMES[location.pathname.split('/')[2] ?? ''] ?? 'Dashboard';
 
   return (
     <StyledAppBar position="sticky" elevation={0}>
@@ -45,11 +62,7 @@ const AdminHeader: React.FC<AdminHeaderProps> = ({ handleDrawerToggle }) => {
             variant="h6"
             noWrap
             component="div"
-            sx={{
-              fontWeight: 700,
-              fontSize: { xs: '0.95rem', sm: '1.1rem', md: '1.25rem' },
-              minWidth: 0,
-            }}
+            sx={{ minWidth: 0 }}
           >
             {headName}
           </Typography>
@@ -91,7 +104,7 @@ const AdminHeader: React.FC<AdminHeaderProps> = ({ handleDrawerToggle }) => {
           <ProfileSection>
             <Box textAlign="right" sx={{ display: { xs: 'none', sm: 'block' } }}>
               <Typography variant="subtitle2" fontWeight={700} noWrap>
-                Admin User
+                {adminName}
               </Typography>
             </Box>
 
@@ -105,7 +118,7 @@ const AdminHeader: React.FC<AdminHeaderProps> = ({ handleDrawerToggle }) => {
                 flexShrink: 0,
               }}
             >
-              AU
+              {adminName.split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase()}
             </Avatar>
           </ProfileSection>
         </Box>
@@ -119,7 +132,7 @@ const AdminHeader: React.FC<AdminHeaderProps> = ({ handleDrawerToggle }) => {
         maxWidth="xs"
         PaperProps={{ sx: { borderRadius: 3, p: 1 } }}
       >
-        <DialogTitle sx={{ fontWeight: 700, color: '#0a2540' }}>Confirm Logout</DialogTitle>
+        <DialogTitle sx={{ fontWeight: 700, color: '#0f2027' }}>Confirm Logout</DialogTitle>
         <DialogContent>
           <DialogContentText sx={{ color: '#475569' }}>
             Are you sure you want to log out of the admin dashboard?

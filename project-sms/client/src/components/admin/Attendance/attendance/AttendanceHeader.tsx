@@ -259,6 +259,7 @@
 
 // AttendanceHeader.tsx
 
+import PageTitle from '../../../PageTitle';
 import React, { useState } from 'react';
 import {
   Box,
@@ -437,14 +438,7 @@ export const AttendanceHeader: React.FC<AttendanceHeaderProps> = ({
         >
           {/* ── Title + unsaved badge ── */}
           <Box sx={{ minWidth: 0 }}>
-            <Typography
-              variant={isMobile ? 'h6' : 'h5'}
-              component="h1"
-              fontWeight="bold"
-              noWrap
-            >
-              Attendance Management
-            </Typography>
+            <PageTitle title="Attendance" />
             <Stack
               direction="row"
               alignItems="center"

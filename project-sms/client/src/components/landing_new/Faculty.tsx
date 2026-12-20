@@ -23,7 +23,7 @@ function getSubjectStyle(subject: string) {
   for (const key of Object.keys(subjectColors)) {
     if (subject?.toLowerCase().includes(key.toLowerCase())) return subjectColors[key]
   }
-  return { bg: '#f0f4ff', text: '#0a2540', border: '#dbeafe' }
+  return { bg: '#f0f4ff', text: '#0f2027', border: '#dbeafe' }
 }
 
 function FacultyCard({ member, onClick }: { member: FacultyMember; onClick: () => void }) {
@@ -41,11 +41,11 @@ function FacultyCard({ member, onClick }: { member: FacultyMember; onClick: () =
         borderRadius: '20px',
         overflow: 'hidden',
         border: '1.5px solid',
-        borderColor: hovered ? 'rgba(10,37,64,0.15)' : 'rgba(10,37,64,0.07)',
+        borderColor: hovered ? 'rgba(15,32,39,0.15)' : 'rgba(15,32,39,0.07)',
         transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
         display: 'flex', flexDirection: { xs: 'row', sm: 'column' },
         '&:hover': {
-          boxShadow: '0 16px 48px rgba(10,37,64,0.1)',
+          boxShadow: '0 16px 48px rgba(15,32,39,0.1)',
           transform: 'translateY(-4px)',
           '& .faculty-img': { transform: 'scale(1.06)' },
           '& .expand-icon': { opacity: 1, transform: 'scale(1)' },
@@ -75,7 +75,7 @@ function FacultyCard({ member, onClick }: { member: FacultyMember; onClick: () =
           transition: 'all 0.25s ease',
           boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
         }}>
-          <OpenInFullIcon sx={{ fontSize: 13, color: '#0a2540' }} />
+          <OpenInFullIcon sx={{ fontSize: 13, color: '#0f2027' }} />
         </Box>
       </Box>
 
@@ -88,24 +88,24 @@ function FacultyCard({ member, onClick }: { member: FacultyMember; onClick: () =
             border: `1px solid ${sStyle.border}`,
             borderRadius: '8px', px: 1.2, py: 0.3,
             fontSize: { xs: 10, sm: 11 }, fontWeight: 600,
-            fontFamily: '"DM Sans", sans-serif', mb: 0.8,
+            mb: 0.8,
           }}>
             {member.subject}
           </Box>
           <Typography sx={{
-            fontFamily: '"DM Sans", sans-serif', fontWeight: 700,
+            fontWeight: 700,
             fontSize: { xs: '0.88rem', sm: '0.95rem' },
-            color: '#0a2540', mb: 0.3, letterSpacing: '-0.01em',
+            color: '#0f2027', mb: 0.3, letterSpacing: '-0.01em',
           }}>
             {member.name}
           </Typography>
-          <Typography sx={{ fontSize: { xs: 11, sm: 12 }, color: '#94a3b8', fontFamily: '"DM Sans", sans-serif' }}>
+          <Typography sx={{ fontSize: { xs: 11, sm: 12 }, color: '#94a3b8', }}>
             {member.title}
           </Typography>
         </Box>
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.8, pt: 0.5, borderTop: '1px solid rgba(10,37,64,0.06)' }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.8, pt: 0.5, borderTop: '1px solid rgba(15,32,39,0.06)' }}>
           <WorkHistoryOutlinedIcon sx={{ fontSize: 13, color: '#94a3b8' }} />
-          <Typography sx={{ fontSize: { xs: 11, sm: 12 }, color: '#6b7280', fontFamily: '"DM Sans", sans-serif' }}>
+          <Typography sx={{ fontSize: { xs: 11, sm: 12 }, color: '#546e7a', }}>
             {member.experience} experience
           </Typography>
         </Box>
@@ -129,53 +129,53 @@ export default function Faculty({ data, stats }: { data?: (Omit<FacultyMember, '
         <Box sx={{ textAlign: 'center', mb: { xs: 7, md: 10 }, px: { xs: 1, sm: 2 } }}>
           <Typography sx={{
             display: 'inline-block',
-            bgcolor: 'rgba(10,37,64,0.05)', color: '#0a2540',
-            fontFamily: '"DM Sans", sans-serif', fontWeight: 600,
+            bgcolor: 'rgba(15,32,39,0.05)', color: '#0f2027',
+            fontWeight: 600,
             fontSize: 12, letterSpacing: '0.1em', textTransform: 'uppercase',
             px: 2, py: 0.6, borderRadius: '20px', mb: 2,
-            border: '1px solid rgba(10,37,64,0.1)',
+            border: '1px solid rgba(15,32,39,0.1)',
           }}>
             Our Team
           </Typography>
           <Typography variant="h2" sx={{
-            color: '#04301a', mb: 2,
+            color: '#0f2027', mb: 2,
             fontSize: { xs: '1.9rem', sm: '2.4rem', md: '3rem' },
             lineHeight: 1.1, letterSpacing: '-0.03em',
           }}>
             Meet Our Faculty
           </Typography>
           <Typography sx={{
-            color: '#6b7280', maxWidth: 520, mx: 'auto',
+            color: '#546e7a', maxWidth: 520, mx: 'auto',
             fontSize: { xs: '0.95rem', md: '1.05rem' },
-            lineHeight: 1.7, fontFamily: '"DM Sans", sans-serif',
+            lineHeight: 1.7, 
           }}>
-            IIT alumni, published researchers, and medical professionals with a proven track record of student success.
+            The teachers who guide our students every day.
           </Typography>
 
           {/* Stats Row */}
           <Box sx={{
             display: 'flex', justifyContent: 'center',
             gap: { xs: 0, sm: 0 }, mt: 6, pt: 5,
-            borderTop: '1px solid rgba(10,37,64,0.07)',
+            borderTop: '1px solid rgba(15,32,39,0.07)',
             flexWrap: 'wrap',
           }}>
             {(stats ?? []).map((s: { value: string; label: string }, i: number, arr: { value: string; label: string }[]) => (
               <Box key={s.label} sx={{
                 textAlign: 'center', px: { xs: 3, sm: 5, md: 7 },
-                borderRight: i < arr.length - 1 ? '1px solid rgba(10,37,64,0.08)' : 'none',
+                borderRight: i < arr.length - 1 ? '1px solid rgba(15,32,39,0.08)' : 'none',
                 py: 1,
               }}>
                 <Typography sx={{
-                  fontFamily: '"Fraunces", serif', fontWeight: 800,
+                  fontWeight: 800,
                   fontSize: { xs: '1.4rem', md: '1.8rem' },
-                  color: '#0a2540', lineHeight: 1,
+                  color: '#0f2027', lineHeight: 1,
                 }}>
                   {s.value}
                 </Typography>
                 <Typography sx={{
                   fontSize: { xs: 11, md: 12 }, color: '#94a3b8', mt: 0.5,
                   textTransform: 'uppercase', letterSpacing: '0.06em',
-                  fontFamily: '"DM Sans", sans-serif', fontWeight: 500,
+                  fontWeight: 500,
                 }}>
                   {s.label}
                 </Typography>
@@ -208,19 +208,19 @@ export default function Faculty({ data, stats }: { data?: (Omit<FacultyMember, '
                 sx={{ width: '100%', height: 220, objectFit: 'cover', objectPosition: 'top', display: 'block' }} />
               <Box sx={{
                 position: 'absolute', bottom: 0, left: 0, right: 0,
-                background: 'linear-gradient(to top, rgba(10,37,64,0.8) 0%, transparent 100%)',
+                background: 'linear-gradient(to top, rgba(15,32,39,0.8) 0%, transparent 100%)',
                 px: 3, py: 2.5,
               }}>
-                <Typography sx={{ fontFamily: '"DM Sans", sans-serif', fontWeight: 700, fontSize: '1.15rem', color: '#fff', letterSpacing: '-0.01em' }}>
+                <Typography sx={{ fontWeight: 700, fontSize: '1.15rem', color: '#fff', letterSpacing: '-0.01em' }}>
                   {selected.name}
                 </Typography>
-                <Typography sx={{ fontSize: 12.5, color: 'rgba(255,255,255,0.75)', fontFamily: '"DM Sans", sans-serif' }}>
+                <Typography sx={{ fontSize: 12.5, color: 'rgba(255,255,255,0.75)', }}>
                   {selected.title}
                 </Typography>
               </Box>
               <IconButton onClick={() => setSelected(null)} size="small" sx={{
                 position: 'absolute', top: 12, right: 12,
-                bgcolor: 'rgba(255,255,255,0.92)', color: '#374151',
+                bgcolor: 'rgba(255,255,255,0.92)', color: '#0f2027',
                 '&:hover': { bgcolor: '#fff' },
                 borderRadius: '10px', p: 0.7,
               }}>
@@ -237,7 +237,7 @@ export default function Faculty({ data, stats }: { data?: (Omit<FacultyMember, '
                       bgcolor: sStyle.bg, color: sStyle.text,
                       border: `1px solid ${sStyle.border}`,
                       borderRadius: '8px', px: 1.8, py: 0.4,
-                      fontSize: 12, fontWeight: 600, fontFamily: '"DM Sans", sans-serif',
+                      fontSize: 12, fontWeight: 600, 
                     }}>
                       {selected.subject}
                     </Box>
@@ -245,46 +245,46 @@ export default function Faculty({ data, stats }: { data?: (Omit<FacultyMember, '
                 })()}
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.8 }}>
                   <WorkHistoryOutlinedIcon sx={{ fontSize: 14, color: '#94a3b8' }} />
-                  <Typography sx={{ fontSize: 13, color: '#374151', fontWeight: 600, fontFamily: '"DM Sans", sans-serif' }}>
+                  <Typography sx={{ fontSize: 13, color: '#0f2027', fontWeight: 600, }}>
                     {selected.experience} yrs experience
                   </Typography>
                 </Box>
               </Box>
 
-              <Divider sx={{ mb: 2.5, borderColor: 'rgba(10,37,64,0.07)' }} />
+              <Divider sx={{ mb: 2.5, borderColor: 'rgba(15,32,39,0.07)' }} />
 
-              <Typography sx={{ fontFamily: '"DM Sans", sans-serif', fontWeight: 700, fontSize: '0.75rem', color: '#94a3b8', mb: 1, textTransform: 'uppercase', letterSpacing: '0.08em' }}>
+              <Typography sx={{ fontWeight: 700, fontSize: '0.75rem', color: '#94a3b8', mb: 1, textTransform: 'uppercase', letterSpacing: '0.08em' }}>
                 About
               </Typography>
-              <Typography sx={{ fontSize: 13.5, color: '#374151', lineHeight: 1.75, mb: 3, fontFamily: '"DM Sans", sans-serif' }}>
+              <Typography sx={{ fontSize: 13.5, color: '#0f2027', lineHeight: 1.75, mb: 3, }}>
                 {selected.bio}
               </Typography>
 
-              <Divider sx={{ mb: 2.5, borderColor: 'rgba(10,37,64,0.07)' }} />
+              <Divider sx={{ mb: 2.5, borderColor: 'rgba(15,32,39,0.07)' }} />
 
               <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
                 <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.5 }}>
                   <Box sx={{ width: 32, height: 32, bgcolor: '#f0f4ff', borderRadius: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                    <SchoolIcon sx={{ fontSize: 15, color: '#0a2540' }} />
+                    <SchoolIcon sx={{ fontSize: 15, color: '#0f2027' }} />
                   </Box>
                   <Box>
-                    <Typography sx={{ fontSize: 11, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.06em', mb: 0.2, fontFamily: '"DM Sans", sans-serif' }}>
+                    <Typography sx={{ fontSize: 11, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.06em', mb: 0.2, }}>
                       Qualification
                     </Typography>
-                    <Typography sx={{ fontSize: 13.5, color: '#0d1b2a', fontWeight: 600, fontFamily: '"DM Sans", sans-serif' }}>
+                    <Typography sx={{ fontSize: 13.5, color: '#0f2027', fontWeight: 600, }}>
                       {selected.qualification}
                     </Typography>
                   </Box>
                 </Box>
                 <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.5 }}>
                   <Box sx={{ width: 32, height: 32, bgcolor: '#f0f4ff', borderRadius: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                    <AutoStoriesIcon sx={{ fontSize: 15, color: '#0a2540' }} />
+                    <AutoStoriesIcon sx={{ fontSize: 15, color: '#0f2027' }} />
                   </Box>
                   <Box>
-                    <Typography sx={{ fontSize: 11, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.06em', mb: 0.2, fontFamily: '"DM Sans", sans-serif' }}>
+                    <Typography sx={{ fontSize: 11, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.06em', mb: 0.2, }}>
                       Specialty
                     </Typography>
-                    <Typography sx={{ fontSize: 13.5, color: '#0d1b2a', fontWeight: 600, fontFamily: '"DM Sans", sans-serif' }}>
+                    <Typography sx={{ fontSize: 13.5, color: '#0f2027', fontWeight: 600, }}>
                       {selected.specialty}
                     </Typography>
                   </Box>
@@ -342,7 +342,7 @@ export default function Faculty({ data, stats }: { data?: (Omit<FacultyMember, '
                 size="small"
                 sx={{
                   position: 'absolute', top: 12, right: 12,
-                  bgcolor: 'rgba(255,255,255,0.92)', color: '#374151',
+                  bgcolor: 'rgba(255,255,255,0.92)', color: '#0f2027',
                   '&:hover': { bgcolor: '#fff' },
                   borderRadius: '10px', p: 0.7,
                   boxShadow: '0 2px 8px rgba(0,0,0,0.12)',
@@ -362,15 +362,15 @@ export default function Faculty({ data, stats }: { data?: (Omit<FacultyMember, '
               overflowY: { xs: 'visible', sm: 'auto' }, // ✅ desktop scrollable if content tall
             }}>
               <Typography sx={{
-                fontFamily: '"DM Sans", sans-serif', fontWeight: 700,
+                fontWeight: 700,
                 fontSize: { xs: '1rem', sm: '1.15rem' },
-                color: '#0a2540', letterSpacing: '-0.01em'
+                color: '#0f2027', letterSpacing: '-0.01em'
               }}>
                 {selected.name}
               </Typography>
               <Typography sx={{
                 fontSize: 12.5, color: '#94a3b8',
-                fontFamily: '"DM Sans", sans-serif', mb: 2
+                mb: 2
               }}>
                 {selected.title}
               </Typography>
@@ -383,7 +383,7 @@ export default function Faculty({ data, stats }: { data?: (Omit<FacultyMember, '
                       bgcolor: sStyle.bg, color: sStyle.text,
                       border: `1px solid ${sStyle.border}`,
                       borderRadius: '8px', px: 1.8, py: 0.4,
-                      fontSize: 12, fontWeight: 600, fontFamily: '"DM Sans", sans-serif',
+                      fontSize: 12, fontWeight: 600, 
                     }}>
                       {selected.subject}
                     </Box>
@@ -391,40 +391,40 @@ export default function Faculty({ data, stats }: { data?: (Omit<FacultyMember, '
                 })()}
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.8 }}>
                   <WorkHistoryOutlinedIcon sx={{ fontSize: 14, color: '#94a3b8' }} />
-                  <Typography sx={{ fontSize: 13, color: '#374151', fontWeight: 600, fontFamily: '"DM Sans", sans-serif' }}>
+                  <Typography sx={{ fontSize: 13, color: '#0f2027', fontWeight: 600, }}>
                     {selected.experience} yrs experience
                   </Typography>
                 </Box>
               </Box>
 
-              <Divider sx={{ mb: 2.5, borderColor: 'rgba(10,37,64,0.07)' }} />
+              <Divider sx={{ mb: 2.5, borderColor: 'rgba(15,32,39,0.07)' }} />
 
               <Typography sx={{
-                fontFamily: '"DM Sans", sans-serif', fontWeight: 700,
+                fontWeight: 700,
                 fontSize: '0.75rem', color: '#94a3b8', mb: 1,
                 textTransform: 'uppercase', letterSpacing: '0.08em'
               }}>
                 About
               </Typography>
               <Typography sx={{
-                fontSize: 13.5, color: '#374151', lineHeight: 1.75, mb: 3,
-                fontFamily: '"DM Sans", sans-serif'
+                fontSize: 13.5, color: '#0f2027', lineHeight: 1.75, mb: 3,
+                
               }}>
                 {selected.bio}
               </Typography>
 
-              <Divider sx={{ mb: 2.5, borderColor: 'rgba(10,37,64,0.07)' }} />
+              <Divider sx={{ mb: 2.5, borderColor: 'rgba(15,32,39,0.07)' }} />
 
               <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, pb: { xs: 1, sm: 0 } }}>
                 <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.5 }}>
                   <Box sx={{ width: 32, height: 32, bgcolor: '#f0f4ff', borderRadius: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                    <SchoolIcon sx={{ fontSize: 15, color: '#0a2540' }} />
+                    <SchoolIcon sx={{ fontSize: 15, color: '#0f2027' }} />
                   </Box>
                   <Box>
-                    <Typography sx={{ fontSize: 11, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.06em', mb: 0.2, fontFamily: '"DM Sans", sans-serif' }}>
+                    <Typography sx={{ fontSize: 11, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.06em', mb: 0.2, }}>
                       Qualification
                     </Typography>
-                    <Typography sx={{ fontSize: 13.5, color: '#0d1b2a', fontWeight: 600, fontFamily: '"DM Sans", sans-serif' }}>
+                    <Typography sx={{ fontSize: 13.5, color: '#0f2027', fontWeight: 600, }}>
                       {selected.qualification}
                     </Typography>
                   </Box>
@@ -432,13 +432,13 @@ export default function Faculty({ data, stats }: { data?: (Omit<FacultyMember, '
 
                 <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.5 }}>
                   <Box sx={{ width: 32, height: 32, bgcolor: '#f0f4ff', borderRadius: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                    <AutoStoriesIcon sx={{ fontSize: 15, color: '#0a2540' }} />
+                    <AutoStoriesIcon sx={{ fontSize: 15, color: '#0f2027' }} />
                   </Box>
                   <Box>
-                    <Typography sx={{ fontSize: 11, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.06em', mb: 0.2, fontFamily: '"DM Sans", sans-serif' }}>
+                    <Typography sx={{ fontSize: 11, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.06em', mb: 0.2, }}>
                       Specialty
                     </Typography>
-                    <Typography sx={{ fontSize: 13.5, color: '#0d1b2a', fontWeight: 600, fontFamily: '"DM Sans", sans-serif' }}>
+                    <Typography sx={{ fontSize: 13.5, color: '#0f2027', fontWeight: 600, }}>
                       {selected.specialty}
                     </Typography>
                   </Box>

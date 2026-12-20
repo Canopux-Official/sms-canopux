@@ -1,3 +1,4 @@
+import PageTitle from '../../PageTitle';
 import React, { useEffect, useState } from 'react';
 import {
   Box, Typography, Stack, TextField, MenuItem, Button, Paper, Chip,
@@ -85,10 +86,7 @@ const DuesPage: React.FC = () => {
     <FeeContainer>
       <FeeHeader>
         <Box>
-          <Typography variant="h5" fontWeight="700">Dues & Reports</Typography>
-          <Typography variant="body2" color="text.secondary">
-            See who owes what, filter by class/stream/session, and export the list.
-          </Typography>
+          <PageTitle title="Dues & Reports" subtitle="See who owes what, filter by class/stream/session, and export the list." />
         </Box>
         <Button variant="outlined" startIcon={<DownloadIcon />} onClick={exportCsv} disabled={rows.length === 0}>
           Export CSV

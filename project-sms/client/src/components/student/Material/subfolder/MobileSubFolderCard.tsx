@@ -102,7 +102,7 @@ export const MobileSubfolderCard: React.FC<{
             sx={{
               fontWeight: 600,
               fontSize: "0.9rem",
-              color: "#111827",
+              color: "#0f2027",
               overflow: "hidden",
               textOverflow: "ellipsis",
               whiteSpace: "nowrap",
@@ -185,7 +185,7 @@ export const MobileSubfolderCard: React.FC<{
             width: 34,
             height: 34,
             bgcolor: "#f3f4f6",
-            "&:hover": { bgcolor: "#e5e7eb", color: "#374151" },
+            "&:hover": { bgcolor: "#e5e7eb", color: "#0f2027" },
             "&:active": { bgcolor: "#d1d5db" },
           }}
         >

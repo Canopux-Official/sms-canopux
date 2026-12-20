@@ -1,3 +1,4 @@
+import PageTitle from '../../../PageTitle';
 import React, { useState, useEffect } from 'react';
 import {
   Typography,
@@ -433,16 +434,11 @@ const ShowClass: React.FC = () => {
         pb: 6,
       }}
     >
-      <Container maxWidth="xl" sx={{ pt: 4, pb: 2 }}>
+      <Container maxWidth={false} disableGutters>
         {/* Header */}
-        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2, flexDirection: { xs: 'column', sm: 'row' } }}>
+        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: { xs: 'stretch', sm: 'center' }, mb: 2, flexDirection: { xs: 'column', sm: 'row' } }}>
           <Box sx={{ mb: { xs: 2, sm: 0 } }}>
-            <Typography variant="h4" sx={{ fontWeight: 700, color: '#1a1a1a', mb: 0.5 }}>
-              Material Management
-            </Typography>
-            <Typography variant="body2" color="text.secondary">
-              Manage and organize all classes for students
-            </Typography>
+            <PageTitle title="Upload Material" subtitle="Manage and organize all classes for students" />
           </Box>
           <Button
             variant="contained"
@@ -450,7 +446,7 @@ const ShowClass: React.FC = () => {
             onClick={handleOpenCreateDialog}
             disabled={isLoadingClasses || isLoadingOptions}
             sx={{
-              backgroundColor: '#1a1a1a',
+              backgroundColor: 'primary.main',
               color: 'white',
               textTransform: 'none',
               borderRadius: '8px',
@@ -460,7 +456,7 @@ const ShowClass: React.FC = () => {
               fontSize: { xs: '16px', sm: '16px' }, // Adjust font size for mobile
               width: { xs: '100%', sm: 'auto' }, // Full width on mobile, auto on larger screens
               '&:hover': {
-                backgroundColor: '#333',
+                backgroundColor: 'primary.light',
               },
             }}
           >
@@ -523,14 +519,14 @@ const ShowClass: React.FC = () => {
             <Table>
               <TableHead>
                 <TableRow sx={{ backgroundColor: '#fafafa' }}>
-                  <TableCell sx={{ fontWeight: 600, color: '#616161' }}>Class</TableCell>
-                  <TableCell sx={{ fontWeight: 600, color: '#616161', display: { xs: 'none', md: 'table-cell' } }}>
+                  <TableCell sx={{ fontWeight: 600, color: '#546e7a' }}>Class</TableCell>
+                  <TableCell sx={{ fontWeight: 600, color: '#546e7a', display: { xs: 'none', md: 'table-cell' } }}>
                     Streams
                   </TableCell>
-                  <TableCell sx={{ fontWeight: 600, color: '#616161', display: { xs: 'none', sm: 'table-cell' } }}>
+                  <TableCell sx={{ fontWeight: 600, color: '#546e7a', display: { xs: 'none', sm: 'table-cell' } }}>
                     Target Exams
                   </TableCell>
-                  <TableCell align="right" sx={{ fontWeight: 600, color: '#616161' }}>
+                  <TableCell align="right" sx={{ fontWeight: 600, color: '#546e7a' }}>
                     Actions
                   </TableCell>
                 </TableRow>
@@ -629,7 +625,7 @@ const ShowClass: React.FC = () => {
             variant="contained"
             disabled={!selectedClassType || !selectedTargetExamId}
             sx={{
-              background: '#1a1a1a',
+              background: '#0f2027',
               textTransform: 'none',
               borderRadius: '8px',
               px: 3,

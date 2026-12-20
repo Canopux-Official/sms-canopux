@@ -1,3 +1,4 @@
+import PageTitle from '../PageTitle';
 import React, { useState, useEffect } from 'react';
 import { 
   Typography, Button, Box, IconButton, Switch, 
@@ -95,8 +96,7 @@ const StreamPage: React.FC = () => {
     <StreamContainer>
       <StreamHeader>
         <Box>
-          <Typography variant="h5" fontWeight="700">Stream Management</Typography>
-          <Typography variant="body2" color="text.secondary">Manage academic streams.</Typography>
+          <PageTitle title="Streams Manager" subtitle="Manage academic streams." />
         </Box>
         <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
             <TextField

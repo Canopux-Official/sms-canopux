@@ -232,7 +232,7 @@
 //                     variant="contained"
 //                     startIcon={<AddIcon />}
 //                     onClick={() => setOpenAddDialog(true)}
-//                     sx={{ bgcolor: '#0b2021', '&:hover': { bgcolor: '#1a3a3a' } }}
+//                     sx={{ bgcolor: '#0b2021', '&:hover': { bgcolor: '#203a43' } }}
 //                 >
 //                     Create Admin
 //                 </Button>
@@ -408,7 +408,7 @@
 //                             newAdmin.phoneNumber.length !== 10 || 
 //                             !newAdmin.password
 //                         }
-//                         sx={{ bgcolor: '#0b2021', '&:hover': { bgcolor: '#1a3a3a' } }}
+//                         sx={{ bgcolor: '#0b2021', '&:hover': { bgcolor: '#203a43' } }}
 //                     >
 //                         {addAdminMutation.isPending ? <CircularProgress size={24} color="inherit" /> : 'Create'}
 //                     </Button>
@@ -494,7 +494,7 @@
 //                             !editingAdmin.email || 
 //                             editingAdmin.phoneNumber.length !== 10
 //                         }
-//                         sx={{ bgcolor: '#0b2021', '&:hover': { bgcolor: '#1a3a3a' } }}
+//                         sx={{ bgcolor: '#0b2021', '&:hover': { bgcolor: '#203a43' } }}
 //                     >
 //                         {editAdminMutation.isPending ? <CircularProgress size={24} color="inherit" /> : 'Save Changes'}
 //                     </Button>
@@ -511,6 +511,7 @@
 
 
 
+import PageTitle from '../../components/PageTitle';
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
@@ -577,9 +578,9 @@ const permissionLabels: Record<keyof AdminPermissions, string> = {
     subjects: "Subjects Manager",
     session: "Session Manager",
     upload: "Upload Material",
-    notice: "Add Notice",
+    notice: "Notice Board",
     attendance: "Attendance",
-    landingPage: "Landing Page Manager",
+    landingPage: "Landing Page Content",
     marks: "Marks & Exams",
     fees: "Fee Management"
 };
@@ -738,18 +739,13 @@ const AdminAccessControl: React.FC = () => {
         <Box>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 1 }}>
                 <Box>
-                    <Typography variant="h4" fontWeight={800} sx={{ color: '#0b2021' }}>
-                        Admin Access Control
-                    </Typography>
-                    <Typography variant="body1" color="text.secondary" sx={{ mb: 4 }}>
-                        Manage feature permissions and accounts for standard administrators.
-                    </Typography>
+                    <PageTitle title="Admin Access Control" subtitle="Manage feature permissions and accounts for standard administrators." />
                 </Box>
                 <Button
                     variant="contained"
                     startIcon={<AddIcon />}
                     onClick={() => setOpenAddDialog(true)}
-                    sx={{ bgcolor: '#0b2021', '&:hover': { bgcolor: '#1a3a3a' } }}
+                    sx={{ bgcolor: '#0b2021', '&:hover': { bgcolor: '#203a43' } }}
                 >
                     Create Admin
                 </Button>
@@ -925,7 +921,7 @@ const AdminAccessControl: React.FC = () => {
                             newAdmin.phoneNumber.length !== 10 || 
                             !newAdmin.password
                         }
-                        sx={{ bgcolor: '#0b2021', '&:hover': { bgcolor: '#1a3a3a' } }}
+                        sx={{ bgcolor: '#0b2021', '&:hover': { bgcolor: '#203a43' } }}
                     >
                         {addAdminMutation.isPending ? <CircularProgress size={24} color="inherit" /> : 'Create'}
                     </Button>
@@ -1011,7 +1007,7 @@ const AdminAccessControl: React.FC = () => {
                             !editingAdmin.email || 
                             editingAdmin.phoneNumber.length !== 10
                         }
-                        sx={{ bgcolor: '#0b2021', '&:hover': { bgcolor: '#1a3a3a' } }}
+                        sx={{ bgcolor: '#0b2021', '&:hover': { bgcolor: '#203a43' } }}
                     >
                         {editAdminMutation.isPending ? <CircularProgress size={24} color="inherit" /> : 'Save Changes'}
                     </Button>

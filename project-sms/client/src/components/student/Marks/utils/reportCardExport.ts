@@ -36,10 +36,9 @@ const ensureFonts = async (): Promise<void> => {
   if (typeof document === 'undefined' || !('fonts' in document)) return;
   try {
     await Promise.all([
-      document.fonts.load('400 12px "Open Sans"'),
-      document.fonts.load('600 12px "Open Sans"'),
-      document.fonts.load('600 12px "Montserrat"'),
-      document.fonts.load('700 12px "Montserrat"'),
+      document.fonts.load('400 12px "Anek Latin"'),
+      document.fonts.load('600 12px "Anek Latin"'),
+      document.fonts.load('700 12px "Anek Latin"'),
     ]);
   } catch {
     /* fall back to system fonts */

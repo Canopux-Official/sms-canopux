@@ -1,3 +1,4 @@
+import PageTitle from '../PageTitle';
 import { useState, useRef, useMemo } from 'react';
 import * as XLSX from 'xlsx';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -446,8 +447,7 @@ const StudentsPage: React.FC = () => {
     <PageContainer>
       <PageHeader>
         <Box>
-          <Typography variant="h5" fontWeight="700" color="text.primary">Students Directory</Typography>
-          <Typography variant="body2" color="text.secondary">Manage admissions and access.</Typography>
+          <PageTitle title="Students Directory" subtitle="Manage admissions and access." />
         </Box>
         <Stack direction="row" spacing={2}>
           <Button

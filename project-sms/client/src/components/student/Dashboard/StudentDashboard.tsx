@@ -78,14 +78,13 @@ const StudentDashboard: React.FC = () => {
       <Paper
         elevation={0}
         sx={{
-          px: 3, height: 56,
+          minHeight: 48, mb: 2,
           display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-          borderBottom: '1px solid', borderColor: 'grey.200',
-          borderRadius: 0, bgcolor: 'background.paper',
+          borderRadius: 0, bgcolor: 'transparent',
         }}
       >
         <Stack direction="row" alignItems="center" spacing={1.25}>
-          <Typography variant="body1" fontWeight={600}>
+          <Typography variant="h5" component="h1">
             {getGreeting()}, {firstName} 👋
           </Typography>
           {!isMobile && (
