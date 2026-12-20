@@ -1,7 +1,6 @@
 import axios, { AxiosError, type AxiosRequestConfig } from 'axios';
 
 import { getAuthHeaders } from '../utils/authHeader';
-import { getOrgSlug } from '../utils/tenant';
 
 export interface OrganizationInfo {
   _id: string;
@@ -100,32 +99,6 @@ interface ApiResponse<T = unknown> {
 // --- Helper Functions ---
 
 // --- API Functions ---
-
-export async function getAllStudentProfiles(): Promise<ApiResponse> {
-  try {
-    const config: AxiosRequestConfig = {
-      method: "get",
-      url: `${import.meta.env.VITE_SERVER_LINK}/auth/getAllStudentProfiles`,
-      headers: { 'X-Org-Slug': getOrgSlug() }
-    };
-
-    const response = await axios(config);
-    return {
-      success: true,
-      data: response.data.data,
-      status: response.status
-    };
-  } catch (error) {
-    const axiosError = error as AxiosError;
-    // @ts-expect-error response.data is not typed in AxiosError
-    const msg = axiosError.response?.data?.message || axiosError.message;
-    return {
-      success: false,
-      status: axiosError.response ? axiosError.response.status : 500,
-      message: msg
-    };
-  }
-}
 
 export async function getLoggedInUser(formData: LoginPayload): Promise<ApiResponse> {
   try {

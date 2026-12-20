@@ -11,22 +11,13 @@ import {
     Snackbar,
     Paper,
     TextField,
-    MenuItem,
-    Select,
-    FormControl,
-    InputLabel,
     Chip,
     Tooltip,
-    InputAdornment,
 } from '@mui/material';
 import SaveIcon from '@mui/icons-material/Save';
-import RestartAltIcon from '@mui/icons-material/RestartAlt';
 import BadgeOutlinedIcon from '@mui/icons-material/BadgeOutlined';
 import ImageOutlinedIcon from '@mui/icons-material/ImageOutlined';
-import PaletteOutlinedIcon from '@mui/icons-material/PaletteOutlined';
-import TextFieldsIcon from '@mui/icons-material/TextFields';
 import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined';
-import CheckIcon from '@mui/icons-material/Check';
 import type { Branding, BrandingResponse } from './types';
 import { brandingService } from './services/adminBranding';
 
@@ -41,14 +32,15 @@ const FALLBACK_DEFAULTS: Branding = {
     fontFamily: 'Inter',
 };
 
-const PRESETS = [
-    { name: 'Ocean', primary: '#2563EB', secondary: '#1E293B' },
-    { name: 'Emerald', primary: '#059669', secondary: '#064E3B' },
-    { name: 'Violet', primary: '#7C3AED', secondary: '#2E1065' },
-    { name: 'Crimson', primary: '#DC2626', secondary: '#450A0A' },
-    { name: 'Amber', primary: '#D97706', secondary: '#451A03' },
-    { name: 'Mono', primary: '#1A1A1A', secondary: '#475569' },
-];
+// Used only by the hidden "Theme colors" section further down; bring both back together.
+// const PRESETS = [
+//     { name: 'Ocean', primary: '#2563EB', secondary: '#1E293B' },
+//     { name: 'Emerald', primary: '#059669', secondary: '#064E3B' },
+//     { name: 'Violet', primary: '#7C3AED', secondary: '#2E1065' },
+//     { name: 'Crimson', primary: '#DC2626', secondary: '#450A0A' },
+//     { name: 'Amber', primary: '#D97706', secondary: '#451A03' },
+//     { name: 'Mono', primary: '#1A1A1A', secondary: '#475569' },
+// ];
 
 const HEX_REGEX = /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/;
 const isUrlOk = (v: string) => v === '' || v.startsWith('/') || /^https?:\/\/.+/i.test(v);
@@ -107,49 +99,50 @@ const SectionHeader = ({
     </Box>
 );
 
-const ColorField = ({
-    label,
-    value,
-    onChange,
-}: {
-    label: string;
-    value: string;
-    onChange: (v: string) => void;
-}) => {
-    const valid = HEX_REGEX.test(value);
-    return (
-        <TextField
-            label={label}
-            value={value}
-            onChange={(e) => onChange(e.target.value)}
-            size="small"
-            fullWidth
-            error={!valid}
-            helperText={!valid ? 'Use a hex color like #2563EB' : ' '}
-            sx={fieldSx}
-            InputProps={{
-                startAdornment: (
-                    <InputAdornment position="start">
-                        <input
-                            type="color"
-                            value={valid && value.length === 7 ? value : '#000000'}
-                            onChange={(e) => onChange(e.target.value.toUpperCase())}
-                            style={{
-                                width: 28,
-                                height: 28,
-                                padding: 0,
-                                border: '1px solid #e0e0e0',
-                                borderRadius: 6,
-                                background: 'none',
-                                cursor: 'pointer',
-                            }}
-                        />
-                    </InputAdornment>
-                ),
-            }}
-        />
-    );
-};
+// Used only by the hidden "Theme colors" section further down; bring both back together.
+// const ColorField = ({
+//     label,
+//     value,
+//     onChange,
+// }: {
+//     label: string;
+//     value: string;
+//     onChange: (v: string) => void;
+// }) => {
+//     const valid = HEX_REGEX.test(value);
+//     return (
+//         <TextField
+//             label={label}
+//             value={value}
+//             onChange={(e) => onChange(e.target.value)}
+//             size="small"
+//             fullWidth
+//             error={!valid}
+//             helperText={!valid ? 'Use a hex color like #2563EB' : ' '}
+//             sx={fieldSx}
+//             InputProps={{
+//                 startAdornment: (
+//                     <InputAdornment position="start">
+//                         <input
+//                             type="color"
+//                             value={valid && value.length === 7 ? value : '#000000'}
+//                             onChange={(e) => onChange(e.target.value.toUpperCase())}
+//                             style={{
+//                                 width: 28,
+//                                 height: 28,
+//                                 padding: 0,
+//                                 border: '1px solid #e0e0e0',
+//                                 borderRadius: 6,
+//                                 background: 'none',
+//                                 cursor: 'pointer',
+//                             }}
+//                         />
+//                     </InputAdornment>
+//                 ),
+//             }}
+//         />
+//     );
+// };
 
 // Small square that shows the uploaded image (or a placeholder)
 const ImageBox = ({ url, size, fallback }: { url: string; size: number; fallback: string }) => (
@@ -198,7 +191,7 @@ const AdminBrandingPage = () => {
     });
 
     const saved = response?.data;
-    const defaults = response?.defaults || FALLBACK_DEFAULTS;
+    // const defaults = response?.defaults || FALLBACK_DEFAULTS;
     const fonts = useMemo(() => response?.allowedFonts || ['Inter'], [response]);
 
     // Fill the form whenever fresh data arrives

@@ -70,4 +70,12 @@ const StudentSchema: Schema = new Schema({
 StudentSchema.index({ organizationId: 1, enrollmentNumber: 1 }, { unique: true });
 StudentSchema.index({ organizationId: 1, phoneNumber: 1 }, { unique: true });
 
+// The hash must never reach a browser, whichever endpoint sends this document
+StudentSchema.set('toJSON', {
+  transform: (_doc, ret: any) => {
+    delete ret.password;
+    return ret;
+  }
+});
+
 export default mongoose.model<IStudent>('Student', StudentSchema);

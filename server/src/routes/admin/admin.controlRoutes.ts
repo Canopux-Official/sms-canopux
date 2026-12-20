@@ -4,22 +4,11 @@
 
 import express from 'express';
 import verifyAuth, { AuthRequest } from '../../middlewares/verifyAuth';
+import requireSuperAdmin from '../../middlewares/requireSuperAdmin';
 import Admin from '../../models/Admin';
 import bcrypt from 'bcryptjs';
 
 const router = express.Router();
-
-/**
- * SuperAdmin Middleware
- * Ensures that the requester is explicitly a 'superadmin'
- */
-const requireSuperAdmin = (req: AuthRequest, res: express.Response, next: express.NextFunction): void => {
-    if (!req.user || req.user.role !== 'superadmin') {
-        res.status(403).json({ success: false, message: 'Forbidden: SuperAdmin access required.' });
-        return;
-    }
-    next();
-};
 
 /**
  * @route   GET /admin/control/getAllAdmins
@@ -155,7 +144,8 @@ router.put('/updateAdmin/:id', verifyAuth, requireSuperAdmin, async (req: AuthRe
             admin.permissions = {
                 students: true, streams: true, targetExams: true,
                 subjects: true, session: true, upload: true,
-                notice: true, attendance: true, marks: true
+                notice: true, attendance: true, marks: true,
+                landingPage: true
             };
         }
 

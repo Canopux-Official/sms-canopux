@@ -46,8 +46,6 @@ async function run() {
             minStudents: 0,
             maxStudents: undefined, // unlimited — this is the pre-existing Canopux install, not a paying tenant
             monthlyPrice: 0,
-            isCustom: true,
-            isActive: true,
         });
         console.log('✅ Created Legacy plan:', legacyPlan._id);
     } else {

@@ -102,6 +102,7 @@
 
 import { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
+import Admin from '../models/Admin';
 import Student from '../models/Student';
 import Organization from '../models/Organization';
 
@@ -111,8 +112,47 @@ export interface AuthRequest extends Request {
     role: 'student' | 'admin' | 'superadmin';
     organizationId: string;
     currentClass?: string;
+    impersonatedByPlatformAdmin?: string;
   };
 }
+
+/**
+ * Checks that a token's institute and account may still use the app. A token only proves who
+ * someone was when it was issued, so this runs on every request and every token refresh.
+ * Returns null when access is fine.
+ */
+export const getAccessBlock = async (
+  user: NonNullable<AuthRequest["user"]>
+): Promise<{ status: number; message: string } | null> => {
+  const organization = user.organizationId
+    ? await Organization.findById(user.organizationId).select("status")
+    : null;
+
+  if (!organization) {
+    return { status: 401, message: "Session expired. This institute no longer exists." };
+  }
+
+  // Canopux support can still open a suspended institute through "login as"
+  if (organization.status === "suspended" && !user.impersonatedByPlatformAdmin) {
+    return { status: 403, message: "This institute's access has been suspended. Contact Canopux support." };
+  }
+
+  if (user.role === "student") {
+    const student = await Student.findById(user.id).select("isActive");
+    if (!student) {
+      return { status: 401, message: "Session expired. Please login again." };
+    }
+    if (student.isActive === false) {
+      return { status: 403, message: "Access Denied: Your account has been deactivated. Contact admin." };
+    }
+    return null;
+  }
+
+  const adminStillValid = await Admin.exists({
+    _id: user.id, role: user.role, organizationId: user.organizationId
+  });
+  return adminStillValid ? null : { status: 401, message: "Session expired. Please login again." };
+};
 
 const verifyAuth = async (
   req: AuthRequest,
@@ -165,38 +205,10 @@ const verifyAuth = async (
       return;
     }
 
-    // A token whose institute has been deleted by the platform admin is dead immediately,
-    // so nothing can recreate data (upserts, creates) under an organization that no longer exists.
-    const orgStillExists = decoded.organizationId
-      ? await Organization.exists({ _id: decoded.organizationId })
-      : null;
-    if (!orgStillExists) {
-      res.status(401).json({
-        success: false,
-        message: "Session expired. This institute no longer exists."
-      });
+    const block = await getAccessBlock(decoded);
+    if (block) {
+      res.status(block.status).json({ success: false, message: block.message });
       return;
-    }
-
-    if (decoded.role === "student") {
-      const student = await Student.findById(decoded.id).select("isActive");
-
-      if (!student) {
-        res.status(401).json({
-          success: false,
-          message: "Session expired. Please login again."
-        });
-        return;
-      }
-
-      if (student.isActive === false) {
-        res.status(403).json({
-          success: false,
-          message:
-            "Access Denied: Your account has been deactivated. Contact admin."
-        });
-        return;
-      }
     }
 
     req.user = decoded;

@@ -26,8 +26,6 @@ async function run() {
             minStudents: 0,
             maxStudents: 100,
             monthlyPrice: 0,
-            isCustom: false,
-            isActive: true,
         });
     }
 

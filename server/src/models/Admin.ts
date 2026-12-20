@@ -89,6 +89,7 @@ export interface IAdmin extends Document {
     notice: boolean;
     attendance: boolean;
     marks: boolean;
+    landingPage: boolean;
   };
 }
 
@@ -133,11 +134,20 @@ const AdminSchema: Schema = new Schema({
     upload: { type: Boolean, default: false },
     notice: { type: Boolean, default: false },
     attendance: { type: Boolean, default: false },
-    marks: { type: Boolean, default: false }
+    marks: { type: Boolean, default: false },
+    landingPage: { type: Boolean, default: false }
   }
 }, { timestamps: true });
 
 AdminSchema.index({ organizationId: 1, phoneNumber: 1 }, { unique: true });
 AdminSchema.index({ organizationId: 1, email: 1 }, { unique: true });
+
+// The hash must never reach a browser, whichever endpoint sends this document
+AdminSchema.set('toJSON', {
+  transform: (_doc, ret: any) => {
+    delete ret.password;
+    return ret;
+  }
+});
 
 export default mongoose.model<IAdmin>('Admin', AdminSchema);

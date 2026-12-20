@@ -155,8 +155,8 @@ const OrganizationSchema: Schema = new Schema({
     usage: {
         currentStudentCount: { type: Number, default: 0 },
         lastCalculatedAt: { type: Date },
-        // Comment: Denormalized counter, updated on student create/delete, so plan-limit checks
-        // don't need a countDocuments() aggregation on every request.
+        // Comment: Not kept up to date. Plan-limit checks and the platform console count active
+        // students directly (see utils/studentLimit.ts).
     },
 
     primaryContact: {

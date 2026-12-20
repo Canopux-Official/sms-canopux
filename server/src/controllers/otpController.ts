@@ -101,7 +101,9 @@ export const sendOtp = async (
     if (!userId || !onModel) throw new Error("User ID and Model type are required");
 
     const existingOtp = await Otp.findOne({ email, organizationId });
-    if (existingOtp) {
+    // Family members can share an email. Only resend when the pending code belongs to this same
+    // account; otherwise fall through and replace it.
+    if (existingOtp && String(existingOtp.userId) === String(userId)) {
       const resendResult = await resendOtp(email, organizationId as any);
       if (!resendResult.success) {
         return resendResult;
@@ -148,7 +150,17 @@ export const sendOtp = async (
 };
 
 
-export const verifyOtp = async (email: string, otp: string, organizationId: string) => {
+export const verifyOtp = async (
+  email: string,
+  otp: string,
+  organizationId: string
+): Promise<{
+  success: boolean;
+  message: string;
+  remainingAttempts?: number;
+  userId?: mongoose.Types.ObjectId;
+  onModel?: "student" | "admin";
+}> => {
   try {
     if (!email || !otp) {
       return { success: false, message: "Email and OTP required" };
@@ -187,7 +199,7 @@ export const verifyOtp = async (email: string, otp: string, organizationId: stri
 
     await Otp.deleteOne({ email, organizationId });
 
-    return { success: true, message: "OTP verified successfully" };
+    return { success: true, message: "OTP verified successfully", userId: otpDoc.userId, onModel: otpDoc.onModel };
 
   } catch (error) {
     return handleControllerError(error, "verify OTP");

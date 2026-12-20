@@ -18,20 +18,12 @@ import AssessmentIcon from '@mui/icons-material/Assessment';
 
 import { RootContainer, StyledDrawer, StyledAppBar, MainContent, LogoSection } from './StudentLayout.styles';
 import LogoImg from '../../assets/sms-logo.png';
-import { getStudentProfile, logoutUser, validateToken, type OrganizationInfo } from '../../api/apiFunctions';
+import { logoutUser, validateToken, type OrganizationInfo } from '../../api/apiFunctions';
 import { useOrgBranding } from '../../hooks/useOrgBranding';
-
-interface StudentData {
-  name?: string;
-  targetExams?: { name?: string }[];
-  currentClass?: string;
-  stream?: { name?: string };
-}
 
 const StudentLayout: React.FC = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [logoutOpen, setLogoutOpen] = useState(false);
-  const [student, setStudent] = useState<StudentData | null>(null);
   const [org, setOrg] = useState<OrganizationInfo | null>(null);
   const [logoFailed, setLogoFailed] = useState(false);
   const navigate = useNavigate();
@@ -60,29 +52,6 @@ const StudentLayout: React.FC = () => {
   }, []);
 
   useOrgBranding(org?.name, org?.logoUrl, 'Student Portal');
-
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const [profileRes] = await Promise.all([
-          getStudentProfile()
-        ]);
-
-        if (profileRes.success && profileRes.data) {
-          // Backend returns the student document directly (not wrapped in { student })
-          setStudent(profileRes.data as StudentData);
-        }
-      } catch (error) {
-        console.error("Error loading dashboard data", error);
-      }
-    };
-
-    fetchData();
-  }, []);
-
-  // console.log(student)
-
-  const studentName = student?.name || "Student";
 
   const drawerContent = (
     <>

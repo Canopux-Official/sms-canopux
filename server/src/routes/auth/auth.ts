@@ -6,8 +6,8 @@ import Session from '../../models/Session'; // Session tracking
 
 // Added resendOtp to imports
 import { sendOtp, verifyOtp, resendOtp } from '../../controllers/otpController';
-import { changePassword, getAllStudentProfiles } from '../../controllers/studentController';
-import verifyAuth, { AuthRequest } from '../../middlewares/verifyAuth';
+import { changePassword } from '../../controllers/studentController';
+import verifyAuth, { AuthRequest, getAccessBlock } from '../../middlewares/verifyAuth';
 import bcrypt from 'bcryptjs';
 import resolveTenant, { TenantRequest } from '../../middlewares/resolveTenant';
 import Organization from '../../models/Organization';
@@ -67,7 +67,6 @@ router.post('/getLoggedInUser', resolveTenant, async (req: TenantRequest, res): 
             });
         }
         const isMatch = await bcrypt.compare(password, student.password);
-        console.log(isMatch);
         if (!isMatch) {
             return res.status(401).json({ success: false, message: 'Invalid password' });
         }
@@ -155,22 +154,18 @@ router.post('/resendOtp', resolveTenant, async (req: TenantRequest, res): Promis
 });
 
 router.post('/verifyOtp', resolveTenant, async (req: TenantRequest, res): Promise<any> => {
-    const { email, otp, enrollmentNumber } = req.body;
+    const { email, otp } = req.body;
     try {
         const result = await verifyOtp(email, otp, req.organizationId as string);
 
         if (result.success) {
-            let user: any = await Admin.findOne({ email, organizationId: req.organizationId });
-            let userRole = "student";
-
-            if (user) {
-                userRole = user.role;
-            } else {
-                user = await Student.findOne({
-                    enrollmentNumber: enrollmentNumber,
-                    organizationId: req.organizationId
-                });
-            }
+            // Log in the account whose password was checked when the OTP was issued. Never pick the
+            // account from the request body: that would let one user sign in as another.
+            const account = { _id: result.userId, organizationId: req.organizationId };
+            const user: any = result.onModel === 'admin'
+                ? await Admin.findOne(account)
+                : await Student.findOne(account);
+            const userRole = result.onModel === 'admin' ? user?.role : "student";
 
             if (!user) {
                 return res.status(404).json({ success: false, message: 'User not found' });
@@ -277,7 +272,6 @@ router.get('/verifyToken', verifyAuth, async (req: AuthRequest, res): Promise<an
 });
 
 router.post('/changePassword', verifyAuth, changePassword);
-router.get('/getAllStudentProfiles', resolveTenant, getAllStudentProfiles);
 
 // --- Token Management ---
 
@@ -294,6 +288,12 @@ router.post('/refresh', async (req, res) => {
         const session = await Session.findOne({ refreshToken });
         if (!session) {
             return res.status(403).json({ success: false, message: 'Session expired or invalidated' });
+        }
+
+        // Suspended institutes and removed, demoted or deactivated users must not get new tokens
+        const block = await getAccessBlock(decoded);
+        if (block) {
+            return res.status(403).json({ success: false, message: block.message });
         }
 
         const payload = { id: decoded.id, role: decoded.role, organizationId: decoded.organizationId, currentClass: decoded.currentClass };

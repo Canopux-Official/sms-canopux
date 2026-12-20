@@ -199,10 +199,17 @@ export const checkUsernameAvailability = async (req: Request, res: Response) => 
 // ---------------------------------------------------------------------------
 export const getAllOrganizations = async (_req: Request, res: Response) => {
   try {
-    const organizations = await Organization.find({})
-      .populate('planId', 'name maxStudents')
-      .sort({ createdAt: -1 })
-      .lean();
+    const [organizations, counts] = await Promise.all([
+      Organization.find({})
+        .populate('planId', 'name maxStudents')
+        .sort({ createdAt: -1 })
+        .lean(),
+      Student.aggregate([
+        { $match: { isActive: true } },
+        { $group: { _id: '$organizationId', count: { $sum: 1 } } }
+      ])
+    ]);
+    const activeStudents = new Map<string, number>(counts.map((c: any) => [String(c._id), c.count]));
 
     const data = organizations.map((org: any) => ({
       id: org._id,
@@ -218,7 +225,7 @@ export const getAllOrganizations = async (_req: Request, res: Response) => {
             maxStudents: org.planId.maxStudents ?? null
           }
         : null,
-      usage: { currentStudentCount: org.usage?.currentStudentCount ?? 0 },
+      usage: { currentStudentCount: activeStudents.get(String(org._id)) ?? 0 },
       createdAt: org.createdAt
     }));
 
@@ -336,7 +343,8 @@ export const createOrganization = async (req: Request, res: Response) => {
         upload: true,
         notice: true,
         attendance: true,
-        marks: true
+        marks: true,
+        landingPage: true
       }
     });
 
@@ -501,9 +509,10 @@ export const getOrganizationDetail = async (req: Request, res: Response) => {
         const organization: any = await Organization.findById(id).populate('planId').lean();
         if (!organization) return res.status(404).json({ success: false, message: 'Organization not found' });
 
-        const [billing, adminCount, superAdmin] = await Promise.all([
+        const [billing, adminCount, activeStudentCount, superAdmin] = await Promise.all([
             getOrganizationBillingSnapshot(organization._id),
             Admin.countDocuments({ organizationId: organization._id }),
+            Student.countDocuments({ organizationId: organization._id, isActive: true }),
             Admin.findOne({ organizationId: organization._id, role: 'superadmin' })
                 .sort({ createdAt: 1 })
                 .select('name email phoneNumber'),
@@ -520,7 +529,7 @@ export const getOrganizationDetail = async (req: Request, res: Response) => {
                 status: normalizeStatus(organization.status),
                 subscriptionStatus: organization.subscriptionStatus === 'trialing' ? 'active' : organization.subscriptionStatus,
                 plan: organization.planId ? serializePlan(organization.planId) : null,
-                usage: { currentStudentCount: organization.usage?.currentStudentCount ?? 0 },
+                usage: { currentStudentCount: activeStudentCount },
                 primaryContact: organization.primaryContact || null,
                 billingContact: organization.billingContact || null,
                 address: organization.address || null,

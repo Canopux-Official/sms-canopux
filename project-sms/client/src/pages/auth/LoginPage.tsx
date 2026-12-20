@@ -23,7 +23,7 @@ import { useNavigate } from 'react-router-dom';
 import JIS from '../../assets/sms-logo.png';
 
 // Import functions from your API file
-import { getLoggedInUser, verifyOtp, resendOtp, validateToken, type OrganizationInfo, getLandingPage } from '../../api/apiFunctions';
+import { getLoggedInUser, verifyOtp, resendOtp, validateToken, getLandingPage } from '../../api/apiFunctions';
 import SEO from '../../components/SEO';
 import { getOrgSlug } from '../../utils/tenant';
 import { useOrgBranding } from '../../hooks/useOrgBranding';

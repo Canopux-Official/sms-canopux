@@ -6,7 +6,6 @@ import Stream from "../models/Stream";       // Imported
 import TargetExam from "../models/TargetExam"; // Imported
 import Counter from "../models/Counter"; // Imported
 import bcrypt from 'bcryptjs';
-import { TenantRequest } from '../middlewares/resolveTenant';
 
 
 // Helper to hash passwords
@@ -40,6 +39,7 @@ const getTargetExamIds = async (examNames: string | string[], organizationId?: s
 };
 
 import Organization from '../models/Organization';
+import { getFreeStudentPlaces, STUDENT_LIMIT_MESSAGE } from '../utils/studentLimit';
 
 const getNextEnrollmentNumber = async (organizationId: string) => {
     // 1. Fetch organization to get the slug for the prefix
@@ -162,6 +162,7 @@ export const addStudent = async (req: AuthRequest, res: Response) => {
 
         const addedStudents = [];
         const failedStudents = [];
+        let freePlaces = await getFreeStudentPlaces(organizationId as string);
 
         for (const student of students) {
             const { name, phoneNumber, dob, email } = student;
@@ -237,6 +238,8 @@ export const addStudent = async (req: AuthRequest, res: Response) => {
                     phoneNumber,
                     reason: "Duplicate: Name, Phone, Class & DOB match an existing student."
                 });
+            } else if (freePlaces <= 0) {
+                failedStudents.push({ name, phoneNumber, reason: STUDENT_LIMIT_MESSAGE });
             } else {
                 try {
                     const newStudent = await Student.create({
@@ -262,6 +265,7 @@ export const addStudent = async (req: AuthRequest, res: Response) => {
                     });
 
                     addedStudents.push(newStudent);
+                    freePlaces--;
                 } catch (createError: any) {
                     failedStudents.push({
                         name,
@@ -340,6 +344,14 @@ export const updateStudent = async (req: AuthRequest, res: Response) => {
             delete updates.password;
         }
 
+        // A student can never be moved to another institute through this endpoint
+        delete updates.organizationId;
+
+        if (updates.isActive && await Student.exists({ _id: id, organizationId, isActive: false })
+            && await getFreeStudentPlaces(organizationId as string) <= 0) {
+            return res.status(409).json({ success: false, message: STUDENT_LIMIT_MESSAGE });
+        }
+
         const updatedStudent = await Student.findOneAndUpdate({ _id: id, organizationId }, updates, { new: true })
             .populate('enrolledSubjects', 'name')
             .populate('stream', 'name')
@@ -362,6 +374,10 @@ export const toggleStudentStatus = async (req: AuthRequest, res: Response) => {
         if (!student) return res.status(404).json({ message: "Student not found" });
 
         // Toggle Status
+        if (!student.isActive && await getFreeStudentPlaces(String(student.organizationId)) <= 0) {
+            return res.status(409).json({ success: false, message: STUDENT_LIMIT_MESSAGE });
+        }
+
         student.isActive = !student.isActive;
         await student.save();
 
@@ -384,6 +400,7 @@ export const bulkAddStudents = async (req: AuthRequest, res: Response) => {
 
         const addedStudents: any = [];
         const failedStudents = [];
+        let freePlaces = await getFreeStudentPlaces(organizationId as string);
 
         for (const s of students) {
             try {
@@ -468,6 +485,9 @@ export const bulkAddStudents = async (req: AuthRequest, res: Response) => {
                 if (existingStudent) {
                     throw new Error("Duplicate: Name, Phone, Class & DOB match an existing student.");
                 }
+                if (freePlaces <= 0) {
+                    throw new Error(STUDENT_LIMIT_MESSAGE);
+                }
 
                 // --- 7. Database Creation ---
                 const newStudent = await Student.create({
@@ -492,6 +512,7 @@ export const bulkAddStudents = async (req: AuthRequest, res: Response) => {
                 });
 
                 addedStudents.push(newStudent);
+                freePlaces--;
 
             } catch (err: any) {
                 let reason = err.message;
@@ -634,9 +655,9 @@ export const getActiveStudentCount = async (organizationId: string) => {
     }
 };
 
-export const getAllStudentProfiles = async (req: TenantRequest, res: Response) => {
+export const getAllStudentProfiles = async (req: AuthRequest, res: Response) => {
     try {
-        const students = await Student.find({ isActive: true, organizationId: req.organizationId })
+        const students = await Student.find({ isActive: true, organizationId: req.user?.organizationId })
             .select('enrollmentNumber profilePhoto -_id')
             .lean();
 

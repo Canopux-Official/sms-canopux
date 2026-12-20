@@ -4,7 +4,8 @@ import verifyAuth from '../../middlewares/verifyAuth';
 import { requirePermission } from '../../middlewares/requirePermission';
 const router = express.Router();
 
-router.get('/all', verifyAuth, requirePermission('targetExams'), getAllExams);
+// Other admin pages also need this list for their filters and forms, so their permissions can read it too
+router.get('/all', verifyAuth, requirePermission(['targetExams', 'session', 'upload', 'notice', 'marks']), getAllExams);
 router.post('/add', verifyAuth, requirePermission('targetExams'), addExam);
 router.put('/update/:id', verifyAuth, requirePermission('targetExams'), updateExam);
 router.delete('/delete/:id', verifyAuth, requirePermission('targetExams'), deleteExam);

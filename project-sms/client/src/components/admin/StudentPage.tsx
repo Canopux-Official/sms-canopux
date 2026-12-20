@@ -54,6 +54,11 @@ import { getCurrentAcademicSession } from '../../utils/session';
 
 // --- Interfaces ---
 
+interface StudentImportResult {
+  addedCount?: number;
+  failedStudents?: { name: string; reason: string }[];
+}
+
 interface INamedEntity {
   _id: string;
   name: string;
@@ -252,7 +257,11 @@ const StudentsPage: React.FC = () => {
   const addStudentMutation = useMutation({
     mutationFn: (payload: IStudentFormData) => addStudent(payload),
     onSuccess: (res) => {
-      if (res.success) {
+      // The server answers 200 even when it rejects the student, and says why in failedStudents
+      const failed = (res.data as StudentImportResult | undefined)?.failedStudents?.[0];
+      if (res.success && failed) {
+        alert("Student not added: " + failed.reason);
+      } else if (res.success) {
         setOpenDialog(false);
         queryClient.invalidateQueries({ queryKey: ['students'] });
       } else {
@@ -376,8 +385,13 @@ const StudentsPage: React.FC = () => {
     mutationFn: (data: Record<string, unknown>[]) => bulkImportStudents(data),
     onSuccess: (response) => {
       if (response.success) {
-        const msg = (response.data as { message?: string })?.message || "Import Successful";
-        alert(msg);
+        const { addedCount = 0, failedStudents = [] } = (response.data ?? {}) as StudentImportResult;
+        const shown = failedStudents.slice(0, 10).map((f) => `• ${f.name}: ${f.reason}`);
+        if (failedStudents.length > shown.length) shown.push(`...and ${failedStudents.length - shown.length} more`);
+        alert([
+          `${addedCount} added, ${failedStudents.length} not added.`,
+          ...shown
+        ].join('\n'));
         handleCloseImport();
         queryClient.invalidateQueries({ queryKey: ['students'] });
       } else {
