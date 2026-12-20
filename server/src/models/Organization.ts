@@ -80,7 +80,7 @@ const OrganizationSchema: Schema = new Schema({
         unique: true,
         lowercase: true,
         trim: true,
-        // Comment: Drives {slug}.sms.canopux.org. Checked against a reserved-words list at creation.
+        // Comment: Drives {slug}.vidyorbit.canopux.org. Checked against a reserved-words list at creation.
     },
     username: {
         type: String,

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Lock, Pause, Play } from 'lucide-react';
 import {
   canAutoplay,
@@ -25,6 +25,8 @@ interface DemoPlayerProps {
   onEnded?: () => void;
   sizes?: string;
 }
+
+const neverChanges = () => () => {};
 
 const preloaded = new Set<string>();
 const preload = (video: DemoVideo) => {
@@ -75,7 +77,9 @@ export function DemoPlayer({
     };
   }, []);
 
-  const allowed = choice ? choice === 'play' : canAutoplay();
+  // Decided after the first render, because the page is pre-built without a browser.
+  const autoplay = useSyncExternalStore(neverChanges, canAutoplay, () => false);
+  const allowed = choice ? choice === 'play' : autoplay;
 
   // Nothing is downloaded until the player is close to the viewport and meant to play.
   if (!src && near && active && allowed) setSrc(videoSrc(video));

@@ -12,7 +12,7 @@ import theme from '../../components/landing_new/theme/theme';
 import { getLandingPage } from '../../api/apiFunctions';
 import SEO from '../../components/SEO';
 import Gallery from '../../components/landing_new/Gallery';
-import { useOrgBranding } from '../../hooks/useOrgBranding';
+import { landingSeo } from '../../seo/instituteSeo';
 
 interface FooterData {
   brandDescription?: string;
@@ -70,10 +70,6 @@ const LandingPage = () => {
     fetchLandingData();
   }, []);
 
-  console.log(org)
-
-  useOrgBranding(org?.name, org?.branding?.faviconUrl);
-
   if (loading) {
     return (
       <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh', bgcolor: '#fafaf8' }}>
@@ -82,23 +78,28 @@ const LandingPage = () => {
     );
   }
 
+  if (!org) {
+    return (
+      <Box sx={{ display: 'grid', placeContent: 'center', minHeight: '100vh', p: 3, textAlign: 'center', fontFamily: 'sans-serif' }}>
+        <h1 style={{ fontSize: '1.5rem' }}>This page could not be opened</h1>
+        <p>Check the web address, or try again in a moment.</p>
+      </Box>
+    );
+  }
+
   return (
     <ThemeProvider theme={theme}>
       <CssBaseline />
-      <SEO
-        title={[data?.hero?.heading, org?.name].filter(Boolean).join(' | ') || 'Coaching Institute'}
-        description={data?.hero?.subheading || "Join our Coaching Center for a premier educational experience. Explore our courses, faculty, and success stories to achieve academic excellence."}
-        keywords="Coaching Center, Education, Courses, Faculty, Academic Excellence"
-      />
+      <SEO seo={landingSeo(org, data)} />
       {/* Inject premium fonts */}
       <style>{`@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,600;0,700;0,800;1,400;1,700&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&display=swap');`}</style>
-      <Header orgName={org?.name} logoUrl={org?.branding?.logoUrl} />
-      <Hero data={data?.hero} />
-      <Results data={data?.results} />
-      <Courses data={data?.courses} />
-      <Faculty data={data?.faculty} stats={data?.facultyStats} />
-      <FAQ data={data?.faqs} />
-      <Gallery data={data?.gallery} />
+      <Header orgName={org.name} logoUrl={org?.branding?.logoUrl} />
+      <Hero data={data?.hero} orgName={org.name} />
+      {Boolean(data?.results?.length) && <Results data={data?.results} />}
+      {Boolean(data?.courses?.length) && <Courses data={data?.courses} />}
+      {Boolean(data?.faculty?.length) && <Faculty data={data?.faculty} stats={data?.facultyStats} />}
+      {Boolean(data?.faqs?.length) && <FAQ data={data?.faqs} />}
+      {Boolean(data?.gallery?.length) && <Gallery data={data?.gallery} />}
       <Footer data={data?.footer} orgName={org?.name} logoUrl={org?.branding?.logoUrl} />
     </ThemeProvider>
   );

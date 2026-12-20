@@ -18,6 +18,7 @@ import {
   deleteOrganization, downloadInvoicePdf, getOrganizationDetail, getOrganizationInvoices, loginAsOrganizationAdmin, updateOrganizationStatus,
   buildInstituteImpersonationUrl,
   type AssignPlanResult, type InvoiceSummary, type OrganizationBilling, type OrganizationDetail as OrgDetailType,
+  INSTITUTE_DOMAIN,
 } from '../api/platformApiFunctions';
 import { usePlatformAuth } from '../context/PlatformAuthContext';
 import AppShell from '../components/AppShell';
@@ -186,7 +187,7 @@ export default function OrganizationDetail() {
   return (
     <AppShell
       title={organization.name}
-      subtitle={`${organization.slug}.sms.canopux.org`}
+      subtitle={`${organization.slug}.${INSTITUTE_DOMAIN}`}
       actions={
         <>
           <Button startIcon={<ArrowBackIcon />} onClick={() => navigate('/organizations')}>Back</Button>

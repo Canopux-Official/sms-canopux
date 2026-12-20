@@ -63,14 +63,14 @@ export default function Footer({ data, orgName, logoUrl }: FooterProps) {
   const logoSrc = logoUrl || LogoCircular;
 
   const d = {
-    brandDescription: data?.brandDescription || 'Transforming academic aspirations into achievements through excellence and dedication.',
-    ctaHeading: data?.ctaHeading || 'Ready to Transform Your Future?',
-    ctaSubtext: data?.ctaSubtext || `Join thousands of successful students who have achieved their dreams with ${displayName}.`,
+    brandDescription: data?.brandDescription || `The official website of ${displayName}.`,
+    ctaHeading: data?.ctaHeading || `Study at ${displayName}`,
+    ctaSubtext: data?.ctaSubtext || 'Call, write or visit us to ask about courses and admission.',
     ctaButtonPrimary: data?.ctaButtonPrimary || 'Enroll Now',
     ctaButtonSecondary: data?.ctaButtonSecondary || 'Schedule a Demo',
-    phones: (data?.phones && data.phones.length > 0) ? data.phones : ['+91 9876 543 210', '+91 8765 432 109'],
-    email: data?.email || 'contact@elite.com',
-    address: data?.address || '123 Ave, City — 110001',
+    phones: (data?.phones ?? []).filter(Boolean),
+    email: data?.email || '',
+    address: data?.address || '',
     copyrightText: data?.copyrightText || `© ${new Date().getFullYear()} ${displayName}. All rights reserved.`,
     socialLinks: {
       facebook: data?.socialLinks?.facebook || '#',
@@ -85,7 +85,8 @@ export default function Footer({ data, orgName, logoUrl }: FooterProps) {
     { icon: <InstagramIcon fontSize="small" />, href: d.socialLinks.instagram || '#' },
     { icon: <LinkedInIcon fontSize="small" />, href: d.socialLinks.linkedin || '#' },
     { icon: <TwitterIcon fontSize="small" />, href: d.socialLinks.twitter || '#' },
-  ];
+  ].filter((s) => s.href !== '#');
+  const hasContact = d.phones.length > 0 || d.email || d.address;
 
   return (
     <Box id="footer" component="footer">
@@ -116,7 +117,7 @@ export default function Footer({ data, orgName, logoUrl }: FooterProps) {
             {d.ctaSubtext}
           </Typography>
           <Box sx={{ display: 'flex', gap: 2, justifyContent: 'center', flexWrap: 'wrap' }}>
-            <Button
+            {hasContact && <Button
               variant="contained"
               size="large"
               onClick={() => setContactOpen(true)}
@@ -134,7 +135,7 @@ export default function Footer({ data, orgName, logoUrl }: FooterProps) {
               }}
             >
               Contact Us to Enroll
-            </Button>
+            </Button>}
           </Box>
 
           {/* Contact Dialog */}

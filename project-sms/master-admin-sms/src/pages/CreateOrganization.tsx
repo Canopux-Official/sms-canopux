@@ -9,6 +9,7 @@ import {
   checkSlugAvailability,
   checkUsernameAvailability,
   createOrganization,
+  INSTITUTE_DOMAIN,
 } from '../api/platformApiFunctions';
 import { USERNAME_REGEX, sanitizeUsername } from '../utils/username';
 import { usePlatformAuth } from '../context/PlatformAuthContext';
@@ -164,7 +165,7 @@ export default function CreateOrganization() {
             <CheckCircleIcon color="success" sx={{ fontSize: 56, mb: 2 }} />
             <Typography variant="h5" fontWeight={700} gutterBottom>Organization created</Typography>
             <Typography variant="body1" sx={{ mb: 1 }}>
-              <strong>{success.slug}.sms.canopux.org</strong> is ready to go.
+              <strong>{success.slug}.{INSTITUTE_DOMAIN}</strong> is ready to go.
             </Typography>
             <Typography variant="body1" sx={{ mb: 1 }}>
               Mobile app username: <strong>{success.username}</strong>
@@ -190,7 +191,7 @@ export default function CreateOrganization() {
   const slugHelperText = (() => {
     switch (slugStatus) {
       case 'checking': return 'Checking availability…';
-      case 'available': return `${slug}.sms.canopux.org is available`;
+      case 'available': return `${slug}.${INSTITUTE_DOMAIN} is available`;
       case 'taken': return 'This slug is already taken';
       case 'invalid': return 'Slug must be at least 3 characters (letters, numbers, hyphens)';
       default: return "This becomes the institute's subdomain";

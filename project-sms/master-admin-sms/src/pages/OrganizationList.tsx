@@ -11,7 +11,7 @@ import DomainIcon from '@mui/icons-material/Domain';
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
 import DeleteForeverIcon from '@mui/icons-material/DeleteForever';
 import BlockIcon from '@mui/icons-material/Block';
-import { deleteOrganization, getOrganizations, updateOrganizationStatus, type OrganizationSummary } from '../api/platformApiFunctions';
+import { INSTITUTE_DOMAIN, deleteOrganization, getOrganizations, updateOrganizationStatus, type OrganizationSummary } from '../api/platformApiFunctions';
 import { usePlatformAuth } from '../context/PlatformAuthContext';
 import AppShell from '../components/AppShell';
 import StatCard from '../components/StatCard';
@@ -186,7 +186,7 @@ export default function OrganizationList() {
                           <Typography fontWeight={600}>{org.name}</Typography>
                         </TableCell>
                         <TableCell>
-                          <Chip size="small" variant="outlined" label={`${org.slug}.sms.canopux.org`} sx={{ fontFamily: 'monospace', fontSize: 12 }} />
+                          <Chip size="small" variant="outlined" label={`${org.slug}.${INSTITUTE_DOMAIN}`} sx={{ fontFamily: 'monospace', fontSize: 12 }} />
                         </TableCell>
                         <TableCell>{org.plan?.name ?? '—'}</TableCell>
                         <TableCell><OrgStatusBadge status={org.status} /></TableCell>

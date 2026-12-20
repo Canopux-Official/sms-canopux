@@ -36,7 +36,10 @@ import { getOrganizationBillingSnapshot, serializePlan } from '../../services/bi
 // order between the two tracks. If/when server/src/utils/reservedSlugs.ts lands, this local
 // copy can be deleted and replaced with:
 //   import { RESERVED_SLUGS } from '../../utils/reservedSlugs';
-const RESERVED_SLUGS = ['admin', 'www', 'api', 'sms', 'app', 'mail', 'ftp', 'staging'];
+/** Institutes live at <slug>.INSTITUTE_DOMAIN. The client and master admin have their own copy. */
+const INSTITUTE_DOMAIN = 'vidyorbit.canopux.org';
+
+const RESERVED_SLUGS = ['admin', 'www', 'api', 'sms', 'app', 'mail', 'ftp', 'staging', 'vidyorbit', 'canopux', 'platform', 'cdn', 'help', 'support', 'status', 'blog', 'docs', 'demo', 'test', 'dev'];
 
 // ---------------------------------------------------------------------------
 // Slug helpers
@@ -89,7 +92,7 @@ const buildCredentialsEmailHtml = (
   phoneNumber: string,
   tempPassword: string
 ): string => {
-  const loginUrl = `https://${slug}.sms.canopux.org`;
+  const loginUrl = `https://${slug}.${INSTITUTE_DOMAIN}`;
   return `
     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #e0e0e0; border-radius: 8px; overflow: hidden; background-color: #ffffff;">
       <div style="background-color: #2E7D32; padding: 30px 20px; text-align: center;">

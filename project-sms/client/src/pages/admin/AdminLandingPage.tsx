@@ -44,6 +44,7 @@ import { uploadImageToCloudinary } from '../../components/landing_new/service/cl
 import Gallery from '../../components/landing_new/Gallery';
 import CollectionsIcon from '@mui/icons-material/Collections'
 import BrowseImageModal from './BrowseImageModal';
+import { hasOwnContent, landingSeo, type SeoOrg } from '../../seo/instituteSeo';
 
 
 
@@ -143,6 +144,7 @@ interface GalleryImage {
 }
 
 interface LandingData {
+    seo?: { title?: string; description?: string };
     hero: Hero;
     courses: Course[];
     faculty: FacultyMember[];
@@ -173,6 +175,7 @@ const AdminLandingPage: React.FC = () => {
     const [success, setSuccess] = useState(false);
     const [activeTab, setActiveTab] = useState(0);
     const [landingData, setLandingData] = useState<LandingData | null>(null);
+    const [org, setOrg] = useState<SeoOrg | null>(null);
 
     const [browseModal, setBrowseModal] = useState<{ open: boolean; targetIndex: number } | null>(null)
 
@@ -255,7 +258,8 @@ const AdminLandingPage: React.FC = () => {
         try {
             const res = await getLandingPage();
             if (res.success) {
-                const payload = res.data as { data: LandingData };
+                const payload = res.data as { data: LandingData; organization?: SeoOrg | null };
+                setOrg(payload.organization ?? null);
                 const data = payload.data as LandingData;
                 if (data) {
                     setLandingData(data);
@@ -273,7 +277,7 @@ const AdminLandingPage: React.FC = () => {
                             phones: [],
                             email: '',
                             address: '',
-                            copyrightText: '© 2025 Example Coaching Center. All rights reserved.',
+                            copyrightText: '',
                             socialLinks: { facebook: '', instagram: '', linkedin: '', twitter: '' }
                         }
                     });
@@ -514,6 +518,7 @@ const AdminLandingPage: React.FC = () => {
                             <Tab label="FAQs" />
                             <Tab label="Gallery" />   {/* ✅ add this */}
                             <Tab label="Footer & Social" />
+                            <Tab label="Google Search" />
 
                         </Tabs>
 
@@ -1554,7 +1559,7 @@ const AdminLandingPage: React.FC = () => {
                                                 fullWidth
                                                 multiline
                                                 rows={3}
-                                                helperText='Shown at the bottom of the footer. e.g. "© 2025 example coaching..."'
+                                                helperText='Shown at the bottom of the footer. Leave empty to use the year and your institute name.'
                                                 value={landingData?.footer?.copyrightText || ''}
                                                 onChange={(e) => handleNestedChange('footer.copyrightText', e.target.value)}
                                             />
@@ -1567,6 +1572,48 @@ const AdminLandingPage: React.FC = () => {
 
 
 
+
+                        {/* Tab 7: Google Search */}
+                        {activeTab === 7 && org && (() => {
+                            const listing = landingSeo(org, landingData);
+                            const automatic = landingSeo(org, landingData && { ...landingData, seo: undefined });
+                            return (
+                                <Card variant="outlined" sx={{ borderRadius: '12px' }}>
+                                    <CardContent sx={{ p: 3 }}>
+                                        <Typography variant="h6" fontWeight={700} gutterBottom>How you appear on Google</Typography>
+                                        <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
+                                            These are written for you from your name, courses and contact details. Change them only if you want different words.
+                                        </Typography>
+                                        <Box sx={{ p: 2, mb: 3, border: '1px solid #e0e0e0', borderRadius: 2, overflowWrap: 'anywhere' }}>
+                                            <Typography variant="caption" color="text.secondary">{listing.url}</Typography>
+                                            <Typography sx={{ color: '#1a0dab', fontSize: '1.2rem', lineHeight: 1.3 }}>{listing.title}</Typography>
+                                            <Typography variant="body2" color="text.secondary">{listing.description}</Typography>
+                                        </Box>
+                                        {!hasOwnContent(landingData) && (
+                                            <Alert severity="info" sx={{ mb: 3 }}>Add a heading, course or teacher first. Empty pages are kept out of Google.</Alert>
+                                        )}
+                                        <Stack spacing={3}>
+                                            <TextField
+                                                label="Title" fullWidth
+                                                placeholder={automatic.title}
+                                                slotProps={{ htmlInput: { maxLength: 70 }, inputLabel: { shrink: true } }}
+                                                helperText="Up to 70 letters. Include your institute name and city."
+                                                value={landingData?.seo?.title || ''}
+                                                onChange={(e) => handleNestedChange('seo.title', e.target.value)}
+                                            />
+                                            <TextField
+                                                label="Description" fullWidth multiline rows={3}
+                                                placeholder={automatic.description}
+                                                slotProps={{ htmlInput: { maxLength: 160 }, inputLabel: { shrink: true } }}
+                                                helperText="Up to 160 letters. Say what you teach and where."
+                                                value={landingData?.seo?.description || ''}
+                                                onChange={(e) => handleNestedChange('seo.description', e.target.value)}
+                                            />
+                                        </Stack>
+                                    </CardContent>
+                                </Card>
+                            );
+                        })()}
 
                         {/* Publish Confirmation Dialog */}
                         <Dialog
@@ -1654,16 +1701,16 @@ const AdminLandingPage: React.FC = () => {
                             <CssBaseline />
                             {/* Disabled pointer events on header to prevent navigation away in preview */}
                             <Box sx={{ pointerEvents: 'none', position: 'relative', zIndex: 1000 }}>
-                                <Header />
+                                <Header orgName={org?.name} logoUrl={org?.branding?.logoUrl} />
                             </Box>
 
-                            <Hero data={landingData?.hero} />
+                            <Hero data={landingData?.hero} orgName={org?.name} />
                             <Results data={landingData?.results} />
                             <Courses data={landingData?.courses} />
                             <Faculty data={landingData?.faculty} />
                             <FAQ data={landingData?.faqs} />
                             <Gallery data={landingData?.gallery} />
-                            <Footer data={landingData?.footer} />
+                            <Footer data={landingData?.footer} orgName={org?.name} logoUrl={org?.branding?.logoUrl} />
                         </ThemeProvider>
                     </Box>
                 </Box>

@@ -1,39 +1,17 @@
-import { Helmet } from 'react-helmet-async';
+import { useEffect } from 'react';
+import { renderHead, type Seo } from '../seo/instituteSeo';
 
-interface SEOProps {
-  title: string;
-  description: string;
-  keywords?: string;
-  url?: string;
-  image?: string;
-}
-
-const SEO: React.FC<SEOProps> = ({ title, description, keywords, url, image }) => {
-  const siteUrl = url || window.location.origin;
-
-  return (
-    <Helmet>
-      {/* Primary Meta Tags */}
-      <title>{title}</title>
-      <meta name="title" content={title} />
-      <meta name="description" content={description} />
-      {keywords && <meta name="keywords" content={keywords} />}
-
-      {/* Open Graph / Facebook */}
-      <meta property="og:type" content="website" />
-      <meta property="og:url" content={siteUrl} />
-      <meta property="og:title" content={title} />
-      <meta property="og:description" content={description} />
-      {image && <meta property="og:image" content={image} />}
-
-      {/* Twitter */}
-      <meta property="twitter:card" content="summary_large_image" />
-      <meta property="twitter:url" content={siteUrl} />
-      <meta property="twitter:title" content={title} />
-      <meta property="twitter:description" content={description} />
-      {image && <meta property="twitter:image" content={image} />}
-    </Helmet>
-  );
+/** Replaces the page's search tags with this institute's. The server sends the same ones first. */
+const SEO = ({ seo }: { seo: Seo }) => {
+  const head = renderHead(seo);
+  useEffect(() => {
+    document.head.querySelectorAll('[data-seo], link[rel~="icon"], link[rel="apple-touch-icon"]').forEach((el) => {
+      // Keep the default icons unless the institute has its own.
+      if (el.hasAttribute('data-seo') || head.includes('rel="icon"')) el.remove();
+    });
+    document.head.insertAdjacentHTML('beforeend', head);
+  }, [head]);
+  return null;
 };
 
 export default SEO;

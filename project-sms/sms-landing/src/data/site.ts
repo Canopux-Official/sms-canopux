@@ -1,8 +1,8 @@
 /** Product name and contact details, in one place. Contact details match canopux.org. */
 export const PRODUCT = {
   name: 'Vidyorbit',
-  /** Institutes are served from <slug>.HOST today. */
-  host: 'sms.canopux.org',
+  /** This page. Institutes are served from <slug>.host. */
+  host: 'vidyorbit.canopux.org',
 };
 
 const DEMO_MESSAGE = `Hello, I run a coaching institute and would like a demo of ${PRODUCT.name}.`;

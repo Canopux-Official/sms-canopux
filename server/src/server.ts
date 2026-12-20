@@ -65,7 +65,7 @@ import cookieParser from 'cookie-parser';
 
 app.use(cors({
   origin: (origin: any, callback: any) => {
-    const allowed = /^https:\/\/([a-z0-9-]+\.)?sms\.canopux\.org$/;
+    const allowed = /^https:\/\/([a-z0-9-]+\.)?(vidyorbit|sms)\.canopux\.org$/;
     if (!origin || allowed.test(origin) || origin.startsWith('http://localhost')) {
       callback(null, true);
     } else {
@@ -162,7 +162,7 @@ app.use('/api/cron', cronRoutes);
 
 
 
-// Platform (Canopux Admin App — admin.sms.canopux.org calls these under /platform/*.
+// Platform (Canopux Admin App — admin.vidyorbit.canopux.org calls these under /platform/*.
 app.use('/platform/auth', platformAuthRoutes);
 app.use('/platform/organizations', platformOrganizationRoutes);
 app.use('/platform/plans', platformPlanRoutes);

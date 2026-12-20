@@ -139,13 +139,20 @@ const landingPageSchema = new mongoose.Schema({
 
     organizationId: { type: mongoose.Schema.Types.ObjectId, ref: 'Organization', required: true, unique: true },
 
+    // --- GOOGLE LISTING ---
+    // Optional. When empty, both are written from the institute's name, courses and contact details.
+    seo: {
+        title: { type: String, trim: true, maxlength: 70 },
+        description: { type: String, trim: true, maxlength: 160 }
+    },
+
     // --- HERO SECTION ---
     hero: {
         // The massive text at the very top of the site. Example: 'Transform Your Academic Excellence'
-        heading: { type: String, default: 'Transform Your Academic Excellence' },
+        heading: { type: String, default: '' },
 
         // The paragraph right below the main heading. Example: 'Join Example Coaching Center and unlock your full potential...'
-        subheading: { type: String, default: 'Join Example Coaching Center and unlock your full potential. Our proven methodology has helped thousands of students achieve their dreams in competitive exams.' },
+        subheading: { type: String, default: '' },
 
         // Group photo for top candidates (Base64 or URL)
         image: { type: String },
@@ -189,7 +196,7 @@ const landingPageSchema = new mongoose.Schema({
 
         // --- BOTTOM BAR ---
         // Copyright line. Example: '© 2025 Example Coaching Center. All rights reserved.'
-        copyrightText: { type: String, default: '© 2025 Example Coaching Center. All rights reserved.' },
+        copyrightText: { type: String, default: '' },
 
         // URLs for the social media icon links at the bottom
         socialLinks: {

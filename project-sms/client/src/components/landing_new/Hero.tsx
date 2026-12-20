@@ -2,13 +2,9 @@ import { Box, Container, Typography, Button, Chip } from '@mui/material'
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward'
 import VerifiedIcon from '@mui/icons-material/Verified'
 import { useEffect, useRef, useState } from 'react'
-import img from '../../assets/results/sms-logo.png'
+import img from '../../assets/sms-logo.png'
 
-const stats = [
-  { target: 10000, suffix: 'K+', divisor: 1000, label: 'Students Trained' },
-  { target: 95, suffix: '%', divisor: 1, label: 'Success Rate' },
-  { target: 50, suffix: '+', divisor: 1, label: 'Expert Teachers' },
-]
+interface Stat { target: number; suffix: string; divisor: number; label: string }
 
 
 function useCountUp(target: number, duration = 1800, delay = 0, active = false) {
@@ -34,7 +30,7 @@ function useCountUp(target: number, duration = 1800, delay = 0, active = false) 
 }
 
 function StatCard({ stat, animDelay, active, countDelay }: {
-  stat: typeof stats[0]; animDelay: number; active: boolean; countDelay: number
+  stat: Stat; animDelay: number; active: boolean; countDelay: number
 }) {
   const raw = useCountUp(stat.target, 1800, countDelay, active)
   const display = stat.divisor > 1 ? Math.floor(raw / stat.divisor) : raw
@@ -70,18 +66,13 @@ function scrollTo(id: string) {
   if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
 }
 
-export default function Hero({ data }: { data?: { heading?: React.ReactNode; subheading?: string; stats?: typeof stats; image?: string } | null }) {
+export default function Hero({ data, orgName = 'our institute' }: { orgName?: string; data?: { heading?: React.ReactNode; subheading?: string; stats?: Stat[]; image?: string } | null }) {
   const statsRef = useRef<HTMLDivElement>(null)
   const [statsVisible, setStatsVisible] = useState(false)
 
-  const heroHeading = data?.heading || (
-    <>
-      Unlock Your Academic
-      <Box component="em" sx={{ color: '#c47a3a', display: 'block' }}> Potential</Box>
-    </>
-  )
-  const heroSubheading = data?.subheading || 'Join Example Coaching Center and unlock your full potential. Our proven methodology has helped thousands of students achieve their dreams in competitive exams.'
-  const displayStats = data?.stats && data.stats.length > 0 ? data.stats : stats
+  const heroHeading = data?.heading || `Welcome to ${orgName}`
+  const heroSubheading = data?.subheading || `See the courses, teachers and results at ${orgName}, and get in touch to join.`
+  const displayStats = data?.stats ?? []
 
   useEffect(() => {
     const el = statsRef.current
@@ -133,7 +124,7 @@ export default function Hero({ data }: { data?: { heading?: React.ReactNode; sub
             <Box sx={{ opacity: 0, animation: 'fadeUp 0.6s ease forwards', animationDelay: '0ms', mb: 3 }}>
               <Chip
                 icon={<VerifiedIcon sx={{ fontSize: '14px !important', color: '#0a2540 !important' }} />}
-                label="Trusted by Students & Parents in Delhi"
+                label={orgName}
                 size="small"
                 sx={{
                   bgcolor: 'rgba(10,37,64,0.06)', color: '#0a2540',
@@ -182,17 +173,17 @@ export default function Hero({ data }: { data?: { heading?: React.ReactNode; sub
             </Box>
 
             {/* Stats Row */}
-            <Box ref={statsRef} sx={{ opacity: 0, animation: 'fadeUp 0.6s ease forwards', animationDelay: '280ms' }}>
+            {displayStats.length > 0 && <Box ref={statsRef} sx={{ opacity: 0, animation: 'fadeUp 0.6s ease forwards', animationDelay: '280ms' }}>
               <Box sx={{
                 display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)',
                 gap: { xs: 2, md: 3 },
                 pt: 3.5, borderTop: '1px solid rgba(10,37,64,0.08)',
               }}>
-                {displayStats.map((stat: typeof stats[0], i: number) => (
+                {displayStats.map((stat: Stat, i: number) => (
                   <StatCard key={stat.label} stat={stat} animDelay={400 + i * 80} active={statsVisible} countDelay={i * 120} />
                 ))}
               </Box>
-            </Box>
+            </Box>}
           </Box>
 
           {/* Right Visual */}
@@ -205,38 +196,13 @@ export default function Hero({ data }: { data?: { heading?: React.ReactNode; sub
               aspectRatio: '1', position: 'relative',
               boxShadow: '0 32px 80px rgba(10,37,64,0.12), 0 8px 20px rgba(0,0,0,0.06)',
             }}>
-              <Box component="img" src={data?.image || img} alt="example coaching"
+              <Box component="img" src={data?.image || img} alt={`Students at ${orgName}`}
                 sx={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
               {/* Overlay gradient */}
               <Box sx={{
                 position: 'absolute', inset: 0,
                 background: 'linear-gradient(135deg, rgba(10,37,64,0.08) 0%, transparent 60%)',
               }} />
-            </Box>
-
-            {/* Floating badge */}
-            <Box sx={{
-              position: 'absolute', bottom: 28, left: -20,
-              bgcolor: '#fff', borderRadius: '16px',
-              px: 2.5, py: 1.5,
-              boxShadow: '0 8px 32px rgba(0,0,0,0.12)',
-              display: 'flex', alignItems: 'center', gap: 1.5,
-              border: '1px solid rgba(10,37,64,0.06)',
-            }}>
-              <Box sx={{
-                width: 38, height: 38, bgcolor: '#f0fdf4',
-                borderRadius: '10px', display: 'flex', alignItems: 'center', justifyContent: 'center',
-              }}>
-                <Typography sx={{ fontSize: 18 }}>🏆</Typography>
-              </Box>
-              <Box>
-                <Typography sx={{ fontFamily: '"DM Sans", sans-serif', fontWeight: 700, fontSize: 13, color: '#0a2540', lineHeight: 1.2 }}>
-                  #1 Rank
-                </Typography>
-                <Typography sx={{ fontSize: 11, color: '#94a3b8', fontFamily: '"DM Sans", sans-serif' }}>
-                  Institute in Region
-                </Typography>
-              </Box>
             </Box>
 
             {/* Decorative dot grid */}

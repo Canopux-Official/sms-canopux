@@ -3,7 +3,6 @@ import { useState, useEffect, type ReactNode } from 'react'; // Import ReactNode
 import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { ThemeProvider, CssBaseline, CircularProgress, Box } from '@mui/material';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { HelmetProvider } from 'react-helmet-async';
 import theme from './theme/theme';
 
 const queryClient = new QueryClient({
@@ -126,7 +125,6 @@ function AppLayout() {
 
 function App() {
   return (
-    <HelmetProvider>
       <SplashScreen>
         <QueryClientProvider client={queryClient}>
           <Router>
@@ -140,7 +138,6 @@ function App() {
           </Router>
         </QueryClientProvider>
       </SplashScreen>
-    </HelmetProvider>
   );
 }
 

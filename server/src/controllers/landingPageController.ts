@@ -5,6 +5,10 @@ import { TenantRequest } from '../middlewares/resolveTenant';
 import { AuthRequest } from '../middlewares/verifyAuth';
 import Organization from '../models/Organization';
 
+// Earlier versions saved this sample text into every new institute's page.
+const SAMPLE_TEXT = /Example Coaching Center|^Transform Your Academic Excellence$/;
+const withoutSample = (text?: string | null) => (text && SAMPLE_TEXT.test(text) ? '' : text || '');
+
 // Get Landing Page Content (Public)
 const getLandingPage = async (req: TenantRequest, res: express.Response): Promise<void> => {
     try {
@@ -46,6 +50,14 @@ const getLandingPage = async (req: TenantRequest, res: express.Response): Promis
             return;
         }
 
+        if (landingPage.hero) {
+            landingPage.hero.heading = withoutSample(landingPage.hero.heading);
+            landingPage.hero.subheading = withoutSample(landingPage.hero.subheading);
+        }
+        if (landingPage.footer) {
+            landingPage.footer.copyrightText = withoutSample(landingPage.footer.copyrightText);
+        }
+
         res.status(200).json({
             success: true,
             data: landingPage,
@@ -65,7 +77,7 @@ const getLandingPage = async (req: TenantRequest, res: express.Response): Promis
 const updateLandingPage = async (req: AuthRequest, res: express.Response): Promise<void> => {
     try {
         await connectDB();
-        const { hero, courses, faculty, results, faqs, footer, facultyStats, gallery } = req.body;
+        const { hero, courses, faculty, results, faqs, footer, facultyStats, gallery, seo } = req.body;
 
         const updatedLandingPage = await LandingPage.findOneAndUpdate(
             { organizationId: req.user?.organizationId },
@@ -78,7 +90,8 @@ const updateLandingPage = async (req: AuthRequest, res: express.Response): Promi
                 results,
                 faqs,
                 footer,
-                gallery
+                gallery,
+                seo
             },
             { new: true, upsert: true, runValidators: true }
         );

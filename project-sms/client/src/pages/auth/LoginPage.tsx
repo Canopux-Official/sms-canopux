@@ -25,6 +25,7 @@ import JIS from '../../assets/sms-logo.png';
 // Import functions from your API file
 import { getLoggedInUser, verifyOtp, resendOtp, validateToken, getLandingPage } from '../../api/apiFunctions';
 import SEO from '../../components/SEO';
+import { loginSeo } from '../../seo/instituteSeo';
 import { getOrgSlug } from '../../utils/tenant';
 import { useOrgBranding } from '../../hooks/useOrgBranding';
 
@@ -86,7 +87,7 @@ const LoginPage = () => {
     fetchOrg();
   }, []);
 
-  useOrgBranding(org?.branding?.logoUrl);
+  useOrgBranding(undefined, org?.branding?.logoUrl);
 
   // --- AUTO-LOGIN IF VALID TOKEN ---
   useEffect(() => {
@@ -323,10 +324,7 @@ const LoginPage = () => {
 
   return (
     <Box sx={loginStyles.container}>
-      <SEO
-        title={`Student & Admin Portal | ${orgName}`}
-        description={`Login to the ${orgName} portal to access your courses, dashboard, and educational resources.`}
-      />
+      {org && <SEO seo={loginSeo({ name: orgName, slug: getOrgSlug(), branding: org.branding })} />}
       {/* LEFT SECTION */}
       <Box sx={loginStyles.leftSection}>
         <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.8 }}>

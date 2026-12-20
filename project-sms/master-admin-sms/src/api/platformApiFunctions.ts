@@ -1,6 +1,9 @@
 // project-sms/master-admin-sms/src/api/platformApiFunctions.ts
 import axios, { type AxiosError, type AxiosRequestConfig } from 'axios';
 
+/** Institutes live at <slug>.INSTITUTE_DOMAIN. The client and server have their own copy. */
+export const INSTITUTE_DOMAIN = 'vidyorbit.canopux.org';
+
 const BASE_URL = import.meta.env.VITE_SERVER_LINK as string;
 
 // Single source of truth for the localStorage keys, so PlatformAuthContext.tsx and this
@@ -711,12 +714,13 @@ export async function loginAsOrganizationAdmin(organizationId: string): Promise<
 /**
  * Builds the URL to open the institute app impersonating that org's superadmin.
  * VITE_INSTITUTE_APP_URL_TEMPLATE may contain a "{slug}" placeholder for production
- * (e.g. https://{slug}.sms.canopux.org) — substituted in. For local dev, point it at
+ * (e.g. https://{slug}.vidyorbit.canopux.org) — substituted in. For local dev, point it at
  * a plain origin (e.g. http://localhost:5173); the placeholder is simply absent there,
  * since subdomains don't resolve on localhost and the JWT alone carries the org context.
  */
 export function buildInstituteImpersonationUrl(orgSlug: string, token: string): string {
-  const template = (import.meta.env.VITE_INSTITUTE_APP_URL_TEMPLATE as string) || 'http://localhost:5173';
+  const template = (import.meta.env.VITE_INSTITUTE_APP_URL_TEMPLATE as string) ||
+    (import.meta.env.DEV ? 'http://localhost:5173' : `https://{slug}.${INSTITUTE_DOMAIN}`);
   const base = template.includes('{slug}') ? template.replace('{slug}', orgSlug) : template;
   return `${base.replace(/\/$/, '')}/admin/impersonate?impersonation_token=${encodeURIComponent(token)}`;
 }

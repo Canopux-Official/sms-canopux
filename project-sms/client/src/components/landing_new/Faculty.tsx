@@ -120,13 +120,6 @@ export default function Faculty({ data, stats }: { data?: (Omit<FacultyMember, '
   const displayFaculty: FacultyMember[] = data && data.length > 0
     ? data.map((f, index) => ({ ...f, id: f.id || `f-${index}` })) : []
 
-  const defaultStats = [
-    { value: '6+', label: 'Expert Educators' },
-    { value: '88 yrs', label: 'Combined Experience' },
-    { value: '95%', label: 'Success Rate' },
-    { value: '4', label: 'Subjects Covered' },
-  ]
-
   // console.log(stats)
   // console.log(data)
 
@@ -166,7 +159,7 @@ export default function Faculty({ data, stats }: { data?: (Omit<FacultyMember, '
             borderTop: '1px solid rgba(10,37,64,0.07)',
             flexWrap: 'wrap',
           }}>
-            {(stats && stats.length > 0 ? stats : defaultStats).map((s: { value: string; label: string }, i: number, arr: { value: string; label: string }[]) => (
+            {(stats ?? []).map((s: { value: string; label: string }, i: number, arr: { value: string; label: string }[]) => (
               <Box key={s.label} sx={{
                 textAlign: 'center', px: { xs: 3, sm: 5, md: 7 },
                 borderRight: i < arr.length - 1 ? '1px solid rgba(10,37,64,0.08)' : 'none',
