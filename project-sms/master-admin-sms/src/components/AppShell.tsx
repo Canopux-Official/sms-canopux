@@ -64,11 +64,11 @@ export default function AppShell({ title, subtitle, actions, children }: AppShel
               display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, fontSize: 15,
             }}
           >
-            C
+            V
           </Box>
           <Stack spacing={0} sx={{ lineHeight: 1.1 }}>
             <Typography variant="subtitle1" fontWeight={800} sx={{ lineHeight: 1.1 }}>
-              Canopux
+              Vidyorbit
             </Typography>
             <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.6)', lineHeight: 1 }}>
               Platform Admin

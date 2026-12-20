@@ -107,7 +107,7 @@ export default function OrganizationList() {
   return (
     <AppShell
       title="Organizations"
-      subtitle="Every institute running on Canopux"
+      subtitle="Every institute running on Vidyorbit"
       actions={
         <>
           <Button startIcon={<RefreshIcon />} onClick={loadOrganizations} disabled={loading}>

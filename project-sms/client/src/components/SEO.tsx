@@ -9,8 +9,7 @@ interface SEOProps {
 }
 
 const SEO: React.FC<SEOProps> = ({ title, description, keywords, url, image }) => {
-  const siteUrl = url || 'https://example.in';
-  const defaultImage = image || 'https://example.in/logo/JIS%20Logo.png';
+  const siteUrl = url || window.location.origin;
 
   return (
     <Helmet>
@@ -25,14 +24,14 @@ const SEO: React.FC<SEOProps> = ({ title, description, keywords, url, image }) =
       <meta property="og:url" content={siteUrl} />
       <meta property="og:title" content={title} />
       <meta property="og:description" content={description} />
-      <meta property="og:image" content={defaultImage} />
+      {image && <meta property="og:image" content={image} />}
 
       {/* Twitter */}
       <meta property="twitter:card" content="summary_large_image" />
       <meta property="twitter:url" content={siteUrl} />
       <meta property="twitter:title" content={title} />
       <meta property="twitter:description" content={description} />
-      <meta property="twitter:image" content={defaultImage} />
+      {image && <meta property="twitter:image" content={image} />}
     </Helmet>
   );
 };

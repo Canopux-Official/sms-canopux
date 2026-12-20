@@ -1,6 +1,7 @@
 {
-  "short_name": "JIS App",
-  "description": "In the Pursuit of Excellence",
+  "name": "Student Portal",
+  "short_name": "Portal",
+  "description": "Attendance, marks, notices and study material from your institute",
   "start_url": "/",
   "display": "standalone",
   "theme_color": "#1976d2",

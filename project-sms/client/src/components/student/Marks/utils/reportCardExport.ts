@@ -154,7 +154,7 @@ export const buildPdfFromJpeg = (jpeg: Uint8Array, imgW: number, imgH: number, t
   push(`<< /Length ${enc.encode(content).length} >>\nstream\n${content}endstream\nendobj\n`);
 
   beginObj(6);
-  push(`<< /Title (${pdfSafe(title)}) /Producer (Student Management System) /CreationDate (${pdfDate(new Date())}) >>\nendobj\n`);
+  push(`<< /Title (${pdfSafe(title)}) /Producer (Vidyorbit) /CreationDate (${pdfDate(new Date())}) >>\nendobj\n`);
 
   const xrefOffset = length;
   let xref = 'xref\n0 7\n0000000000 65535 f \n';

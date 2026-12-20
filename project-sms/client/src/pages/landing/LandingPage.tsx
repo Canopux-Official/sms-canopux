@@ -86,7 +86,7 @@ const LandingPage = () => {
     <ThemeProvider theme={theme}>
       <CssBaseline />
       <SEO
-        title={data?.hero?.heading ? `${data.hero.heading} | Canopux` : "Coaching Center: In The Pursuit Of Excellence"}
+        title={[data?.hero?.heading, org?.name].filter(Boolean).join(' | ') || 'Coaching Institute'}
         description={data?.hero?.subheading || "Join our Coaching Center for a premier educational experience. Explore our courses, faculty, and success stories to achieve academic excellence."}
         keywords="Coaching Center, Education, Courses, Faculty, Academic Excellence"
       />

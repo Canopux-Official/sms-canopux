@@ -73,7 +73,7 @@ export const renderInvoicePdf = (invoice: InvoicePdfData): Promise<Buffer> =>
             doc.fillColor('#ffffff').font('Helvetica-Bold').fontSize(20)
                 .text(invoice.seller?.name || 'Canopux', PAGE_MARGIN, 34, { width: contentWidth * 0.55, lineBreak: false });
             doc.font('Helvetica').fontSize(9).fillColor('#b9c8cf')
-                .text('Student Management System', PAGE_MARGIN, 60, { width: contentWidth * 0.55, lineBreak: false });
+                .text('Vidyorbit student management software', PAGE_MARGIN, 60, { width: contentWidth * 0.55, lineBreak: false });
 
             doc.fillColor('#ffffff').font('Helvetica-Bold').fontSize(26)
                 .text('INVOICE', PAGE_MARGIN, 28, { width: contentWidth, align: 'right', lineBreak: false });

@@ -93,12 +93,12 @@ const buildCredentialsEmailHtml = (
   return `
     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #e0e0e0; border-radius: 8px; overflow: hidden; background-color: #ffffff;">
       <div style="background-color: #2E7D32; padding: 30px 20px; text-align: center;">
-        <h1 style="color: #ffffff; margin: 0; font-size: 22px; font-weight: 600;">Welcome to Canopux</h1>
+        <h1 style="color: #ffffff; margin: 0; font-size: 22px; font-weight: 600;">Welcome to Vidyorbit</h1>
         <p style="color: #E8F5E9; margin: 5px 0 0; font-size: 14px;">${orgName}'s account is ready</p>
       </div>
       <div style="padding: 40px 30px;">
         <p style="color: #333333; font-size: 15px; line-height: 1.6;">
-          Your institute's Student Management System has been provisioned. Here are your admin login details:
+          Your institute is set up on Vidyorbit, the student management software by Canopux. Here are your admin login details:
         </p>
         <table style="width: 100%; border-collapse: collapse; margin: 20px 0;">
           <tr>
@@ -359,9 +359,9 @@ export const createOrganization = async (req: Request, res: Response) => {
     let adminCredentialsEmailed = false;
     try {
       await transporter.sendMail({
-        from: `"Canopux" <${process.env.MAIL_USER}>`,
+        from: `"Vidyorbit by Canopux" <${process.env.MAIL_USER}>`,
         to: contactEmail,
-        subject: `Your Canopux account for ${createdOrganization.name} is ready`,
+        subject: `Your Vidyorbit account for ${createdOrganization.name} is ready`,
         html: buildCredentialsEmailHtml(createdOrganization.name, createdOrganization.slug, createdOrganization.username, contactPhone, tempPassword)
       });
       adminCredentialsEmailed = true;

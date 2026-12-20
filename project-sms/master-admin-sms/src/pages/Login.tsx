@@ -54,14 +54,14 @@ export default function Login() {
       >
         <Stack direction="row" spacing={1.25} alignItems="center">
           <Box sx={{ width: 34, height: 34, borderRadius: '10px', bgcolor: 'secondary.main', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800 }}>
-            C
+            V
           </Box>
-          <Typography variant="h6" fontWeight={800}>Canopux</Typography>
+          <Typography variant="h6" fontWeight={800}>Vidyorbit</Typography>
         </Stack>
 
         <Stack spacing={2}>
           <Typography variant="h4" fontWeight={800} sx={{ maxWidth: 380, lineHeight: 1.25 }}>
-            Run every institute on Canopux from one place.
+            Run every institute on Vidyorbit from one place.
           </Typography>
           <Typography variant="body1" sx={{ color: 'rgba(255,255,255,0.75)', maxWidth: 380 }}>
             Provision institutes, manage plans and billing, and step in as a superadmin
@@ -78,7 +78,7 @@ export default function Login() {
       <Box sx={{ flexGrow: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', px: 3, bgcolor: 'background.default' }}>
         <Box sx={{ width: '100%', maxWidth: 380 }}>
           <Stack spacing={1} sx={{ mb: 4, display: { md: 'none' } }}>
-            <Typography variant="h5" fontWeight={800}>Canopux Platform</Typography>
+            <Typography variant="h5" fontWeight={800}>Vidyorbit Platform</Typography>
           </Stack>
           <Stack spacing={0.5} sx={{ mb: 4 }}>
             <Typography variant="h5" fontWeight={800}>Sign in</Typography>
