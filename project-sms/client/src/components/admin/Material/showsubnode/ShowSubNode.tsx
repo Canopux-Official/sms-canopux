@@ -168,7 +168,6 @@ const ShowSubnode: React.FC<ShowSubnodeProps> = ({
     <Box
       sx={{
         minHeight: '100vh',
-        background: '#f8f9fa',
         p: { xs: 2, sm: 3, md: 4 },
       }}
     >
