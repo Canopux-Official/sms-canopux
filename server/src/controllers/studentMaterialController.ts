@@ -39,6 +39,7 @@ const showClass = async (req: AuthRequest, res: Response) => {
                 targetExam: exam._id,
                 classType: className,
                 isActive: true,
+                parentId: null,
                 organizationId
             };
 

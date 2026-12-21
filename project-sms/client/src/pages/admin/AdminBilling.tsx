@@ -3,7 +3,7 @@ import { SUPPORT } from '../../utils/support';
 import { useState, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import {
-  Alert, Box, Chip, CircularProgress, IconButton, LinearProgress, Paper, Stack, Table,
+  Alert, Box, Chip, CircularProgress, IconButton, LinearProgress, Paper, Snackbar, Stack, Table,
   TableBody, TableCell, TableContainer, TableHead, TableRow, Tooltip, Typography,
 } from '@mui/material';
 import DownloadIcon from '@mui/icons-material/Download';
@@ -50,6 +50,7 @@ export default function AdminBilling() {
   const summaryQuery = useQuery({ queryKey: ['billing-summary'], queryFn: getBillingSummary });
   const invoicesQuery = useQuery({ queryKey: ['billing-invoices'], queryFn: getMyInvoices });
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
+  const [downloadError, setDownloadError] = useState('');
 
   const summary = summaryQuery.data?.success ? summaryQuery.data.data : null;
   const invoices: BillingInvoice[] = invoicesQuery.data?.success ? invoicesQuery.data.data || [] : [];
@@ -58,8 +59,9 @@ export default function AdminBilling() {
 
   const handleDownload = async (inv: BillingInvoice) => {
     setDownloadingId(inv.id);
-    await downloadMyInvoicePdf(inv.id, inv.invoiceNumber);
+    const result = await downloadMyInvoicePdf(inv.id, inv.invoiceNumber);
     setDownloadingId(null);
+    if (!result.success) setDownloadError(`Could not download ${inv.invoiceNumber}. Please try again.`);
   };
 
   if (summaryQuery.isLoading) {
@@ -229,6 +231,9 @@ export default function AdminBilling() {
           </TableContainer>
         </Paper>
       </Stack>
+      <Snackbar open={!!downloadError} autoHideDuration={5000} onClose={() => setDownloadError('')} anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}>
+        <Alert severity="error" variant="filled" onClose={() => setDownloadError('')}>{downloadError}</Alert>
+      </Snackbar>
     </Box>
   );
 }
