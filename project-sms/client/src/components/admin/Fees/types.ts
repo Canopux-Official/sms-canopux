@@ -89,4 +89,7 @@ export const PAYMENT_MODES: { value: IFeePayment['mode']; label: string }[] = [
   { value: 'cheque', label: 'Cheque' }
 ];
 
+export const paymentModeLabel = (mode: string): string =>
+  PAYMENT_MODES.find((m) => m.value === mode)?.label ?? mode;
+
 export const CLASS_TYPES = ['9', '10', '11', '12', 'dropper-1', 'dropper-2'] as const;

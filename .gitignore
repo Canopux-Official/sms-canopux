@@ -39,3 +39,5 @@ seedDb.ts
 *.mkv
 
 !project-sms/sms-landing/public/videos/**/*.mp4
+
+marketing/

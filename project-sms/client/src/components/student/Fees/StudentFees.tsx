@@ -1,4 +1,5 @@
 import PageTitle from '../../PageTitle';
+import { paymentModeLabel } from '../../admin/Fees/types';
 import React, { useEffect, useState } from 'react';
 import {
   Typography, Box, Stack, Chip, CircularProgress, Alert, MenuItem, TextField,
@@ -164,7 +165,7 @@ const StudentFees: React.FC = () => {
                   <TableCell>{p.receiptNumber}</TableCell>
                   <TableCell>{p.installmentLabel}</TableCell>
                   <TableCell align="right">₹{p.amount.toLocaleString('en-IN')}</TableCell>
-                  <TableCell>{p.mode}</TableCell>
+                  <TableCell>{paymentModeLabel(p.mode)}</TableCell>
                   <TableCell>{new Date(p.paidAt).toLocaleDateString('en-IN')}</TableCell>
                 </TableRow>
               ))}

@@ -2,6 +2,7 @@ import { useState, useCallback, useEffect } from 'react';
 import { useLocalStorage } from './useIndexedDB';
 import type { AttendanceFilters, AttendanceUpdate, StudentWithDirtyFlag } from '../types';
 import { attendanceApi } from '../services/AttendanceApi';
+import { needsStream } from '../utils/DateUtils';
 
 export const useAttendance = () => {
   const [students, setStudents] = useState<StudentWithDirtyFlag[]>([]);
@@ -308,9 +309,13 @@ export const useAttendance = () => {
   }, [filters, getDirtyStudents, clearDirtyFlags, fetchAttendance, getAllStudents]);
 
   useEffect(() => {
-    if (isInitialized && filters.currentClass) {
-      fetchAttendance();
+    if (!isInitialized || !filters.currentClass) return;
+    if (needsStream(filters.currentClass) && !filters.streamId) {
+      setStudents([]);
+      setError(null);
+      return;
     }
+    fetchAttendance();
   }, [isInitialized, filters.currentClass, filters.streamId, filters.month, filters.year]);
 
   return {

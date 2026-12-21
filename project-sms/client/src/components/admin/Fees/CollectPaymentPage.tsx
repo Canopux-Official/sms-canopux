@@ -12,7 +12,7 @@ import { FeeContainer, FeeHeader } from './FeeStructurePage.styles';
 import {
   getStudents, getStudentFeeByAdmin, getPaymentsByStudent, recordFeePayment
 } from '../../../api/apiFunctions';
-import { PAYMENT_MODES, type IFeePayment, type IStudentFee, type IStudentLite } from './types';
+import { PAYMENT_MODES, paymentModeLabel, type IFeePayment, type IStudentFee, type IStudentLite } from './types';
 
 const statusColor: Record<string, 'default' | 'warning' | 'success'> = {
   pending: 'default', partial: 'warning', paid: 'success'
@@ -223,7 +223,7 @@ const CollectPaymentPage: React.FC = () => {
                 <Typography><b>Student:</b> {selectedStudent.name} ({selectedStudent.enrollmentNumber})</Typography>
                 <Typography><b>Installment:</b> {lastReceipt.installmentLabel}</Typography>
                 <Typography><b>Amount:</b> ₹{lastReceipt.amount.toLocaleString('en-IN')}</Typography>
-                <Typography><b>Mode:</b> {lastReceipt.mode}</Typography>
+                <Typography><b>Mode:</b> {paymentModeLabel(lastReceipt.mode)}</Typography>
                 <Typography><b>Date:</b> {new Date(lastReceipt.paidAt).toLocaleString('en-IN')}</Typography>
               </Stack>
             </Paper>
@@ -249,7 +249,7 @@ const CollectPaymentPage: React.FC = () => {
                       <TableCell>{p.receiptNumber}</TableCell>
                       <TableCell>{p.installmentLabel}</TableCell>
                       <TableCell align="right">₹{p.amount.toLocaleString('en-IN')}</TableCell>
-                      <TableCell>{p.mode}</TableCell>
+                      <TableCell>{paymentModeLabel(p.mode)}</TableCell>
                       <TableCell>{new Date(p.paidAt).toLocaleDateString('en-IN')}</TableCell>
                       <TableCell>{typeof p.collectedBy === 'object' ? p.collectedBy?.name : ''}</TableCell>
                     </TableRow>

@@ -3,6 +3,7 @@ import {
     Box,
     Typography,
     Chip,
+    alpha,
 } from '@mui/material';
 import {
     CheckCircle as PresentIcon,
@@ -43,7 +44,7 @@ export const MobileAttendanceView: React.FC<MobileAttendanceViewProps> = ({
         return total > 0 ? Math.round((present / total) * 100) : 0;
     };
 
-    const getPercentageColor = (percentage: number): string => {
+    const getPercentageColor = (percentage: number): 'success' | 'warning' | 'error' => {
         if (percentage >= 75) return 'success';
         if (percentage >= 50) return 'warning';
         return 'error';
@@ -136,9 +137,9 @@ export const MobileAttendanceView: React.FC<MobileAttendanceViewProps> = ({
                                     borderColor: 'divider',
                                     borderLeft: student.isDirty ? 4 : 0,
                                     borderLeftColor: 'warning.main',
-                                    backgroundColor: student.isDirty
-                                        ? 'warning.lighter'
-                                        : 'background.paper',
+                                    backgroundColor: (theme) => student.isDirty
+                                        ? alpha(theme.palette.warning.main, 0.08)
+                                        : theme.palette.background.paper,
                                     height: 70,
                                     display: 'flex',
                                     flexDirection: 'column',
@@ -159,14 +160,6 @@ export const MobileAttendanceView: React.FC<MobileAttendanceViewProps> = ({
                                 >
                                     {student.name}
                                 </Typography>
-                                {student.isDirty && (
-                                    <Chip
-                                        label="Unsaved"
-                                        size="small"
-                                        color="warning"
-                                        sx={{ height: 14, fontSize: '0.55rem', mb: 0.3, width: 'fit-content' }}
-                                    />
-                                )}
                                 <Typography
                                     variant="caption"
                                     display="block"
@@ -182,12 +175,22 @@ export const MobileAttendanceView: React.FC<MobileAttendanceViewProps> = ({
                                     {student.currentClass}
                                     {student.stream && ` - ${student.stream}`}
                                 </Typography>
-                                <Chip
-                                    label={`${percentage}%`}
-                                    size="small"
-                                    color={getPercentageColor(percentage) as any}
-                                    sx={{ height: 14, fontSize: '0.55rem', width: 'fit-content' }}
-                                />
+                                <Box sx={{ display: 'flex', gap: 0.5, alignItems: 'center' }}>
+                                    <Chip
+                                        label={`${percentage}%`}
+                                        size="small"
+                                        color={getPercentageColor(percentage)}
+                                        sx={{ height: 14, fontSize: '0.55rem', width: 'fit-content' }}
+                                    />
+                                    {student.isDirty && (
+                                        <Chip
+                                            label="Unsaved"
+                                            size="small"
+                                            color="warning"
+                                            sx={{ height: 14, fontSize: '0.55rem', width: 'fit-content' }}
+                                        />
+                                    )}
+                                </Box>
                             </Box>
                         );
                     })}
@@ -312,11 +315,11 @@ export const MobileAttendanceView: React.FC<MobileAttendanceViewProps> = ({
                                                 borderRight: 1,
                                                 borderColor: 'divider',
                                                 cursor: 'pointer',
-                                                backgroundColor: isTodayCell
-                                                    ? 'primary.lighter'
+                                                backgroundColor: (theme) => isTodayCell
+                                                    ? alpha(theme.palette.primary.main, 0.06)
                                                     : isDirtyDay
-                                                        ? 'warning.lighter'
-                                                        : 'background.paper',
+                                                        ? alpha(theme.palette.warning.main, 0.12)
+                                                        : theme.palette.background.paper,
                                                 transition: 'all 0.2s',
                                                 '&:hover': {
                                                     backgroundColor: 'action.hover',

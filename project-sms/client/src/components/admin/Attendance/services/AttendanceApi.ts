@@ -148,7 +148,8 @@ class AttendanceApiService {
       headers: getAuthHeaders()
     });
     if (!response.ok) {
-      throw new Error('Failed to fetch attendance data');
+      const body = await response.json().catch(() => null);
+      throw new Error(body?.message || 'Failed to fetch attendance data');
     }
     return response.json();
   }

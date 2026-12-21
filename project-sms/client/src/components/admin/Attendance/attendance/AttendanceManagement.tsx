@@ -15,6 +15,7 @@ import { AttendanceGrid } from './AttendanceGrid';
 import { MobileAttendanceView } from './MobileAttendanceView';
 import { AttendanceFilters } from './AttendanceFilter';
 import { useAttendance } from '../hooks/useAttendance';
+import { getClassOptions, needsStream } from '../utils/DateUtils';
 
 const AttendanceManagement: React.FC = () => {
     const theme = useTheme();
@@ -138,7 +139,11 @@ const AttendanceManagement: React.FC = () => {
                     </Alert>
                 )}
 
-                {isMobile ? (
+                {needsStream(filters.currentClass) && !filters.streamId ? (
+                    <Alert severity="info" sx={{ mb: 2 }}>
+                        Pick a stream to see {getClassOptions().find((c) => c.value === filters.currentClass)?.label ?? 'this class'} students.
+                    </Alert>
+                ) : isMobile ? (
                     <MobileAttendanceView
                         students={students}
                         dayHeaders={dayHeaders}
