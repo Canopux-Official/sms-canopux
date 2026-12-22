@@ -42,7 +42,6 @@ import Courses from '../../components/landing_new/Courses';
 import Faculty from '../../components/landing_new/Faculty';
 import FAQ from '../../components/landing_new/FAQ';
 import Footer from '../../components/landing_new/Footer';
-import { uploadImageToCloudinary } from '../../components/landing_new/service/cloudinary_service';
 import { pageSections } from '../../components/landing_new/pageSections';
 import Gallery from '../../components/landing_new/Gallery';
 import CollectionsIcon from '@mui/icons-material/Collections'
