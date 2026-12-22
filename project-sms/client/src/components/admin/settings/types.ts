@@ -1,11 +1,12 @@
 export interface Branding {
     logoUrl: string;
+    logoPublicId?: string;
     faviconUrl: string;
+    faviconPublicId?: string;
     primaryColor: string;
     secondaryColor: string;
     fontFamily: string;
 }
-
 export interface BrandingData {
     name: string;
     slug: string;

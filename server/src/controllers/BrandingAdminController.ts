@@ -1,10 +1,14 @@
 import { Response } from 'express';
 import { AuthRequest } from '../middlewares/verifyAuth';
 import Organization from '../models/Organization';
+import { deleteFromCloudinary } from '../utils/cloudinary.services';
+
 
 const DEFAULT_BRANDING = {
     logoUrl: '',
+    logoPublicId: '',
     faviconUrl: '',
+    faviconPublicId: '',
     primaryColor: '#2563EB',
     secondaryColor: '#1E293B',
     fontFamily: 'Inter',
@@ -35,7 +39,9 @@ const isValidUrl = (value: string): boolean => {
 
 const withDefaults = (branding: any = {}) => ({
     logoUrl: branding?.logoUrl || DEFAULT_BRANDING.logoUrl,
+    logoPublicId: branding?.logoPublicId || DEFAULT_BRANDING.logoPublicId,
     faviconUrl: branding?.faviconUrl || DEFAULT_BRANDING.faviconUrl,
+    faviconPublicId: branding?.faviconPublicId || DEFAULT_BRANDING.faviconPublicId,
     primaryColor: branding?.primaryColor || DEFAULT_BRANDING.primaryColor,
     secondaryColor: branding?.secondaryColor || DEFAULT_BRANDING.secondaryColor,
     fontFamily: branding?.fontFamily || DEFAULT_BRANDING.fontFamily,
@@ -98,7 +104,15 @@ export const updateBranding = async (req: AuthRequest, res: Response): Promise<v
             if (typeof branding !== 'object' || branding === null || Array.isArray(branding)) {
                 errors.push('branding must be an object');
             } else {
-                const { logoUrl, faviconUrl, primaryColor, secondaryColor, fontFamily } = branding;
+                const {
+                    logoUrl,
+                    logoPublicId,
+                    faviconUrl,
+                    faviconPublicId,
+                    primaryColor,
+                    secondaryColor,
+                    fontFamily,
+                } = branding;
 
                 for (const [key, value] of [['logoUrl', logoUrl], ['faviconUrl', faviconUrl]] as const) {
                     if (value === undefined) continue;
@@ -107,6 +121,23 @@ export const updateBranding = async (req: AuthRequest, res: Response): Promise<v
                     } else {
                         updates[`branding.${key}`] = value;
                     }
+                }
+
+                for (const [key, value] of [['logoPublicId', logoPublicId], ['faviconPublicId', faviconPublicId]] as const) {
+                    if (value === undefined) continue;
+                    if (typeof value !== 'string') {
+                        errors.push(`branding.${key} must be a string`);
+                    } else {
+                        updates[`branding.${key}`] = value.trim();
+                    }
+                }
+
+                // If URL is explicitly cleared without passing publicId, clear the publicId too
+                if (logoUrl === '' && logoPublicId === undefined) {
+                    updates['branding.logoPublicId'] = '';
+                }
+                if (faviconUrl === '' && faviconPublicId === undefined) {
+                    updates['branding.faviconPublicId'] = '';
                 }
 
                 for (const [key, value] of [['primaryColor', primaryColor], ['secondaryColor', secondaryColor]] as const) {
@@ -143,6 +174,35 @@ export const updateBranding = async (req: AuthRequest, res: Response): Promise<v
                 message: 'No valid fields provided to update'
             });
             return;
+        }
+
+        const existingOrg = await Organization.findById(organizationId).select('branding');
+        if (!existingOrg) {
+            res.status(404).json({
+                success: false,
+                message: 'Organization not found'
+            });
+            return;
+        }
+
+        const prevLogoId = existingOrg.branding?.logoPublicId;
+        const nextLogoId = updates['branding.logoPublicId'];
+        if (nextLogoId !== undefined && prevLogoId && prevLogoId !== nextLogoId) {
+            try {
+                await deleteFromCloudinary(prevLogoId);
+            } catch (cleanupErr) {
+                console.error('Failed to delete old logo from Cloudinary:', cleanupErr);
+            }
+        }
+
+        const prevFaviconId = existingOrg.branding?.faviconPublicId;
+        const nextFaviconId = updates['branding.faviconPublicId'];
+        if (nextFaviconId !== undefined && prevFaviconId && prevFaviconId !== nextFaviconId) {
+            try {
+                await deleteFromCloudinary(prevFaviconId);
+            } catch (cleanupErr) {
+                console.error('Failed to delete old favicon from Cloudinary:', cleanupErr);
+            }
         }
 
         const org = await Organization.findByIdAndUpdate(

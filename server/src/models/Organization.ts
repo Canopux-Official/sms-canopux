@@ -10,7 +10,9 @@ export interface IOrganization extends Document {
 
     branding: {
         logoUrl?: string;
+        logoPublicId?: string;
         faviconUrl?: string;
+        faviconPublicId?: string;
         primaryColor?: string;
         secondaryColor?: string;
         fontFamily?: string;
@@ -90,7 +92,9 @@ const OrganizationSchema: Schema = new Schema({
 
     branding: {
         logoUrl: { type: String },
+        logoPublicId: { type: String },
         faviconUrl: { type: String },
+        faviconPublicId: { type: String },
         primaryColor: { type: String },
         secondaryColor: { type: String },
         fontFamily: { type: String },

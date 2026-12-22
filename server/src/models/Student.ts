@@ -4,6 +4,7 @@ export interface IStudent extends Document {
   organizationId: mongoose.Types.ObjectId;
   enrollmentNumber: string;
   profilePhoto?: string;
+  profilePhotoPublicId?: string;
   name: string;
   dob: Date;
   phoneNumber: string;
@@ -23,6 +24,7 @@ const StudentSchema: Schema = new Schema({
   organizationId: { type: Schema.Types.ObjectId, ref: 'Organization', required: true, index: true },
   enrollmentNumber: { type: String, required: true, index: true },
   profilePhoto: { type: String, default: '' },
+  profilePhotoPublicId: { type: String, default: '' },
   name: { type: String, required: true },
   dob: { type: Date, required: true },
   phoneNumber: { type: String, required: true, index: true },

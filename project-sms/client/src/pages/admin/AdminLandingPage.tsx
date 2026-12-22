@@ -32,7 +32,7 @@ import SaveIcon from '@mui/icons-material/Save';
 import AddIcon from '@mui/icons-material/Add';
 import DeleteIcon from '@mui/icons-material/Delete';
 import CloudUploadIcon from '@mui/icons-material/CloudUpload';
-import { getLandingPage, updateLandingPage } from '../../api/apiFunctions';
+import { getLandingPage, updateLandingPage, uploadLandingImageToBackend } from '../../api/apiFunctions';
 import { ThemeProvider, CssBaseline } from '@mui/material';
 import theme from '../../theme/theme';
 import Header from '../../components/landing_new/Header';
@@ -62,6 +62,7 @@ interface Hero {
     heading: string;
     subheading: string;
     image?: string;
+    imagePublicId?: string;
     stats: Stat[];
 }
 
@@ -90,6 +91,7 @@ interface FacultyMember {
     specialty: string;
     initials: string;
     image: string;
+    imagePublicId?: string;
     bio: string;
 }
 
@@ -103,6 +105,7 @@ interface Result {
     scores: ScoreEntry[];
     course: string;
     image: string;
+    imagePublicId?: string;
     bio: string;
     currentStatus: string[];
     youtubeLink?: string;
@@ -309,12 +312,58 @@ const AdminLandingPage: React.FC = () => {
         setLandingData(newData as unknown as LandingData);
     };
 
+    // const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    //     const file = e.target.files?.[0];
+    //     if (!file) return;
+
+    //     if (!file.type.startsWith('image/')) {
+    //         setError('Please select a valid image file');
+    //         return;
+    //     }
+
+    //     const reader = new FileReader();
+    //     reader.onload = (event) => {
+    //         const img = new Image();
+    //         img.onload = async () => {
+    //             if (img.width < 500 || img.height < 500) {
+    //                 setError(`Image is too small (${img.width}x${img.height}). Minimum dimensions are 500x500 pixels.`);
+    //                 return;
+    //             }
+    //             if (Math.abs(img.width - img.height) > 10) {
+    //                 setError(`Please upload a square image. Uploaded image is ${img.width}x${img.height}.`);
+    //                 return;
+    //             }
+    //             handleNestedChange('hero.image', event.target?.result);
+    //             setError(null);
+    //             setImageUploading(true);
+    //             setImageUploadProgress(0);
+
+    //             try {
+    //                 const imageUrl = await uploadImageToCloudinary(file, (progress) => {
+    //                     setImageUploadProgress(progress);
+    //                 });
+    //                 handleNestedChange('hero.image', imageUrl);
+    //             } catch (err: any) {
+    //                 setError(`Upload failed: ${err.message}`);
+    //             } finally {
+    //                 setImageUploading(false);
+    //                 setImageUploadProgress(0);
+    //             }
+    //         };
+    //         img.src = event.target?.result as string;
+    //     };
+    //     reader.readAsDataURL(file);
+    // };
+
+
     const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const inputEl = e.currentTarget;
         const file = e.target.files?.[0];
         if (!file) return;
 
         if (!file.type.startsWith('image/')) {
             setError('Please select a valid image file');
+            inputEl.value = '';
             return;
         }
 
@@ -324,27 +373,51 @@ const AdminLandingPage: React.FC = () => {
             img.onload = async () => {
                 if (img.width < 500 || img.height < 500) {
                     setError(`Image is too small (${img.width}x${img.height}). Minimum dimensions are 500x500 pixels.`);
+                    inputEl.value = '';
                     return;
                 }
                 if (Math.abs(img.width - img.height) > 10) {
                     setError(`Please upload a square image. Uploaded image is ${img.width}x${img.height}.`);
+                    inputEl.value = '';
                     return;
                 }
-                handleNestedChange('hero.image', event.target?.result);
+
                 setError(null);
                 setImageUploading(true);
                 setImageUploadProgress(0);
 
                 try {
-                    const imageUrl = await uploadImageToCloudinary(file, (progress) => {
-                        setImageUploadProgress(progress);
+                    const res = await uploadLandingImageToBackend(file, {
+                        section: 'hero',
+                        previousUrl: landingData?.hero?.image,
+                        previousPublicId: landingData?.hero?.imagePublicId,
+                        onProgress: (progress) => setImageUploadProgress(progress),
                     });
-                    handleNestedChange('hero.image', imageUrl);
+
+                    if (!res.success || !res.data) {
+                        setError(res.message || 'Upload failed');
+                        return;
+                    }
+
+                    const uploaded = res.data;
+                    setLandingData((prev) =>
+                        prev
+                            ? {
+                                ...prev,
+                                hero: {
+                                    ...prev.hero,
+                                    image: uploaded.url,
+                                    imagePublicId: uploaded.publicId,
+                                },
+                            }
+                            : prev
+                    );
                 } catch (err: any) {
                     setError(`Upload failed: ${err.message}`);
                 } finally {
                     setImageUploading(false);
                     setImageUploadProgress(0);
+                    inputEl.value = '';
                 }
             };
             img.src = event.target?.result as string;
@@ -846,19 +919,55 @@ const AdminLandingPage: React.FC = () => {
                                                                         disabled={imageUploading}
                                                                     >
                                                                         {imageUploading ? `${imageUploadProgress}%` : 'Upload New'}
-                                                                        <input type="file" hidden accept="image/*" onChange={async (e) => {
-                                                                            const file = e.target.files?.[0]
-                                                                            if (!file || !file.type.startsWith('image/')) return
-                                                                            setImageUploading(true); setImageUploadProgress(0)
-                                                                            try {
-                                                                                const imageUrl = await uploadImageToCloudinary(file, (p) => setImageUploadProgress(p))
-                                                                                handleArrayItemChange('results', index, 'image', imageUrl)
-                                                                            } catch (err: any) {
-                                                                                setError(`Upload failed: ${err.message}`)
-                                                                            } finally {
-                                                                                setImageUploading(false); setImageUploadProgress(0); e.target.value = ''
-                                                                            }
-                                                                        }} />
+                                                                        <input
+                                                                            type="file"
+                                                                            hidden
+                                                                            accept="image/*"
+                                                                            onChange={async (e) => {
+                                                                                const inputEl = e.currentTarget;
+                                                                                const file = e.target.files?.[0];
+                                                                                if (!file || !file.type.startsWith('image/')) {
+                                                                                    inputEl.value = '';
+                                                                                    return;
+                                                                                }
+
+                                                                                setImageUploading(true);
+                                                                                setImageUploadProgress(0);
+
+                                                                                try {
+                                                                                    const res = await uploadLandingImageToBackend(file, {
+                                                                                        section: 'results',
+                                                                                        previousUrl: student.image,
+                                                                                        previousPublicId: student.imagePublicId,
+                                                                                        onProgress: (p) => setImageUploadProgress(p),
+                                                                                    });
+
+                                                                                    if (!res.success || !res.data) {
+                                                                                        setError(res.message || 'Upload failed');
+                                                                                        return;
+                                                                                    }
+
+                                                                                    const uploaded = res.data;
+                                                                                    setLandingData((prev) => {
+                                                                                        if (!prev) return prev;
+                                                                                        const updated = [...prev.results];
+                                                                                        updated[index] = {
+                                                                                            ...updated[index],
+                                                                                            image: uploaded.url,
+                                                                                            imagePublicId: uploaded.publicId,
+                                                                                        };
+                                                                                        return { ...prev, results: updated };
+                                                                                    });
+                                                                                    setError(null);
+                                                                                } catch (err: any) {
+                                                                                    setError(`Upload failed: ${err.message}`);
+                                                                                } finally {
+                                                                                    setImageUploading(false);
+                                                                                    setImageUploadProgress(0);
+                                                                                    inputEl.value = '';
+                                                                                }
+                                                                            }}
+                                                                        />
                                                                     </Button>
                                                                 </Box>
                                                             </Box>
@@ -1049,31 +1158,59 @@ const AdminLandingPage: React.FC = () => {
                                                                 />
                                                                 <Button variant="outlined" component="label" size="small" startIcon={<CloudUploadIcon />}>
                                                                     {imageUploading ? `${imageUploadProgress}%` : 'Upload Photo'}
-                                                                    <input type="file" hidden accept="image/*" onChange={async (e) => {
-                                                                        const file = e.target.files?.[0];
-                                                                        if (!file) return;
-                                                                        if (!file.type.startsWith('image/')) {
-                                                                            setError('Please select a valid image file');
-                                                                            return;
-                                                                        }
+                                                                    <input
+                                                                        type="file"
+                                                                        hidden
+                                                                        accept="image/*"
+                                                                        onChange={async (e) => {
+                                                                            const inputEl = e.currentTarget;
+                                                                            const file = e.target.files?.[0];
+                                                                            if (!file) return;
+                                                                            if (!file.type.startsWith('image/')) {
+                                                                                setError('Please select a valid image file');
+                                                                                inputEl.value = '';
+                                                                                return;
+                                                                            }
 
-                                                                        setImageUploading(true);
-                                                                        setImageUploadProgress(0);
-
-                                                                        try {
-                                                                            const imageUrl = await uploadImageToCloudinary(file, (progress) => {
-                                                                                setImageUploadProgress(progress);
-                                                                            });
-                                                                            handleArrayItemChange('faculty', index, 'image', imageUrl);
-                                                                            setError(null);
-                                                                        } catch (err: any) {
-                                                                            setError(`Upload failed: ${err.message}`);
-                                                                        } finally {
-                                                                            setImageUploading(false);
+                                                                            setImageUploading(true);
                                                                             setImageUploadProgress(0);
-                                                                            e.target.value = '';
-                                                                        }
-                                                                    }} />
+
+                                                                            try {
+                                                                                const res = await uploadLandingImageToBackend(file, {
+                                                                                    section: 'faculty',
+                                                                                    previousUrl: member.image,
+                                                                                    previousPublicId: member.imagePublicId,
+                                                                                    onProgress: (progress) => {
+                                                                                        setImageUploadProgress(progress);
+                                                                                    },
+                                                                                });
+
+                                                                                if (!res.success || !res.data) {
+                                                                                    setError(res.message || 'Upload failed');
+                                                                                    return;
+                                                                                }
+
+                                                                                const uploaded = res.data;
+                                                                                setLandingData((prev) => {
+                                                                                    if (!prev) return prev;
+                                                                                    const updated = [...prev.faculty];
+                                                                                    updated[index] = {
+                                                                                        ...updated[index],
+                                                                                        image: uploaded.url,
+                                                                                        imagePublicId: uploaded.publicId,
+                                                                                    };
+                                                                                    return { ...prev, faculty: updated };
+                                                                                });
+                                                                                setError(null);
+                                                                            } catch (err: any) {
+                                                                                setError(`Upload failed: ${err.message}`);
+                                                                            } finally {
+                                                                                setImageUploading(false);
+                                                                                setImageUploadProgress(0);
+                                                                                inputEl.value = '';
+                                                                            }
+                                                                        }}
+                                                                    />
                                                                 </Button>
                                                                 {imageUploading && (
                                                                     <LinearProgress
@@ -1162,6 +1299,7 @@ const AdminLandingPage: React.FC = () => {
                                                 accept="image/*"
                                                 multiple
                                                 onChange={async (e) => {
+                                                    const inputEl = e.currentTarget;
                                                     const files = Array.from(e.target.files || []);
                                                     if (!files.length) return;
 
@@ -1169,28 +1307,42 @@ const AdminLandingPage: React.FC = () => {
                                                     setImageUploadProgress(0);
 
                                                     try {
-                                                        const uploaded: GalleryImage[] = [];
+                                                        const uploadedItems: GalleryImage[] = [];
                                                         for (let i = 0; i < files.length; i++) {
                                                             const file = files[i];
                                                             if (!file.type.startsWith('image/')) continue;
-                                                            const url = await uploadImageToCloudinary(file, (progress) => {
-                                                                const overall = Math.round(((i / files.length) * 100) + (progress / files.length));
-                                                                setImageUploadProgress(overall);
+
+                                                            const res = await uploadLandingImageToBackend(file, {
+                                                                section: 'gallery',
+                                                                onProgress: (progress) => {
+                                                                    const overall = Math.round(((i / files.length) * 100) + (progress / files.length));
+                                                                    setImageUploadProgress(overall);
+                                                                },
                                                             });
-                                                            uploaded.push({ url });
+
+                                                            if (!res.success || !res.data) {
+                                                                setError(res.message || 'Upload failed');
+                                                                return;
+                                                            }
+
+                                                            uploadedItems.push({ url: res.data.url, publicId: res.data.publicId });
                                                         }
-                                                        const existing = landingData?.gallery || [];
-                                                        setLandingData(prev => prev ? {
-                                                            ...prev,
-                                                            gallery: [...existing, ...uploaded]
-                                                        } : prev);
+
+                                                        setLandingData((prev) =>
+                                                            prev
+                                                                ? {
+                                                                    ...prev,
+                                                                    gallery: [...(prev.gallery || []), ...uploadedItems],
+                                                                }
+                                                                : prev
+                                                        );
                                                         setError(null);
                                                     } catch (err: any) {
                                                         setError(`Upload failed: ${err.message}`);
                                                     } finally {
                                                         setImageUploading(false);
                                                         setImageUploadProgress(0);
-                                                        e.target.value = '';
+                                                        inputEl.value = '';
                                                     }
                                                 }}
                                             />
