@@ -601,6 +601,7 @@ export interface BillingSubscription {
   startDate: string;
   endDate: string;
   status: 'active' | 'replaced' | 'cancelled';
+  isTrial?: boolean;
   state: 'active' | 'expiring_soon' | 'expired' | 'replaced' | 'cancelled';
   totalDays: number;
   elapsedDays: number;
@@ -622,7 +623,33 @@ export interface BillingMonthlyRow {
   paid: number;
 }
 
+export type PlanAccessState = 'none' | 'active' | 'expiring_soon' | 'grace' | 'read_only' | 'blocked';
+
+export interface PlanStatus {
+  state: PlanAccessState;
+  isTrial: boolean;
+  planName: string | null;
+  maxStudents: number | null;
+  endDate: string | null;
+  readOnlyFrom: string | null;
+  blockedFrom: string | null;
+  daysLeft: number;
+  activeStudents: number;
+  canSeeBilling?: boolean;
+  support: { email: string; phone: string };
+}
+
+export async function getPlanStatus(): Promise<PlanStatus | null> {
+  try {
+    const response = await axios.get(`${import.meta.env.VITE_SERVER_LINK}/admin/billing/status`, { headers: getAuthHeaders() });
+    return response.data.plan as PlanStatus;
+  } catch {
+    return null;
+  }
+}
+
 export interface BillingSummary {
+  plan?: PlanStatus;
   currentSubscription: BillingSubscription | null;
   subscriptions: BillingSubscription[];
   monthly: BillingMonthlyRow[];

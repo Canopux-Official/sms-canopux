@@ -1,3 +1,4 @@
+import { forgetPlanAccess } from './planAccess';
 import { SUPPORT_EMAIL, SUPPORT_PHONE } from '../utils/support';
 import mongoose from 'mongoose';
 import Counter from '../models/Counter';
@@ -78,6 +79,7 @@ export const serializePlan = (plan: any, organizationsCount?: number) => {
         oneTimePrice: p.oneTimePrice,
         monthlyMaintenance: p.monthlyMaintenance,
         currency: p.currency,
+        maxDiscountPercent: p.maxDiscountPercent,
         ...(organizationsCount !== undefined ? { organizationsCount } : {}),
         createdAt: plan.createdAt,
         updatedAt: plan.updatedAt,
@@ -117,6 +119,7 @@ export const serializeSubscription = (sub: any, now: Date = new Date()) => {
         },
         notes: sub.notes || '',
         invoiceId: sub.invoiceId ? String(sub.invoiceId) : null,
+        isTrial: Boolean(sub.isTrial),
         createdAt: sub.createdAt,
     };
 };
@@ -281,6 +284,15 @@ export const assignPlanToOrganization = async (o: AssignPlanOptions) => {
         monthlyMaintenance: o.monthlyMaintenance,
     });
 
+    const listSubtotal = calculatePlanPrice(o.plan, { durationDays: o.durationDays }).subtotal;
+    const lowestAllowed = roundMoney(listSubtotal * (1 - plan.maxDiscountPercent / 100));
+    const charged = roundMoney(priceInfo.subtotal * (1 - (o.discountPercent ?? 0) / 100));
+    if (charged + PAYMENT_EPSILON < lowestAllowed) {
+        throw new BillingError(
+            `${plan.name} allows at most ${plan.maxDiscountPercent}% off, so the lowest price is ${plan.currency} ${lowestAllowed.toLocaleString('en-IN')} before tax. Lower the discount or pick another plan.`
+        );
+    }
+
     const previousActives: any[] = await Subscription.find({ organizationId: org._id, status: 'active' });
     let carryDays = 0;
     if (o.carryOverRemainingDays && previousActives.length) {
@@ -425,6 +437,7 @@ export const assignPlanToOrganization = async (o: AssignPlanOptions) => {
         };
         if (org.status !== 'suspended' && org.status !== 'cancelled') setFields.status = 'active';
         await Organization.updateOne({ _id: org._id }, { $set: setFields, $unset: { trialEndsAt: '' } }, { strict: false });
+        forgetPlanAccess(org._id);
 
         if (toVoid.length) {
             let remaining = creditToCarry;

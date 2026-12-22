@@ -79,6 +79,37 @@ export interface OrganizationSummary {
   createdAt: string;
 }
 
+export interface AttentionItem {
+  id: string;
+  name: string;
+  slug: string;
+  suspended: boolean;
+  state: 'none' | 'active' | 'expiring_soon' | 'grace' | 'read_only' | 'blocked';
+  isTrial: boolean;
+  planName: string | null;
+  endDate: string | null;
+  readOnlyFrom: string | null;
+  blockedFrom: string | null;
+  daysLeft: number;
+  activeStudents: number;
+  maxStudents: number | null;
+  usagePercent: number | null;
+  reasons: string[];
+}
+
+export async function getAttentionList(): Promise<ApiResponse<AttentionItem[]>> {
+  try {
+    const response = await axios.get(`${BASE_URL}/platform/organizations/attention`, { headers: getPlatformAuthHeaders() });
+    return { success: true, data: response.data.items, status: response.status };
+  } catch (error) {
+    return {
+      success: false,
+      status: extractStatus(error),
+      message: extractErrorMessage(error, 'Failed to fetch the attention list'),
+    };
+  }
+}
+
 export async function getOrganizations(): Promise<ApiResponse<OrganizationSummary[]>> {
   try {
     const config: AxiosRequestConfig = {
@@ -107,6 +138,7 @@ export interface PlanSummary {
   oneTimePrice: number;
   monthlyMaintenance: number;
   currency: string;
+  maxDiscountPercent?: number;
   organizationsCount?: number;
 }
 
@@ -137,6 +169,7 @@ export interface PlanFormInput {
   price: number;
   monthlyMaintenance: number;
   currency?: string;
+  maxDiscountPercent?: number;
 }
 
 export async function createPlan(payload: PlanFormInput): Promise<ApiResponse<{ plan: PlanSummary }>> {

@@ -177,7 +177,7 @@ export default function CreateOrganization() {
                 : 'The organization was created, but the credentials email could not be sent — please share the login details with the institute manually.'}
             </Typography>
             <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
-              No plan is assigned yet — open the organization and use “Assign plan” when you're ready.
+              A free 30-day trial for up to 100 students starts now. Open the organization and use “Assign plan” when they pick a plan.
             </Typography>
             <Stack direction="row" spacing={2} justifyContent="center">
               <Button variant="outlined" onClick={() => window.location.reload()}>Add Another</Button>

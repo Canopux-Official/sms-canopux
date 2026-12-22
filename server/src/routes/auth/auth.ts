@@ -9,6 +9,7 @@ import { sendOtp, verifyOtp, resendOtp } from '../../controllers/otpController';
 import { changePassword } from '../../controllers/studentController';
 import verifyAuth, { AuthRequest, getAccessBlock } from '../../middlewares/verifyAuth';
 import resolveTenant, { TenantRequest } from '../../middlewares/resolveTenant';
+import { PLAN_BLOCKED, blockedMessage, getPlanAccess } from '../../services/planAccess';
 import { TOO_MANY_LOGINS, clearLoginAttempts, isLoginBlocked } from '../../utils/loginLimit';
 import { clearSessionCookie, hashToken, signAccessToken, readRefreshToken, startSession } from '../../utils/sessions';
 
@@ -52,6 +53,11 @@ router.post('/getLoggedInUser', resolveTenant, async (req: TenantRequest, res): 
         }
 
         await clearLoginAttempts(ip, account);
+
+        const plan = await getPlanAccess(req.organizationId);
+        if (plan.state === 'blocked') {
+            return res.status(403).json({ success: false, message: blockedMessage(isAdmin ? role : 'student'), code: PLAN_BLOCKED });
+        }
 
         if (!user.email) {
             const tokens = await startSession(req, res, 'Student', {
@@ -192,7 +198,7 @@ router.post('/refresh', async (req, res) => {
 
     const block = await getAccessBlock(decoded);
     if (block) {
-        return res.status(403).json({ success: false, message: block.message });
+        return res.status(403).json({ success: false, message: block.message, code: block.code });
     }
 
     return res.status(200).json({

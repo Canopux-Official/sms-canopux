@@ -30,6 +30,8 @@ export interface ISubscription extends Document {
     notes?: string;
     createdBy?: string;
     invoiceId?: mongoose.Types.ObjectId;
+    isTrial?: boolean;
+    remindersSent?: string[];
 }
 
 const SubscriptionSchema: Schema = new Schema({
@@ -62,8 +64,11 @@ const SubscriptionSchema: Schema = new Schema({
     notes: { type: String, default: '' },
     createdBy: { type: String },
     invoiceId: { type: Schema.Types.ObjectId, ref: 'Invoice' },
+    isTrial: { type: Boolean, default: false },
+    remindersSent: { type: [String], default: [] },
 }, { timestamps: true });
 
 SubscriptionSchema.index({ organizationId: 1, status: 1, startDate: -1 });
+SubscriptionSchema.index({ status: 1, endDate: 1 });
 
 export default mongoose.model<ISubscription>('Subscription', SubscriptionSchema);

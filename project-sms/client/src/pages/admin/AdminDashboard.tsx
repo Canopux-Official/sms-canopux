@@ -22,6 +22,7 @@ import AdminBilling from './AdminBilling';
 import AdminFeeManagement from './AdminFeeManagement';
 import PhoneAppPage from '../../components/PhoneAppPage';
 import AdminBrandingPage from '../../components/admin/settings/AdminBranding';
+import PlanBanner from '../../components/admin/PlanBanner';
 
 const AdminDashboard: React.FC = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -41,6 +42,7 @@ const AdminDashboard: React.FC = () => {
       <MainContent>
         <AdminHeader adminName={adminName} handleDrawerToggle={handleDrawerToggle} />
         <ContentWrapper>
+          <PlanBanner />
           <Routes>
             <Route path="/" element={<DashboardHome />} />
             <Route path="students" element={<StudentsPage />} />

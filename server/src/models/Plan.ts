@@ -12,6 +12,7 @@ export interface IPlan extends Document {
     pricingModel: 'fixed' | 'per_student';
     pricePerStudent: number;
     currency: string;
+    maxDiscountPercent: number;
 }
 
 const PlanSchema: Schema = new Schema({
@@ -63,6 +64,12 @@ const PlanSchema: Schema = new Schema({
     currency: {
         type: String,
         default: 'INR',
+    },
+    maxDiscountPercent: {
+        type: Number,
+        default: 100,
+        min: 0,
+        max: 100,
     },
 }, { timestamps: true });
 

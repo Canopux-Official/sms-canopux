@@ -1,5 +1,6 @@
 import { Router, Request, Response } from 'express';
 import materialController from '../controllers/materialcontroller';
+import { sendPlanReminders } from '../services/planReminders';
 
 const router = Router();
 
@@ -10,14 +11,19 @@ router.get('/cleanup', async (req: Request, res: Response) => {
     return res.status(401).json({ error: 'Unauthorized' });
   }
 
-  try {
-    console.log('Starting scheduled cleanup...');
-    await materialController.cleanupInactiveMaterials();
-    res.status(200).json({ success: true, message: 'Cleanup successful' });
-  } catch (error) {
-    console.error('Cleanup failed:', error);
-    res.status(500).json({ error: 'Internal Server Error' });
-  }
+  const [reminders, cleanup] = await Promise.allSettled([
+    sendPlanReminders(),
+    materialController.cleanupInactiveMaterials(),
+  ]);
+  if (reminders.status === 'rejected') console.error('Plan reminders failed:', reminders.reason);
+  if (cleanup.status === 'rejected') console.error('Cleanup failed:', cleanup.reason);
+
+  const ok = reminders.status === 'fulfilled' && cleanup.status === 'fulfilled';
+  res.status(ok ? 200 : 500).json({
+    success: ok,
+    reminders: reminders.status === 'fulfilled' ? reminders.value : null,
+    cleanup: cleanup.status === 'fulfilled',
+  });
 });
 
 export default router;

@@ -21,6 +21,7 @@ const emptyForm = (): PlanFormInput => ({
   price: 0,
   monthlyMaintenance: 0,
   currency: 'INR',
+  maxDiscountPercent: 100,
 });
 
 export default function PlanFormDialog({ open, plan, onClose, onSaved }: PlanFormDialogProps) {
@@ -42,6 +43,7 @@ export default function PlanFormDialog({ open, plan, onClose, onSaved }: PlanFor
         price: plan.oneTimePrice,
         monthlyMaintenance: plan.monthlyMaintenance,
         currency: plan.currency,
+        maxDiscountPercent: plan.maxDiscountPercent ?? 100,
       });
       setUnlimited(plan.maxStudents === null);
     } else {
@@ -58,6 +60,8 @@ export default function PlanFormDialog({ open, plan, onClose, onSaved }: PlanFor
     if (form.name.trim().length < 2) return setError('Plan name must be at least 2 characters');
     if (!unlimited && (form.maxStudents === null || form.maxStudents < 1)) return setError('Enter a student limit, or mark this plan as unlimited');
     if (!(form.price >= 0) || !(form.monthlyMaintenance >= 0)) return setError('Fees cannot be negative');
+    const cap = form.maxDiscountPercent ?? 100;
+    if (!(cap >= 0 && cap <= 100)) return setError('Max discount must be between 0 and 100 percent');
 
     setSaving(true);
     const payload: PlanFormInput = { ...form, maxStudents: unlimited ? null : form.maxStudents };
@@ -128,6 +132,13 @@ export default function PlanFormDialog({ open, plan, onClose, onSaved }: PlanFor
               onChange={(e) => setForm({ ...form, monthlyMaintenance: Number(e.target.value) })}
               helperText="Fixed amount billed for every month of the duration"
               slotProps={{ input: { startAdornment: <InputAdornment position="start">{form.currency}</InputAdornment> }, htmlInput: { min: 0, step: '0.01' } }}
+            />
+
+            <TextField
+              label="Max discount" type="number" value={form.maxDiscountPercent ?? 100} fullWidth
+              onChange={(e) => setForm({ ...form, maxDiscountPercent: e.target.value === '' ? 100 : Number(e.target.value) })}
+              helperText="The most anyone can take off this plan when assigning it. 100 means no limit."
+              slotProps={{ input: { endAdornment: <InputAdornment position="end">%</InputAdornment> }, htmlInput: { min: 0, max: 100, step: '1' } }}
             />
           </Stack>
         </DialogContent>

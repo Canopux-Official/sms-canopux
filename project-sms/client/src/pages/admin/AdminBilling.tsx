@@ -83,6 +83,11 @@ export default function AdminBilling() {
   if (!summary) return null;
 
   const current = summary.currentSubscription;
+  const plan = summary.plan;
+  const usage = plan?.maxStudents ? Math.min(100, Math.round((plan.activeStudents / plan.maxStudents) * 100)) : null;
+  const usageColor = usage === null ? '#2f6fed' : usage >= 100 ? '#c62828' : usage >= 90 ? '#c77700' : '#2f6fed';
+  const date = (value: string | null | undefined) =>
+    value ? new Date(value).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
 
   return (
     <Box>
@@ -91,11 +96,30 @@ export default function AdminBilling() {
       </Stack>
 
       <Stack spacing={3}>
+        {plan?.state === 'read_only' && (
+          <Alert severity="error">
+            Your plan ended on {date(plan.endDate)}. The account is view only: nothing can be changed until you renew, and nothing has been deleted.
+            If it isn't renewed, it closes for everyone on {date(plan.blockedFrom)}. To renew, write to {SUPPORT.email} or call {SUPPORT.phone}.
+          </Alert>
+        )}
+        {plan?.state === 'grace' && (
+          <Alert severity="warning">
+            Your plan ended on {date(plan.endDate)}. Everything still works until {date(plan.readOnlyFrom)}, then admins can only view data until you renew.
+            To renew, write to {SUPPORT.email} or call {SUPPORT.phone}.
+          </Alert>
+        )}
+        {plan?.isTrial && (plan.state === 'active' || plan.state === 'expiring_soon') && (
+          <Alert severity="info">
+            You are on the free trial until {date(plan.endDate)}, with every feature open for up to {plan.maxStudents} students.
+            To pick a plan, write to {SUPPORT.email} or call {SUPPORT.phone}.
+          </Alert>
+        )}
         <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'repeat(2, minmax(0, 1fr))', md: 'repeat(4, minmax(0, 1fr))' }, gap: 2 }}>
           <StatBox
-            label="Students"
-            value={current?.maxStudents != null ? `${current.maxStudents} limit` : 'Unlimited'}
-            icon={<GroupIcon />} accent="#2f6fed"
+            label="Active students"
+            value={plan?.maxStudents ? `${plan.activeStudents} of ${plan.maxStudents}` : `${plan?.activeStudents ?? 0}`}
+            icon={<GroupIcon />} accent={usageColor}
+            hint={plan?.maxStudents ? `${Math.max(0, plan.maxStudents - plan.activeStudents)} places left` : 'No limit'}
           />
           <StatBox
             label="Days remaining"
@@ -118,7 +142,31 @@ export default function AdminBilling() {
           <Typography variant="overline" color="text.secondary">Current plan</Typography>
           {current ? (
             <Stack spacing={2} sx={{ mt: 1 }}>
-              <Typography variant="h6" fontWeight={800}>{current.planName}</Typography>
+              <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap">
+                <Typography variant="h6" fontWeight={800}>{current.planName}</Typography>
+                {current.isTrial && <Chip size="small" color="info" label="Free trial" />}
+              </Stack>
+              {current.planDescription && (
+                <Typography variant="body2" color="text.secondary">{current.planDescription}</Typography>
+              )}
+              {usage !== null && plan && (
+                <Stack spacing={0.75}>
+                  <Stack direction="row" justifyContent="space-between" alignItems="baseline">
+                    <Typography variant="body2" fontWeight={700}>Students used</Typography>
+                    <Typography variant="caption" color="text.secondary">{plan.activeStudents} of {plan.maxStudents} active students</Typography>
+                  </Stack>
+                  <LinearProgress
+                    variant="determinate"
+                    value={usage}
+                    sx={{ height: 8, borderRadius: 4, bgcolor: 'action.hover', '& .MuiLinearProgress-bar': { bgcolor: usageColor, borderRadius: 4 } }}
+                  />
+                  {usage >= 90 && (
+                    <Typography variant="caption" sx={{ color: usageColor }}>
+                      {usage >= 100 ? 'Limit reached: new students cannot be added.' : 'Almost full.'} Deactivate students who have left, or write to {SUPPORT.email} to move up a plan.
+                    </Typography>
+                  )}
+                </Stack>
+              )}
               <Stack spacing={1}>
                 <Stack direction="row" justifyContent="space-between" alignItems="baseline">
                   <Typography variant="body2" fontWeight={700} sx={{ color: STATE_COLOR[current.state] }}>
@@ -138,9 +186,11 @@ export default function AdminBilling() {
                   <Typography variant="caption" color="text.secondary">{new Date(current.endDate).toLocaleDateString()}</Typography>
                 </Stack>
               </Stack>
-              <Typography variant="body2" color="text.secondary">
-                Amount paid: {money(current.pricing.total, current.pricing.currency)}
-              </Typography>
+              {!current.isTrial && (
+                <Typography variant="body2" color="text.secondary">
+                  Plan price: {money(current.pricing.total, current.pricing.currency)}
+                </Typography>
+              )}
             </Stack>
           ) : (
             <Typography color="text.secondary" sx={{ mt: 1 }}>No active plan. Contact Canopux at {SUPPORT.email} or {SUPPORT.phone} to get set up.</Typography>

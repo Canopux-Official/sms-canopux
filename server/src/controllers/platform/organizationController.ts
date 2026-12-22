@@ -28,6 +28,7 @@ import FeePayment from '../../models/FeePayment';
 import Session from '../../models/Session';
 import { PlatformAuthRequest } from '../../middlewares/verifyPlatformAuth';
 import { getOrganizationBillingSnapshot, serializePlan } from '../../services/billingService';
+import { TRIAL_DAYS, TRIAL_MAX_STUDENTS, formatPlanDate, planAccessFromSubscription, trialEndDate } from '../../services/planAccess';
 import {
   addInstituteAddress,
   getInstituteAddressStatus,
@@ -63,7 +64,8 @@ const buildCredentialsEmailHtml = (
   slug: string,
   username: string,
   phoneNumber: string,
-  tempPassword: string
+  tempPassword: string,
+  trialEnds: Date
 ): string => {
   return `
     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #e0e0e0; border-radius: 8px; overflow: hidden; background-color: #ffffff;">
@@ -95,6 +97,9 @@ const buildCredentialsEmailHtml = (
         </table>
         <p style="color: #D32F2F; font-size: 13px;">
           For security, please log in and change this password from Admin Access Control.
+        </p>
+        <p style="color: #333333; font-size: 14px; line-height: 1.6; background-color: #E8F5E9; padding: 12px 14px; border-radius: 6px;">
+          <strong>Your ${TRIAL_DAYS}-day free trial has started.</strong> Every feature is open, for up to ${TRIAL_MAX_STUDENTS} students, until ${formatPlanDate(trialEnds)}. To pick a plan, reply to this email or call ${SUPPORT_PHONE}.
         </p>
         <p style="color: #555555; font-size: 13px; line-height: 1.6;">
           To share the app with your staff and students, open <strong>Phone App</strong> in the menu. It has your institute code, a QR to print and a ready message to send.
@@ -310,6 +315,36 @@ export const createOrganization = async (req: Request, res: Response) => {
 
     await LandingPage.create({ organizationId: createdOrganization._id });
 
+    const trialStart = new Date();
+    const trialEnds = trialEndDate(trialStart);
+    await Subscription.create({
+      organizationId: createdOrganization._id,
+      planSnapshot: {
+        name: 'Free trial',
+        description: `${TRIAL_DAYS} days free, every feature, up to ${TRIAL_MAX_STUDENTS} students`,
+        maxStudents: TRIAL_MAX_STUDENTS,
+        durationDays: TRIAL_DAYS,
+        pricingModel: 'fixed',
+        price: 0,
+        pricePerStudent: 0,
+        oneTimePrice: 0,
+        monthlyMaintenance: 0,
+        maintenanceMonths: 0,
+      },
+      startDate: trialStart,
+      endDate: trialEnds,
+      status: 'active',
+      pricing: { subtotal: 0, discountPercent: 0, discountAmount: 0, taxPercent: 0, taxAmount: 0, total: 0, currency: 'INR' },
+      notes: 'Started automatically when the institute was created',
+      createdBy: (req as PlatformAuthRequest).platformUser?.email,
+      isTrial: true,
+    });
+    await Organization.updateOne(
+      { _id: createdOrganization._id },
+      { $set: { currentPeriodStart: trialStart, currentPeriodEnd: trialEnds, trialEndsAt: trialEnds } },
+      { strict: false }
+    );
+
     await addInstituteAddress(slug).catch((err) => console.error('Failed to add institute address:', err));
 
     let adminCredentialsEmailed = false;
@@ -318,7 +353,7 @@ export const createOrganization = async (req: Request, res: Response) => {
         from: mailFrom('Vidyorbit by Canopux'),
         to: contactEmail,
         subject: `Your Vidyorbit account for ${createdOrganization.name} is ready`,
-        html: buildCredentialsEmailHtml(escapeHtml(createdOrganization.name), createdOrganization.slug, createdOrganization.username, escapeHtml(contactPhone), tempPassword)
+        html: buildCredentialsEmailHtml(escapeHtml(createdOrganization.name), createdOrganization.slug, createdOrganization.username, escapeHtml(contactPhone), tempPassword, trialEnds)
       });
       adminCredentialsEmailed = true;
     } catch (mailError) {
@@ -343,6 +378,7 @@ export const createOrganization = async (req: Request, res: Response) => {
       await Organization.findByIdAndDelete(createdOrganization._id).catch(() => undefined);
       await Admin.deleteMany({ organizationId: createdOrganization._id }).catch(() => undefined);
       await LandingPage.deleteMany({ organizationId: createdOrganization._id }).catch(() => undefined);
+      await Subscription.deleteMany({ organizationId: createdOrganization._id }).catch(() => undefined);
     }
 
     if (error?.code === 11000) {
@@ -642,3 +678,56 @@ const addressHandler = (action: (slug: string) => Promise<string>) => async (req
 
 export const getOrganizationAddress = addressHandler(getInstituteAddressStatus);
 export const setUpOrganizationAddress = addressHandler(setUpInstituteAddress);
+
+export const getAttentionList = async (_req: Request, res: Response) => {
+  try {
+    const now = new Date();
+    const [orgs, subs, counts] = await Promise.all([
+      Organization.find({ status: { $ne: 'cancelled' } }).select('_id name slug status').lean(),
+      Subscription.find({ status: 'active' }).sort({ startDate: -1, createdAt: -1 }).select('organizationId planSnapshot startDate endDate isTrial').lean(),
+      Student.aggregate([{ $match: { isActive: true } }, { $group: { _id: '$organizationId', n: { $sum: 1 } } }]),
+    ]);
+
+    const latestSub = new Map<string, any>();
+    for (const s of subs) if (!latestSub.has(String(s.organizationId))) latestSub.set(String(s.organizationId), s);
+    const studentCount = new Map(counts.map((c: any) => [String(c._id), c.n as number]));
+
+    const rank: Record<string, number> = { blocked: 0, read_only: 1, grace: 2, expiring_soon: 3, active: 4, none: 5 };
+    const items = orgs.flatMap((org: any) => {
+      const access = planAccessFromSubscription(latestSub.get(String(org._id)) || null, now);
+      const activeStudents = studentCount.get(String(org._id)) || 0;
+      const usagePercent = access.maxStudents ? Math.round((activeStudents / access.maxStudents) * 100) : null;
+      const reasons: string[] = [];
+      if (access.state === 'blocked') reasons.push('Closed: plan not renewed');
+      else if (access.state === 'read_only') reasons.push('View only: plan not renewed');
+      else if (access.state === 'grace') reasons.push('Plan ended, in grace days');
+      else if (access.state === 'expiring_soon') reasons.push(access.isTrial ? 'Trial ending soon' : 'Plan ending soon');
+      else if (access.isTrial && access.state === 'active') reasons.push('On free trial');
+      if (usagePercent !== null && usagePercent >= 90) reasons.push(usagePercent >= 100 ? 'Student limit reached' : 'Near student limit');
+      if (!reasons.length) return [];
+      return [{
+        id: String(org._id),
+        name: org.name,
+        slug: org.slug,
+        suspended: org.status === 'suspended',
+        state: access.state,
+        isTrial: access.isTrial,
+        planName: access.planName,
+        endDate: access.endDate,
+        readOnlyFrom: access.readOnlyFrom,
+        blockedFrom: access.blockedFrom,
+        daysLeft: access.daysLeft,
+        activeStudents,
+        maxStudents: access.maxStudents,
+        usagePercent,
+        reasons,
+      }];
+    });
+
+    items.sort((a, b) => (rank[a.state] - rank[b.state]) || (a.daysLeft - b.daysLeft));
+    return res.status(200).json({ success: true, items });
+  } catch (error) {
+    console.error('Error building attention list:', error);
+    return res.status(500).json({ success: false, message: 'Server error building attention list' });
+  }
+};

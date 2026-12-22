@@ -1,0 +1,78 @@
+.price { background: var(--board); color: var(--chalk); }
+.price .lede { color: var(--chalk-soft); }
+
+.price-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1.75rem 3rem; }
+
+.price-switch { display: inline-flex; padding: 5px; border-radius: 12px; background: var(--board-deep); }
+.price-switch button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 46px;
+  padding: 0 1.15rem;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--chalk-soft);
+  font-weight: 650;
+  cursor: pointer;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+.price-switch button span { padding: 0.1rem 0.5rem; border-radius: 999px; background: rgb(247 203 69 / 0.18); color: var(--yellow); font-size: 0.85rem; }
+.price-switch button[aria-pressed='true'] { background: var(--chalk); color: var(--ink); }
+.price-switch button[aria-pressed='true'] span { background: var(--yellow); color: var(--ink); }
+
+
+.price-plans { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.25rem; margin-top: 2.25rem; list-style: none; }
+.price-plans li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 1.75rem 1.5rem 1.5rem;
+  border-radius: 12px;
+  background: var(--chalk);
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.price-plans li.is-popular { box-shadow: 0 0 0 4px var(--yellow); }
+.price-tag { position: absolute; top: -0.85rem; left: 1.5rem; padding: 0.15rem 0.7rem; border-radius: 999px; background: var(--yellow); font-size: 0.9rem; font-weight: 700; }
+.price-students { margin-top: 0.25rem; color: var(--ink-soft); }
+.price-amount { display: flex; align-items: baseline; gap: 0.3rem; margin-top: 1.25rem; }
+.price-amount strong { font-size: clamp(2.2rem, 3.2vw, 2.8rem); font-weight: 700; font-stretch: 112%; line-height: 1; letter-spacing: -0.02em; }
+.price-amount span { color: var(--ink-soft); }
+.price-note { margin-top: 0.35rem; font-size: 1rem; color: var(--ink-soft); }
+.price-students strong { color: var(--ink); }
+.price-facts { display: grid; gap: 0.5rem; margin-top: 1.25rem; padding-top: 1.1rem; border-top: 1px solid var(--rule); font-size: 1rem; }
+.price-facts div { display: flex; justify-content: space-between; gap: 1rem; }
+.price-facts dt { color: var(--ink-soft); }
+.price-facts dd { font-weight: 650; text-align: right; }
+.price-support { flex: 1; margin: 1.1rem 0 1.5rem; padding-top: 1.1rem; border-top: 1px solid var(--rule); font-size: 1rem; }
+.price-support span { display: block; margin-bottom: 0.2rem; color: var(--ink-soft); font-size: 0.9rem; }
+.price-plans .btn { width: 100%; }
+.btn-line { background: transparent; color: var(--board); box-shadow: inset 0 0 0 2px var(--board); }
+@media (hover: hover) { .btn-line:hover { background: var(--mist); } }
+.price-plans :focus-visible { outline-color: var(--pen-blue); }
+
+.price-clear { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; margin-top: 2.5rem; list-style: none; }
+.price-clear li { display: grid; align-content: start; gap: 0.35rem; padding: 1.1rem 1.2rem; border-radius: 12px; background: var(--board-deep); }
+.price-clear strong { color: var(--yellow); font-size: 1.05rem; }
+.price-clear span { color: var(--chalk-soft); font-size: 1rem; }
+
+.price-features { margin-top: 3.5rem; }
+.price-features > h3 { font-size: clamp(1.5rem, 2.4vw, 2rem); }
+.price-groups { columns: 3 18rem; column-gap: 2.5rem; margin-top: 1.5rem; }
+.price-group { break-inside: avoid; margin-bottom: 1.75rem; }
+.price-group h4 { margin-bottom: 0.6rem; font-size: 1.1rem; color: var(--yellow); }
+.price-group ul { display: grid; gap: 0.55rem; list-style: none; }
+.price-group li { display: flex; gap: 0.6rem; align-items: start; color: var(--chalk); }
+.price-group svg { flex: none; margin-top: 0.25rem; color: var(--yellow); }
+
+@media (max-width: 1100px) { .price-plans { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 2rem; } }
+@media (max-width: 900px) { .price-clear { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 560px) { .price-plans { grid-template-columns: minmax(0, 1fr); } }
+.price-switch button { white-space: nowrap; }
+@media (max-width: 560px) {
+  .price-switch { display: flex; width: 100%; }
+  .price-switch button { flex: 1; justify-content: center; padding: 0 0.6rem; }
+  .price-switch button span { font-size: 0.75rem; }
+}

@@ -28,6 +28,7 @@ export interface PlanLike {
     currency?: string;
     pricingModel?: string;
     pricePerStudent?: number;
+    maxDiscountPercent?: number | null;
 }
 
 export interface NormalizedPlan {
@@ -39,6 +40,7 @@ export interface NormalizedPlan {
     oneTimePrice: number;
     monthlyMaintenance: number;
     currency: string;
+    maxDiscountPercent: number;
 }
 
 export const normalizePlan = (plan: PlanLike): NormalizedPlan => {
@@ -70,6 +72,7 @@ export const normalizePlan = (plan: PlanLike): NormalizedPlan => {
         oneTimePrice: roundMoney(oneTimePrice),
         monthlyMaintenance: roundMoney(monthlyMaintenance),
         currency: plan.currency || 'INR',
+        maxDiscountPercent: clamp(toNumber(plan.maxDiscountPercent, 100), 0, 100),
     };
 };
 

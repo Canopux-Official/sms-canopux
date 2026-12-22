@@ -2,6 +2,7 @@ import { renderToString } from 'react-dom/server';
 import App from './App';
 import { CONTACT, PRODUCT } from './data/site';
 import { QUESTIONS } from './data/questions';
+import { PLANS } from './data/plans';
 
 export const html = renderToString(<App />);
 
@@ -40,6 +41,14 @@ export const jsonLd = {
       operatingSystem: 'Web browser',
       featureList: ['Attendance register', 'Marks, ranks and report cards', 'Fee instalments and receipts', 'Notices', 'Study material', 'Student portal', 'Institute website'],
       publisher: { '@id': canopux['@id'] },
+      offers: PLANS.map((plan) => ({
+        '@type': 'Offer',
+        name: `${plan.name}, up to ${plan.students} students`,
+        url: `${url}#pricing`,
+        priceCurrency: 'INR',
+        price: plan.monthly,
+        priceSpecification: { '@type': 'UnitPriceSpecification', price: plan.monthly, priceCurrency: 'INR', unitCode: 'MON' },
+      })),
     },
     {
       '@type': 'FAQPage',

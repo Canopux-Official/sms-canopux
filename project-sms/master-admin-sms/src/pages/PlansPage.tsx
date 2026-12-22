@@ -110,15 +110,16 @@ export default function PlansPage() {
                   <TableCell>Duration</TableCell>
                   <TableCell>One-time fee</TableCell>
                   <TableCell>Monthly maintenance</TableCell>
+                  <TableCell>Max discount</TableCell>
                   <TableCell>Institutes</TableCell>
                   <TableCell align="right">Actions</TableCell>
                 </TableRow>
               </TableHead>
               <TableBody>
                 {loading ? (
-                  <TableRow><TableCell colSpan={7} align="center" sx={{ py: 8 }}><CircularProgress size={28} /></TableCell></TableRow>
+                  <TableRow><TableCell colSpan={8} align="center" sx={{ py: 8 }}><CircularProgress size={28} /></TableCell></TableRow>
                 ) : plans.length === 0 ? (
-                  <TableRow><TableCell colSpan={7} align="center" sx={{ py: 8 }}>
+                  <TableRow><TableCell colSpan={8} align="center" sx={{ py: 8 }}>
                     <Typography color="text.secondary">No plans yet — create the first one.</Typography>
                   </TableCell></TableRow>
                 ) : (
@@ -136,6 +137,7 @@ export default function PlansPage() {
                       <TableCell>{plan.durationDays === 30 ? 'Monthly' : plan.durationDays === 365 ? 'Yearly' : `${plan.durationDays} days`}</TableCell>
                       <TableCell>{money(plan.oneTimePrice, plan.currency)}</TableCell>
                       <TableCell>{money(plan.monthlyMaintenance, plan.currency)} / month</TableCell>
+                      <TableCell>{(plan.maxDiscountPercent ?? 100) >= 100 ? 'No limit' : `${plan.maxDiscountPercent}%`}</TableCell>
                       <TableCell>{plan.organizationsCount ?? 0}</TableCell>
                       <TableCell align="right">
                         <Stack direction="row" spacing={0.5} justifyContent="flex-end">

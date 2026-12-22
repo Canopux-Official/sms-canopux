@@ -11,7 +11,8 @@ import DomainIcon from '@mui/icons-material/Domain';
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
 import DeleteForeverIcon from '@mui/icons-material/DeleteForever';
 import BlockIcon from '@mui/icons-material/Block';
-import { INSTITUTE_DOMAIN, deleteOrganization, getOrganizations, updateOrganizationStatus, type OrganizationSummary } from '../api/platformApiFunctions';
+import { INSTITUTE_DOMAIN, deleteOrganization, getAttentionList, getOrganizations, updateOrganizationStatus, type AttentionItem, type OrganizationSummary } from '../api/platformApiFunctions';
+import AttentionList from '../components/AttentionList';
 import { usePlatformAuth } from '../context/PlatformAuthContext';
 import AppShell from '../components/AppShell';
 import StatCard from '../components/StatCard';
@@ -26,6 +27,7 @@ export default function OrganizationList() {
   const navigate = useNavigate();
 
   const [organizations, setOrganizations] = useState<OrganizationSummary[]>([]);
+  const [attention, setAttention] = useState<AttentionItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState('');
@@ -43,7 +45,8 @@ export default function OrganizationList() {
   const loadOrganizations = useCallback(async () => {
     setLoading(true);
     setError(null);
-    const result = await getOrganizations();
+    const [result, attentionResult] = await Promise.all([getOrganizations(), getAttentionList()]);
+    if (attentionResult.success && attentionResult.data) setAttention(attentionResult.data);
     if (result.success && result.data) {
       setOrganizations(result.data);
     } else if (result.status === 401) {
@@ -133,6 +136,8 @@ export default function OrganizationList() {
         </Box>
 
         {error && <Alert severity="error" onClose={() => setError(null)}>{error}</Alert>}
+
+        <AttentionList items={attention} />
 
         <TextField
           size="small"

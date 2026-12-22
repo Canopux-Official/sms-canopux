@@ -19,6 +19,7 @@ interface ParsedPlan {
     pricePerStudent: 0;
     monthlyPrice: number;
     currency: string;
+    maxDiscountPercent: number;
 }
 
 const parsePlanInput = (body: any, existing?: any): { error?: string; data?: ParsedPlan } => {
@@ -64,6 +65,13 @@ const parsePlanInput = (body: any, existing?: any): { error?: string; data?: Par
     const currency = has('currency') ? String(body.currency ?? '').trim().toUpperCase() : base.currency;
     if (!/^[A-Z]{3}$/.test(currency)) return { error: 'Currency must be a 3-letter code such as INR' };
 
+    const maxDiscountPercent = has('maxDiscountPercent')
+        ? Number(isBlank(body.maxDiscountPercent) ? 100 : body.maxDiscountPercent)
+        : base.maxDiscountPercent;
+    if (!Number.isFinite(maxDiscountPercent) || maxDiscountPercent < 0 || maxDiscountPercent > 100) {
+        return { error: 'Max discount must be between 0 and 100 percent' };
+    }
+
     return {
         data: {
             name, description, minStudents, maxStudents, durationDays,
@@ -73,6 +81,7 @@ const parsePlanInput = (body: any, existing?: any): { error?: string; data?: Par
             pricePerStudent: 0,
             monthlyPrice: roundMoney(monthlyMaintenance),
             currency,
+            maxDiscountPercent: roundMoney(maxDiscountPercent),
         },
     };
 };

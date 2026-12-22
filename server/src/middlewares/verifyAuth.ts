@@ -4,6 +4,7 @@ import jwt from 'jsonwebtoken';
 import Admin from '../models/Admin';
 import Student from '../models/Student';
 import Organization from '../models/Organization';
+import { PLAN_BLOCKED, PLAN_READ_ONLY, blockedMessage, getPlanAccess, isWriteMethod, readOnlyMessage } from '../services/planAccess';
 
 export interface AuthRequest extends Request {
   user?: {
@@ -16,14 +17,22 @@ export interface AuthRequest extends Request {
   };
 }
 
+export interface AccessBlock {
+  status: number;
+  message: string;
+  code?: string;
+}
+
 export const getAccessBlock = async (
-  user: NonNullable<AuthRequest["user"]>
-): Promise<{ status: number; message: string } | null> => {
+  user: NonNullable<AuthRequest["user"]>,
+  method = "GET"
+): Promise<AccessBlock | null> => {
   const isStudent = user.role === "student";
-  const [organization, student, adminStillValid] = await Promise.all([
+  const [organization, student, adminStillValid, plan] = await Promise.all([
     user.organizationId ? Organization.findById(user.organizationId).select("status").lean() : null,
     isStudent ? Student.findOne({ _id: user.id, organizationId: user.organizationId }).select("isActive").lean() : null,
     user.role === "student" ? null : Admin.exists({ _id: user.id, role: user.role, organizationId: user.organizationId }),
+    user.organizationId && !user.impersonatedByPlatformAdmin ? getPlanAccess(user.organizationId) : null,
   ]);
 
   if (!organization) {
@@ -32,6 +41,10 @@ export const getAccessBlock = async (
 
   if (organization.status === "suspended" && !user.impersonatedByPlatformAdmin) {
     return { status: 403, message: SUSPENDED_MESSAGE };
+  }
+
+  if (plan?.state === "blocked") {
+    return { status: 403, message: blockedMessage(user.role), code: PLAN_BLOCKED };
   }
 
   if (isStudent) {
@@ -44,7 +57,13 @@ export const getAccessBlock = async (
     return null;
   }
 
-  return adminStillValid ? null : { status: 401, message: "Session expired. Please login again." };
+  if (!adminStillValid) return { status: 401, message: "Session expired. Please login again." };
+
+  if (plan?.state === "read_only" && isWriteMethod(method)) {
+    return { status: 403, message: readOnlyMessage(plan), code: PLAN_READ_ONLY };
+  }
+
+  return null;
 };
 
 const verifyAuth = async (
@@ -97,9 +116,10 @@ const verifyAuth = async (
       return;
     }
 
-    const block = await getAccessBlock(decoded);
+    const isAuthRoute = req.originalUrl.startsWith("/auth/");
+    const block = await getAccessBlock(decoded, isAuthRoute ? "GET" : req.method);
     if (block) {
-      res.status(block.status).json({ success: false, message: block.message });
+      res.status(block.status).json({ success: false, message: block.message, code: block.code });
       return;
     }
 

@@ -51,11 +51,15 @@ export default function AssignPlanDialog({ open, organizationId, organizationNam
     })();
   }, [open]);
 
+  const selectedPlan = plans.find((p) => p.id === planId);
+  const discountCap = selectedPlan?.maxDiscountPercent ?? 100;
+
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setError(null);
 
     if (!planId) return setError('Select a plan');
+    if (discountPercent > discountCap) return setError(`${selectedPlan?.name ?? 'This plan'} allows at most ${discountCap}% off`);
 
     setSaving(true);
     const result = await assignPlanToOrganization(organizationId, {
@@ -116,11 +120,14 @@ export default function AssignPlanDialog({ open, organizationId, organizationNam
             <Stack direction="row" spacing={2}>
               <TextField
                 label="Discount %" type="number" fullWidth value={discountPercent}
-                onChange={(e) => setDiscountPercent(Number(e.target.value))} slotProps={{ htmlInput: { min: 0, max: 100 } }}
+                onChange={(e) => setDiscountPercent(Number(e.target.value))} slotProps={{ htmlInput: { min: 0, max: discountCap } }}
+                error={discountPercent > discountCap}
+                helperText={discountCap < 100 ? `Up to ${discountCap}% on this plan` : ' '}
               />
               <TextField
                 label="Tax %" type="number" fullWidth value={taxPercent}
                 onChange={(e) => setTaxPercent(Number(e.target.value))} slotProps={{ htmlInput: { min: 0, max: 100 } }}
+                helperText="18% once Canopux is GST registered"
               />
             </Stack>
 
