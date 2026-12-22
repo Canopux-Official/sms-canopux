@@ -392,6 +392,7 @@ export default function OrganizationDetail() {
         hasActiveSubscription={Boolean(current)}
         onClose={() => setAssignPlanOpen(false)}
         currentPlanName={current?.planName}
+        activeStudents={organization.usage?.currentStudentCount ?? 0}
         onAssigned={(result) => {
           setAssignPlanOpen(false);
           setPlanChangeNotice(describePlanChange(result));

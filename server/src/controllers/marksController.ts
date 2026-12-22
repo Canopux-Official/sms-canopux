@@ -5,6 +5,7 @@ import Test from '../models/Test';
 import Result from '../models/Result';
 import Student from '../models/Student';
 import { FOREIGN_REF_MESSAGE, ownsRefs } from '../utils/ownRefs';
+import { FAIR_USE, fairUseBlock } from '../utils/fairUse';
 
 const STREAM_REQUIRED_CLASSES = ['11', '12', 'dropper-1', 'dropper-2'];
 
@@ -31,6 +32,9 @@ export const createTest = async (req: AuthRequest, res: Response) => {
     if (!await ownsRefs(req.user?.organizationId, { streams: stream, targetExams: targetExam })) {
       return res.status(400).json({ success: false, message: FOREIGN_REF_MESSAGE });
     }
+
+    const testLimit = await fairUseBlock(Test, req.user?.organizationId, FAIR_USE.tests, 'tests');
+    if (testLimit) return res.status(403).json({ success: false, message: testLimit });
 
     const newTest = await Test.create({
       heading: String(heading).trim(),

@@ -7,6 +7,8 @@ import Subject from '../models/Subject';
 import mongoose from 'mongoose';
 import { FOREIGN_REF_MESSAGE, ownsRefs } from '../utils/ownRefs';
 import { escapeRegex } from '../utils/parseInput';
+import { FAIR_USE, fairUseBlock } from '../utils/fairUse';
+
 
 const buildPath = async (parentId: string | null): Promise<Array<{ id: string, heading: string }>> => {
     if (!parentId) return [];
@@ -107,6 +109,9 @@ const createClassId = async (req: AuthRequest, res: Response) => {
             });
         }
 
+        const classLimit = await fairUseBlock(Material, organizationId, FAIR_USE.materials, 'folders and files');
+        if (classLimit) return res.status(403).json({ success: false, message: classLimit });
+
         const newClass = new Material({
             classType: className,
             targetExam: targetExam,
@@ -165,6 +170,9 @@ const createSubFolder = async (req: AuthRequest, res: Response) => {
         }
 
         const fullPath = await buildPath(parentId as any);
+
+        const itemLimit = await fairUseBlock(Material, organizationId, FAIR_USE.materials, 'folders and files');
+        if (itemLimit) return res.status(403).json({ success: false, message: itemLimit });
 
         const newSubMaterial = new Material({
             heading: heading || null,

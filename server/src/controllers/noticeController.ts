@@ -3,6 +3,7 @@ import { AuthRequest } from '../middlewares/verifyAuth';
 import Notice from '../models/Notice';
 import Student from '../models/Student';
 import { FOREIGN_REF_MESSAGE, ownsRefs } from '../utils/ownRefs';
+import { FAIR_USE, fairUseBlock } from '../utils/fairUse';
 
 const createNotice = async (req: AuthRequest, res: Response): Promise<void> => {
     try {
@@ -24,6 +25,12 @@ const createNotice = async (req: AuthRequest, res: Response): Promise<void> => {
             isForAll,
             organizationId: req.user?.organizationId
         };
+
+        const noticeLimit = await fairUseBlock(Notice, req.user?.organizationId, FAIR_USE.notices, 'notices');
+        if (noticeLimit) {
+            res.status(403).json({ success: false, message: noticeLimit });
+            return;
+        }
 
         const notice = await Notice.create(noticeData);
 

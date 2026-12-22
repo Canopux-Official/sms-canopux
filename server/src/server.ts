@@ -45,6 +45,7 @@ import platformDemoRequestRoutes from './routes/platform/demoRequestRoutes';
 import platformPlanRoutes from './routes/platform/planRoutes';
 import platformInvoiceRoutes from './routes/platform/invoiceRoutes';
 import adminBillingRoutes from './routes/admin/admin.billingRoutes';
+import adminUploadRoutes from './routes/admin/admin.uploadRoutes';
 import adminSettingsRoutes from './routes/admin/admin.BrandingRoutes';
 
 const app = express();
@@ -149,6 +150,7 @@ app.use('/platform/demo-requests', platformDemoRequestRoutes);
 app.use('/platform/invoices', platformInvoiceRoutes);
 
 app.use('/admin/billing', adminBillingRoutes);
+app.use('/admin/uploads', adminUploadRoutes);
 
 
 app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {

@@ -1,6 +1,7 @@
 import { Response } from "express";
 import { AuthRequest } from "../middlewares/verifyAuth";
 import Stream from "../models/Stream";
+import { FAIR_USE, fairUseBlock } from '../utils/fairUse';
 
 export const getAllStreams = async (req: AuthRequest, res: Response) => {
     try {
@@ -16,6 +17,9 @@ export const addStream = async (req: AuthRequest, res: Response) => {
     try {
         const { name, isActive } = req.body;
         if (!name) return res.status(400).json({ message: "Name is required" });
+
+        const streamLimit = await fairUseBlock(Stream, req.user?.organizationId, FAIR_USE.streams, 'streams');
+        if (streamLimit) return res.status(403).json({ message: streamLimit });
 
         const newStream = await Stream.create({ name, isActive, organizationId: req.user?.organizationId });
         return res.status(201).json(newStream);

@@ -29,20 +29,16 @@ const formatYoutubeLink = (url?: string) => {
   if (!url) return ''
   try {
     const urlObj = new URL(url)
-    if (url.includes('youtube.com/shorts/')) {
-      const videoId = url.split('youtube.com/shorts/')[1].split('?')[0]
-      return `https://www.youtube.com/embed/${videoId}`
-    } else if (urlObj.hostname === 'youtu.be') {
-      const videoId = urlObj.pathname.substring(1)
-      return `https://www.youtube.com/embed/${videoId}`
-    } else if (urlObj.hostname.includes('youtube.com') && urlObj.searchParams.has('v')) {
-      const videoId = urlObj.searchParams.get('v')
-      return `https://www.youtube.com/embed/${videoId}`
-    }
+    const host = urlObj.hostname.replace(/^(www\.|m\.)/, '')
+    let videoId = ''
+    if (host === 'youtu.be') videoId = urlObj.pathname.slice(1)
+    else if (host === 'youtube.com' && urlObj.pathname.startsWith('/shorts/')) videoId = urlObj.pathname.split('/')[2] || ''
+    else if (host === 'youtube.com' && urlObj.pathname.startsWith('/embed/')) videoId = urlObj.pathname.split('/')[2] || ''
+    else if (host === 'youtube.com') videoId = urlObj.searchParams.get('v') || ''
+    return /^[A-Za-z0-9_-]{6,20}$/.test(videoId) ? `https://www.youtube.com/embed/${videoId}` : ''
   } catch {
-    return url
+    return ''
   }
-  return url
 }
 
 function StudentCard({ student, onSelect }: { student: Student; onSelect: () => void }) {
@@ -64,7 +60,7 @@ function StudentCard({ student, onSelect }: { student: Student; onSelect: () => 
             <Typography sx={{ fontSize: '0.95rem', lineHeight: 1.2 }}>{best.exam}</Typography>
           </Box>
         )}
-        {student.youtubeLink && (
+        {formatYoutubeLink(student.youtubeLink) && (
           <Box sx={{ position: 'absolute', right: 12, top: 12, width: 44, height: 44, borderRadius: '50%', bgcolor: '#fff', color: INK, display: 'grid', placeItems: 'center' }}>
             <PlayArrowIcon titleAccess="Has a video" />
           </Box>
@@ -155,7 +151,7 @@ export default function Results({ data }: { data?: Student[] | unknown[] }) {
                 }} />
               )}
 
-              {selectedStudent.youtubeLink && isPlayingVideo && (
+              {formatYoutubeLink(selectedStudent.youtubeLink) && isPlayingVideo && (
                 <Box sx={{ position: 'absolute', inset: 0, zIndex: 3 }}>
                   <iframe
                     src={`${formatYoutubeLink(selectedStudent.youtubeLink)}?autoplay=1&rel=0`}
@@ -168,7 +164,7 @@ export default function Results({ data }: { data?: Student[] | unknown[] }) {
                 </Box>
               )}
 
-              {selectedStudent.youtubeLink && !isPlayingVideo && (
+              {formatYoutubeLink(selectedStudent.youtubeLink) && !isPlayingVideo && (
                 <Box
                   onClick={(e) => { e.stopPropagation(); setIsPlayingVideo(true) }}
                   sx={{

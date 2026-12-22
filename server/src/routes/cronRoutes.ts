@@ -1,13 +1,14 @@
 import { Router, Request, Response } from 'express';
+import crypto from 'crypto';
 import materialController from '../controllers/materialcontroller';
 import { sendPlanReminders } from '../services/planReminders';
 
 const router = Router();
 
 router.get('/cleanup', async (req: Request, res: Response) => {
-  const authHeader = req.headers.authorization;
-
-  if (!process.env.CRON_SECRET || authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
+  const given = Buffer.from(String(req.headers.authorization ?? ''));
+  const expected = Buffer.from(`Bearer ${process.env.CRON_SECRET ?? ''}`);
+  if (!process.env.CRON_SECRET || given.length !== expected.length || !crypto.timingSafeEqual(given, expected)) {
     return res.status(401).json({ error: 'Unauthorized' });
   }
 

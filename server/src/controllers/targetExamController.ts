@@ -1,6 +1,7 @@
 import { Response } from "express";
 import { AuthRequest } from "../middlewares/verifyAuth";
 import TargetExam from "../models/TargetExam";
+import { FAIR_USE, fairUseBlock } from '../utils/fairUse';
 
 export const getAllExams = async (req: AuthRequest, res: Response) => {
     try {
@@ -15,6 +16,9 @@ export const addExam = async (req: AuthRequest, res: Response) => {
     try {
         const { name, isActive } = req.body;
         if (!name) return res.status(400).json({ message: "Name is required" });
+
+        const examLimit = await fairUseBlock(TargetExam, req.user?.organizationId, FAIR_USE.targetExams, 'target exams');
+        if (examLimit) return res.status(403).json({ message: examLimit });
 
         const newExam = await TargetExam.create({ name, isActive, organizationId: req.user?.organizationId });
         return res.status(201).json(newExam);

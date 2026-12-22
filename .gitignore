@@ -41,3 +41,5 @@ seedDb.ts
 !project-sms/sms-landing/public/videos/**/*.mp4
 
 marketing/
+
+docs/VIDYORBIT-GUIDE.md

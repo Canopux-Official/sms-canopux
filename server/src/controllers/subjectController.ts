@@ -2,6 +2,7 @@ import { Response } from "express";
 import { AuthRequest } from "../middlewares/verifyAuth";
 import Subject from "../models/Subject";
 import { escapeRegex } from "../utils/parseInput";
+import { FAIR_USE, fairUseBlock } from '../utils/fairUse';
 
 export const getAllSubjects = async (req: AuthRequest, res: Response) => {
     try {
@@ -28,6 +29,9 @@ export const addSubject = async (req: AuthRequest, res: Response) => {
         if (existingSubject) {
             return res.status(409).json({ message: `Subject "${existingSubject.name}" already exists` });
         }
+
+        const subjectLimit = await fairUseBlock(Subject, req.user?.organizationId, FAIR_USE.subjects, 'subjects');
+        if (subjectLimit) return res.status(403).json({ message: subjectLimit });
 
         const newSubject = await Subject.create({ name: trimmedName, isActive, organizationId: req.user?.organizationId });
         return res.status(201).json(newSubject);

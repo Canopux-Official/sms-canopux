@@ -11,11 +11,12 @@ interface AssignPlanDialogProps {
   organizationName: string;
   hasActiveSubscription: boolean;
   currentPlanName?: string;
+  activeStudents?: number;
   onClose: () => void;
   onAssigned: (result: AssignPlanResult) => void;
 }
 
-export default function AssignPlanDialog({ open, organizationId, organizationName, hasActiveSubscription, currentPlanName, onClose, onAssigned }: AssignPlanDialogProps) {
+export default function AssignPlanDialog({ open, organizationId, organizationName, hasActiveSubscription, currentPlanName, activeStudents = 0, onClose, onAssigned }: AssignPlanDialogProps) {
   const [plans, setPlans] = useState<PlanSummary[]>([]);
   const [plansLoading, setPlansLoading] = useState(true);
   const [planId, setPlanId] = useState('');
@@ -109,6 +110,13 @@ export default function AssignPlanDialog({ open, organizationId, organizationNam
                 </MenuItem>
               ))}
             </TextField>
+
+            {selectedPlan?.maxStudents != null && activeStudents > selectedPlan.maxStudents && (
+              <Alert severity="warning">
+                {organizationName} has {activeStudents} active students, more than the {selectedPlan.maxStudents} this plan allows.
+                Nobody is removed, but they cannot add students until they deactivate {activeStudents - selectedPlan.maxStudents} or move up a plan.
+              </Alert>
+            )}
 
             {hasActiveSubscription && (
               <FormControlLabel

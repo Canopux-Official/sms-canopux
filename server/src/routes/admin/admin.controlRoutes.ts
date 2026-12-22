@@ -4,6 +4,7 @@ import requireSuperAdmin from '../../middlewares/requireSuperAdmin';
 import Admin from '../../models/Admin';
 import bcrypt from 'bcryptjs';
 import { oneAtATime } from '../../utils/lock';
+import { FAIR_USE, fairUseBlock } from '../../utils/fairUse';
 import { endSessions } from '../../utils/sessions';
 import Organization from '../../models/Organization';
 import { mailFrom, sendMail } from '../../config/mailer';
@@ -108,6 +109,12 @@ router.post('/addAdmin', verifyAuth, requireSuperAdmin, async (req: AuthRequest,
 
         if (existingAdmin) {
             res.status(400).json({ success: false, message: 'An admin with this email or phone number already exists.' });
+            return;
+        }
+
+        const adminLimit = await fairUseBlock(Admin, req.user?.organizationId, FAIR_USE.admins, 'admins');
+        if (adminLimit) {
+            res.status(403).json({ success: false, message: adminLimit });
             return;
         }
 

@@ -2,6 +2,7 @@ import { Response } from 'express';
 import { AuthRequest } from '../middlewares/verifyAuth';
 import FeeStructure from '../models/FeeStructure';
 import { ownsRefs } from '../utils/ownRefs';
+import { FAIR_USE, fairUseBlock } from '../utils/fairUse';
 
 const sumInstallments = (installments: any[]): number =>
   (installments || []).reduce((sum, i) => sum + Number(i.amount || 0), 0);
@@ -75,6 +76,9 @@ export const addFeeStructure = async (req: AuthRequest, res: Response) => {
         message: 'A fee structure already exists for this class, stream, exam and session.'
       });
     }
+
+    const structureLimit = await fairUseBlock(FeeStructure, organizationId, FAIR_USE.feeStructures, 'fee structures');
+    if (structureLimit) return res.status(403).json({ success: false, message: structureLimit });
 
     const structure = await FeeStructure.create({
       organizationId,
