@@ -1,123 +1,3 @@
-// import express from 'express';
-// import LandingPage from '../models/LandingPage';
-// import connectDB from '../config/db';
-// import { TenantRequest } from '../middlewares/resolveTenant';
-// import { AuthRequest } from '../middlewares/verifyAuth';
-// import Organization from '../models/Organization';
-
-// const SAMPLE_TEXT = /Example Coaching Center|^Transform Your Academic Excellence$/;
-// const withoutSample = (text?: string | null) => (text && SAMPLE_TEXT.test(text) ? '' : text || '');
-
-// const getLandingPage = async (req: TenantRequest, res: express.Response): Promise<void> => {
-//     try {
-//         await connectDB();
-
-//         const [landingPage, org] = await Promise.all([
-//             LandingPage.findOne({ organizationId: req.organizationId }),
-//             Organization.findById(req.organizationId)
-//                 .select('name slug username branding websiteEnabled')
-//                 .lean(),
-//         ]);
-
-//         const organization = org
-//             ? {
-//                 _id: org._id,
-//                 name: org.name,
-//                 slug: org.slug,
-//                 code: org.username || org.slug,
-//                 branding: org.branding || {},
-//                 websiteEnabled: org.websiteEnabled !== false,
-//             }
-//             : null;
-
-//         if (organization && !organization.websiteEnabled) {
-//             res.status(200).json({ success: true, data: {}, organization });
-//             return;
-//         }
-
-//         if (!landingPage) {
-//             res.status(200).json({
-//                 success: true,
-//                 data: {
-//                     hero: { heading: '', subheading: '', stats: [] },
-//                     courses: [],
-//                     faculty: [],
-//                     results: [],
-//                     faqs: [],
-//                     footer: { phones: [], email: '', address: '', socialLinks: {} },
-//                     gallery: []
-//                 },
-//                 organization
-//             });
-//             return;
-//         }
-
-//         if (landingPage.hero) {
-//             landingPage.hero.heading = withoutSample(landingPage.hero.heading);
-//             landingPage.hero.subheading = withoutSample(landingPage.hero.subheading);
-//         }
-//         if (landingPage.footer) {
-//             landingPage.footer.copyrightText = withoutSample(landingPage.footer.copyrightText);
-//         }
-
-//         res.status(200).json({
-//             success: true,
-//             data: landingPage,
-//             organization
-//         });
-//     } catch (error: any) {
-//         console.error('Error fetching landing page:', error);
-//         res.status(500).json({
-//             success: false,
-//             message: 'Failed to fetch landing page content',
-//             error: error.message
-//         });
-//     }
-// };
-
-// const updateLandingPage = async (req: AuthRequest, res: express.Response): Promise<void> => {
-//     try {
-//         await connectDB();
-//         const { hero, courses, faculty, results, faqs, footer, facultyStats, gallery, seo } = req.body;
-
-//         const updatedLandingPage = await LandingPage.findOneAndUpdate(
-//             { organizationId: req.user?.organizationId },
-//             {
-//                 organizationId: req.user?.organizationId,
-//                 hero,
-//                 courses,
-//                 faculty,
-//                 facultyStats,
-//                 results,
-//                 faqs,
-//                 footer,
-//                 gallery,
-//                 seo
-//             },
-//             { returnDocument: 'after', upsert: true, runValidators: true }
-//         );
-
-//         res.status(200).json({
-//             success: true,
-//             message: 'Landing page updated successfully',
-//             data: updatedLandingPage
-//         });
-//     } catch (error: any) {
-//         console.error('Error updating landing page:', error);
-//         res.status(400).json({
-//             success: false,
-//             message: 'Failed to update landing page',
-//             error: error.message
-//         });
-//     }
-// };
-
-// export default {
-//     getLandingPage,
-//     updateLandingPage
-// };
-
-
 
 import express from 'express';
 import LandingPage from '../models/LandingPage';
@@ -125,7 +5,7 @@ import Organization from '../models/Organization';
 import connectDB from '../config/db';
 import { TenantRequest } from '../middlewares/resolveTenant';
 import { AuthRequest } from '../middlewares/verifyAuth';
-import { deleteFromCloudinary, resolveAssetPublicId, uploadBufferToCloudinary } from '../utils/cloudinary.services';
+import { deleteImageIfUnused, publicIdFromUrl, StoredImage, uploadImage } from '../services/storage';
 
 
 const SAMPLE_TEXT = /Example Coaching Center|^Transform Your Academic Excellence$/;
@@ -150,6 +30,16 @@ const parseMaybeJson = <T>(value: unknown, fallback: T): T => {
     }
     return (value as T) ?? fallback;
 };
+
+// Every image a landing page points to
+const imagesOf = (page: any): { url?: string; publicId?: string }[] => [
+    { url: page?.hero?.image, publicId: page?.hero?.imagePublicId },
+    ...[...(page?.faculty || []), ...(page?.results || [])].map((item: any) => ({
+        url: item.image,
+        publicId: item.imagePublicId,
+    })),
+    ...(page?.gallery || []).map((item: any) => ({ url: item.url, publicId: item.publicId })),
+];
 
 const getLandingPage = async (req: TenantRequest, res: express.Response): Promise<void> => {
     try {
@@ -215,8 +105,7 @@ const getLandingPage = async (req: TenantRequest, res: express.Response): Promis
 };
 
 const updateLandingPage = async (req: AuthRequest, res: express.Response): Promise<void> => {
-    const uploadedPublicIds: string[] = [];
-    const publicIdsToDeleteAfterSave = new Set<string>();
+    let uploadedHero: StoredImage | undefined;
 
     try {
         await connectDB();
@@ -244,99 +133,23 @@ const updateLandingPage = async (req: AuthRequest, res: express.Response): Promi
         const heroFile = req.file || filesMap.heroImage?.[0];
 
         let nextHeroImage = heroInput?.image ?? existing?.hero?.image ?? '';
-        let nextHeroPublicId =
-            heroInput?.imagePublicId ??
-            resolveAssetPublicId(existing?.hero?.imagePublicId, existing?.hero?.image) ??
-            undefined;
 
         if (heroFile) {
-            const uploaded = await uploadBufferToCloudinary(
-                heroFile.buffer,
-                `landing-page/${orgId}/hero`
-            );
-            uploadedPublicIds.push(uploaded.publicId);
-
-            const oldHeroId = resolveAssetPublicId(
-                existing?.hero?.imagePublicId,
-                existing?.hero?.image
-            );
-            if (oldHeroId && oldHeroId !== uploaded.publicId) {
-                publicIdsToDeleteAfterSave.add(oldHeroId);
-            }
-
-            nextHeroImage = uploaded.url;
-            nextHeroPublicId = uploaded.publicId;
-        } else {
-            const oldHeroId = resolveAssetPublicId(
-                existing?.hero?.imagePublicId,
-                existing?.hero?.image
-            );
-            const newHeroId = resolveAssetPublicId(nextHeroPublicId, nextHeroImage);
-            if (oldHeroId && oldHeroId !== newHeroId) {
-                publicIdsToDeleteAfterSave.add(oldHeroId);
-            }
+            uploadedHero = await uploadImage(heroFile, `landing-page/${orgId}/hero`);
+            nextHeroImage = uploadedHero.url;
         }
 
-        // Reconcile faculty & results (matched by _id)
-        const reconcileEntityArray = (
-            incoming: MediaItemInput[],
-            previous: MediaItemInput[] = []
-        ) => {
-            const prevById = new Map(
-                previous.filter((item) => item._id).map((item) => [String(item._id), item])
-            );
-            const keptIds = new Set<string>();
-
-            const reconciled = incoming.map((item) => {
-                const prev = item._id ? prevById.get(String(item._id)) : undefined;
-                if (prev?._id) keptIds.add(String(prev._id));
-
-                const prevPublicId = resolveAssetPublicId(prev?.imagePublicId, prev?.image);
-                const nextPublicId = resolveAssetPublicId(item.imagePublicId, item.image);
-
-                if (prevPublicId && prevPublicId !== nextPublicId) {
-                    publicIdsToDeleteAfterSave.add(prevPublicId);
-                }
-
-                return {
-                    ...item,
-                    image: item.image ?? prev?.image ?? '',
-                    imagePublicId: nextPublicId ?? undefined,
-                };
-            });
-
-            for (const [id, prev] of prevById.entries()) {
-                if (!keptIds.has(id)) {
-                    const removedId = resolveAssetPublicId(prev.imagePublicId, prev.image);
-                    if (removedId) publicIdsToDeleteAfterSave.add(removedId);
-                }
-            }
-
-            return reconciled;
-        };
-
-        const faculty = reconcileEntityArray(facultyInput, existing?.faculty);
-        const results = reconcileEntityArray(resultsInput, existing?.results);
-
-        // Reconcile gallery (matched by publicId or url)
-        const prevGallery: MediaItemInput[] = existing?.gallery || [];
-        const prevGalleryKeys = new Set(
-            prevGallery.map((g) => resolveAssetPublicId(g.publicId, g.url) || g.url)
-        );
+        const withImageId = (item: MediaItemInput) => ({
+            ...item,
+            image: item.image ?? '',
+            imagePublicId: publicIdFromUrl(item.image),
+        });
+        const faculty = facultyInput.map(withImageId);
+        const results = resultsInput.map(withImageId);
         const nextGallery = galleryInput.map((g) => ({
             url: g.url,
-            publicId: resolveAssetPublicId(g.publicId, g.url) ?? undefined,
+            publicId: publicIdFromUrl(g.url),
         }));
-        const nextGalleryKeys = new Set(
-            nextGallery.map((g) => g.publicId || g.url)
-        );
-
-        for (const key of prevGalleryKeys) {
-            if (key && !nextGalleryKeys.has(key)) {
-                const id = resolveAssetPublicId(key, key);
-                if (id) publicIdsToDeleteAfterSave.add(id);
-            }
-        }
 
         const updatedLandingPage = await LandingPage.findOneAndUpdate(
             { organizationId: orgId },
@@ -345,7 +158,7 @@ const updateLandingPage = async (req: AuthRequest, res: express.Response): Promi
                 hero: {
                     ...heroInput,
                     image: nextHeroImage,
-                    imagePublicId: nextHeroPublicId,
+                    imagePublicId: publicIdFromUrl(nextHeroImage),
                 },
                 courses,
                 faculty,
@@ -359,9 +172,12 @@ const updateLandingPage = async (req: AuthRequest, res: express.Response): Promi
             { returnDocument: 'after', upsert: true, runValidators: true }
         );
 
-        // Delete removed/replaced Cloudinary assets only after DB commit succeeds
-        await Promise.allSettled(
-            Array.from(publicIdsToDeleteAfterSave).map((id) => deleteFromCloudinary(id))
+        // Delete removed or replaced images only after the database save succeeds
+        const kept = new Set(imagesOf(updatedLandingPage).map((image) => image.url));
+        await Promise.all(
+            imagesOf(existing)
+                .filter((image) => image.url && !kept.has(image.url))
+                .map((image) => deleteImageIfUnused(orgId, image.url, image.publicId))
         );
 
         res.status(200).json({
@@ -370,10 +186,10 @@ const updateLandingPage = async (req: AuthRequest, res: express.Response): Promi
             data: updatedLandingPage,
         });
     } catch (error: any) {
-        // Roll back newly uploaded assets from this failed request
-        await Promise.allSettled(
-            uploadedPublicIds.map((id) => deleteFromCloudinary(id))
-        );
+        // Remove the file uploaded by this failed request
+        if (uploadedHero) {
+            await deleteImageIfUnused(req.user?.organizationId, uploadedHero.url, uploadedHero.publicId);
+        }
 
         console.error('Error updating landing page:', error);
         res.status(400).json({
@@ -403,17 +219,10 @@ const uploadLandingImage = async (req: AuthRequest, res: express.Response): Prom
             ? req.body.section
             : 'gallery';
 
-        const uploaded = await uploadBufferToCloudinary(
-            req.file.buffer,
-            `landing-page/${orgId}/${section}`
-        );
+        const uploaded = await uploadImage(req.file, `landing-page/${orgId}/${section}`);
 
-        const oldPublicId = resolveAssetPublicId(req.body.previousPublicId, req.body.previousUrl);
-        if (oldPublicId && oldPublicId !== uploaded.publicId) {
-            await deleteFromCloudinary(oldPublicId).catch((err) =>
-                console.error('Failed to delete previous Cloudinary asset:', err)
-            );
-        }
+        // Removes an earlier upload that was never saved
+        await deleteImageIfUnused(orgId, req.body.previousUrl, req.body.previousPublicId);
 
         res.status(200).json({
             success: true,
@@ -442,20 +251,21 @@ const deleteLandingImage = async (req: AuthRequest, res: express.Response): Prom
             return;
         }
 
-        const publicId = resolveAssetPublicId(req.body.publicId, req.body.url);
-        if (!publicId) {
+        const { url, publicId } = req.body;
+        if (!url && !publicId) {
             res.status(400).json({ success: false, message: 'publicId or url is required' });
             return;
         }
 
-        await deleteFromCloudinary(publicId);
-
         if (req.body.removeFromGallery) {
+            const match = [...(publicId ? [{ publicId }] : []), ...(url ? [{ url }] : [])];
             await LandingPage.updateOne(
                 { organizationId: orgId },
-                { $pull: { gallery: { $or: [{ publicId }, { url: req.body.url }] } } }
+                { $pull: { gallery: { $or: match } } }
             );
         }
+
+        await deleteImageIfUnused(orgId, url, publicId);
 
         res.status(200).json({ success: true, message: 'Image deleted successfully' });
     } catch (error: any) {

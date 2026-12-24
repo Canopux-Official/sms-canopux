@@ -1,7 +1,8 @@
 import { Response } from 'express';
 import { AuthRequest } from '../middlewares/verifyAuth';
 import Organization from '../models/Organization';
-import { deleteFromCloudinary } from '../utils/cloudinary.services';
+import { deleteImageIfUnused } from '../services/storage';
+
 
 
 const DEFAULT_BRANDING = {
@@ -185,26 +186,6 @@ export const updateBranding = async (req: AuthRequest, res: Response): Promise<v
             return;
         }
 
-        const prevLogoId = existingOrg.branding?.logoPublicId;
-        const nextLogoId = updates['branding.logoPublicId'];
-        if (nextLogoId !== undefined && prevLogoId && prevLogoId !== nextLogoId) {
-            try {
-                await deleteFromCloudinary(prevLogoId);
-            } catch (cleanupErr) {
-                console.error('Failed to delete old logo from Cloudinary:', cleanupErr);
-            }
-        }
-
-        const prevFaviconId = existingOrg.branding?.faviconPublicId;
-        const nextFaviconId = updates['branding.faviconPublicId'];
-        if (nextFaviconId !== undefined && prevFaviconId && prevFaviconId !== nextFaviconId) {
-            try {
-                await deleteFromCloudinary(prevFaviconId);
-            } catch (cleanupErr) {
-                console.error('Failed to delete old favicon from Cloudinary:', cleanupErr);
-            }
-        }
-
         const org = await Organization.findByIdAndUpdate(
             organizationId,
             { $set: updates },
@@ -217,6 +198,15 @@ export const updateBranding = async (req: AuthRequest, res: Response): Promise<v
                 message: 'Organization not found'
             });
             return;
+        }
+
+        // Delete the old files only after the new values are saved
+        for (const target of ['logo', 'favicon'] as const) {
+            const next = updates[`branding.${target}Url`];
+            const previous = existingOrg.branding?.[`${target}Url`];
+            if (next !== undefined && previous && next !== previous) {
+                await deleteImageIfUnused(organizationId, previous, existingOrg.branding?.[`${target}PublicId`]);
+            }
         }
 
         res.status(200).json({

@@ -3,11 +3,7 @@ import { getBranding, updateBranding } from '../../controllers/BrandingAdminCont
 import verifyAuth, { AuthRequest } from '../../middlewares/verifyAuth';
 import requireSuperAdmin from '../../middlewares/requireSuperAdmin';
 import { imageUpload } from '../../middlewares/multer';
-import {
-    uploadBufferToCloudinary,
-    deleteFromCloudinary,
-    resolveAssetPublicId,
-} from '../../utils/cloudinary.services'; // adjust path to match your file
+import { deleteImageIfUnused, uploadImage } from '../../services/storage';
 
 const router = Router();
 
@@ -28,22 +24,13 @@ router.post(
 
             const orgId = String(req.user?.organizationId || 'org');
             const target = req.body?.target === 'favicon' ? 'favicon' : 'logo';
+
             const folder = `branding/${orgId}/${target}`;
 
-            const uploaded = await uploadBufferToCloudinary(req.file.buffer, folder);
+            const uploaded = await uploadImage(req.file, folder);
 
-            const previousPublicId = resolveAssetPublicId(
-                req.body?.previousPublicId as string | undefined,
-                req.body?.previousUrl as string | undefined
-            );
-
-            if (previousPublicId && previousPublicId !== uploaded.publicId) {
-                try {
-                    await deleteFromCloudinary(previousPublicId);
-                } catch (cleanupErr) {
-                    console.error('Failed to delete previous branding asset:', cleanupErr);
-                }
-            }
+            // Removes an earlier upload that was never saved. The saved logo is kept until "Save".
+            await deleteImageIfUnused(orgId, req.body?.previousUrl, req.body?.previousPublicId);
 
             res.status(200).json({
                 success: true,
@@ -69,14 +56,13 @@ router.delete(
     async (req: AuthRequest, res: Response): Promise<void> => {
         try {
             const { publicId, url } = req.body as { publicId?: string; url?: string };
-            const resolvedId = resolveAssetPublicId(publicId, url);
-
-            if (!resolvedId) {
+            if (!publicId && !url) {
                 res.status(400).json({ success: false, message: 'publicId or url is required' });
                 return;
             }
 
-            await deleteFromCloudinary(resolvedId);
+            // A saved image is not touched here. It is deleted when the branding is saved.
+            await deleteImageIfUnused(req.user?.organizationId, url, publicId);
             res.status(200).json({ success: true, message: 'Branding image deleted' });
         } catch (error: any) {
             console.error('Branding image delete error:', error);

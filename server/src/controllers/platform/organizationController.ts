@@ -35,6 +35,7 @@ import {
   removeInstituteAddress,
   setUpInstituteAddress,
 } from '../../services/instituteAddressService';
+import { deleteOrgImages } from '../../services/storage';
 
 const RESERVED_SLUGS = ['admin', 'www', 'api', 'sms', 'app', 'mail', 'ftp', 'staging', 'vidyorbit', 'canopux', 'platform', 'cdn', 'help', 'support', 'status', 'blog', 'docs', 'demo', 'test', 'dev'];
 
@@ -200,10 +201,10 @@ export const getAllOrganizations = async (_req: Request, res: Response) => {
       subscriptionStatus: org.subscriptionStatus === 'trialing' ? 'active' : org.subscriptionStatus,
       plan: org.planId
         ? {
-            id: org.planId._id,
-            name: org.planId.name,
-            maxStudents: org.planId.maxStudents ?? null
-          }
+          id: org.planId._id,
+          name: org.planId.name,
+          maxStudents: org.planId.maxStudents ?? null
+        }
         : null,
       usage: { currentStudentCount: activeStudents.get(String(org._id)) ?? 0 },
       createdAt: org.createdAt
@@ -493,52 +494,52 @@ export const updateOrganizationUsername = async (req: Request, res: Response) =>
 };
 
 export const getOrganizationDetail = async (req: Request, res: Response) => {
-    try {
-        const id = String(req.params.id);
-        if (!mongoose.Types.ObjectId.isValid(id)) {
-            return res.status(400).json({ success: false, message: 'Invalid organization id' });
-        }
-
-        const organization: any = await Organization.findById(id).populate('planId').lean();
-        if (!organization) return res.status(404).json({ success: false, message: 'Organization not found' });
-
-        const [billing, adminCount, activeStudentCount, superAdmin] = await Promise.all([
-            getOrganizationBillingSnapshot(organization._id),
-            Admin.countDocuments({ organizationId: organization._id }),
-            Student.countDocuments({ organizationId: organization._id, isActive: true }),
-            Admin.findOne({ organizationId: organization._id, role: 'superadmin' })
-                .sort({ createdAt: 1 })
-                .select('name email phoneNumber'),
-        ]);
-
-        return res.status(200).json({
-            success: true,
-            organization: {
-                id: organization._id,
-                name: organization.name,
-                legalName: organization.legalName || '',
-                slug: organization.slug,
-                username: organization.username || null,
-                status: normalizeStatus(organization.status),
-                websiteEnabled: organization.websiteEnabled !== false,
-                subscriptionStatus: organization.subscriptionStatus === 'trialing' ? 'active' : organization.subscriptionStatus,
-                plan: organization.planId ? serializePlan(organization.planId) : null,
-                usage: { currentStudentCount: activeStudentCount },
-                primaryContact: organization.primaryContact || null,
-                billingContact: organization.billingContact || null,
-                address: organization.address || null,
-                adminCount,
-                superAdmin: superAdmin
-                    ? { id: superAdmin._id, name: superAdmin.name, email: superAdmin.email, phoneNumber: superAdmin.phoneNumber }
-                    : null,
-                createdAt: organization.createdAt,
-            },
-            billing,
-        });
-    } catch (error) {
-        console.error('Error fetching organization detail:', error);
-        return res.status(500).json({ success: false, message: 'Server error fetching organization detail' });
+  try {
+    const id = String(req.params.id);
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({ success: false, message: 'Invalid organization id' });
     }
+
+    const organization: any = await Organization.findById(id).populate('planId').lean();
+    if (!organization) return res.status(404).json({ success: false, message: 'Organization not found' });
+
+    const [billing, adminCount, activeStudentCount, superAdmin] = await Promise.all([
+      getOrganizationBillingSnapshot(organization._id),
+      Admin.countDocuments({ organizationId: organization._id }),
+      Student.countDocuments({ organizationId: organization._id, isActive: true }),
+      Admin.findOne({ organizationId: organization._id, role: 'superadmin' })
+        .sort({ createdAt: 1 })
+        .select('name email phoneNumber'),
+    ]);
+
+    return res.status(200).json({
+      success: true,
+      organization: {
+        id: organization._id,
+        name: organization.name,
+        legalName: organization.legalName || '',
+        slug: organization.slug,
+        username: organization.username || null,
+        status: normalizeStatus(organization.status),
+        websiteEnabled: organization.websiteEnabled !== false,
+        subscriptionStatus: organization.subscriptionStatus === 'trialing' ? 'active' : organization.subscriptionStatus,
+        plan: organization.planId ? serializePlan(organization.planId) : null,
+        usage: { currentStudentCount: activeStudentCount },
+        primaryContact: organization.primaryContact || null,
+        billingContact: organization.billingContact || null,
+        address: organization.address || null,
+        adminCount,
+        superAdmin: superAdmin
+          ? { id: superAdmin._id, name: superAdmin.name, email: superAdmin.email, phoneNumber: superAdmin.phoneNumber }
+          : null,
+        createdAt: organization.createdAt,
+      },
+      billing,
+    });
+  } catch (error) {
+    console.error('Error fetching organization detail:', error);
+    return res.status(500).json({ success: false, message: 'Server error fetching organization detail' });
+  }
 };
 
 export const deleteOrganization = async (req: Request, res: Response) => {
@@ -594,6 +595,7 @@ export const deleteOrganization = async (req: Request, res: Response) => {
     ]);
 
     await Organization.deleteOne({ _id: orgId });
+    await deleteOrgImages(orgId);
     await removeInstituteAddress(organization.slug).catch((err) => console.error('Failed to remove institute address:', err));
 
     return res.status(200).json({ success: true, message: `"${organization.name}" and all its data were permanently deleted.` });
@@ -607,45 +609,45 @@ export const deleteOrganization = async (req: Request, res: Response) => {
 };
 
 export const impersonateOrganizationAdmin = async (req: PlatformAuthRequest, res: Response) => {
-    try {
-        const id = String(req.params.id);
-        if (!mongoose.Types.ObjectId.isValid(id)) {
-            return res.status(400).json({ success: false, message: 'Invalid organization id' });
-        }
-        if (!process.env.JWT_SECRET) {
-            return res.status(500).json({ success: false, message: 'Server Config Error: JWT_SECRET missing' });
-        }
-
-        const organization = await Organization.findById(id).select('_id name slug');
-        if (!organization) return res.status(404).json({ success: false, message: 'Organization not found' });
-
-        const admin = await Admin.findOne({ organizationId: organization._id, role: 'superadmin' }).sort({ createdAt: 1 });
-        if (!admin) {
-            return res.status(404).json({ success: false, message: 'This organization has no superadmin account to log in as' });
-        }
-
-        const token = jwt.sign(
-            {
-                id: admin._id,
-                role: admin.role,
-                organizationId: organization._id,
-                impersonatedByPlatformAdmin: req.platformUser?.id,
-            },
-            process.env.JWT_SECRET,
-            { expiresIn: '2h' }
-        );
-
-        return res.status(200).json({
-            success: true,
-            token,
-            orgSlug: organization.slug,
-            orgName: organization.name,
-            admin: { id: admin._id, name: admin.name, email: admin.email, role: admin.role },
-        });
-    } catch (error) {
-        console.error('Error impersonating organization admin:', error);
-        return res.status(500).json({ success: false, message: 'Server error generating login-as session' });
+  try {
+    const id = String(req.params.id);
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({ success: false, message: 'Invalid organization id' });
     }
+    if (!process.env.JWT_SECRET) {
+      return res.status(500).json({ success: false, message: 'Server Config Error: JWT_SECRET missing' });
+    }
+
+    const organization = await Organization.findById(id).select('_id name slug');
+    if (!organization) return res.status(404).json({ success: false, message: 'Organization not found' });
+
+    const admin = await Admin.findOne({ organizationId: organization._id, role: 'superadmin' }).sort({ createdAt: 1 });
+    if (!admin) {
+      return res.status(404).json({ success: false, message: 'This organization has no superadmin account to log in as' });
+    }
+
+    const token = jwt.sign(
+      {
+        id: admin._id,
+        role: admin.role,
+        organizationId: organization._id,
+        impersonatedByPlatformAdmin: req.platformUser?.id,
+      },
+      process.env.JWT_SECRET,
+      { expiresIn: '2h' }
+    );
+
+    return res.status(200).json({
+      success: true,
+      token,
+      orgSlug: organization.slug,
+      orgName: organization.name,
+      admin: { id: admin._id, name: admin.name, email: admin.email, role: admin.role },
+    });
+  } catch (error) {
+    console.error('Error impersonating organization admin:', error);
+    return res.status(500).json({ success: false, message: 'Server error generating login-as session' });
+  }
 };
 
 export default {

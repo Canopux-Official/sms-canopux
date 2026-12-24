@@ -125,17 +125,17 @@ function AppLayout() {
 
 function App() {
   return (
-      <SplashScreen>
-        <QueryClientProvider client={queryClient}>
-          <Router>
-            <Routes>
-              {!isPhoneApp && <Route path="/" element={<LandingPage />} />}
+    <SplashScreen>
+      <QueryClientProvider client={queryClient}>
+        <Router>
+          <Routes>
+            {!isPhoneApp && <Route path="/" element={<LandingPage />} />}
 
-              <Route path="/*" element={<AppLayout />} />
-            </Routes>
-          </Router>
-        </QueryClientProvider>
-      </SplashScreen>
+            <Route path="/*" element={<AppLayout />} />
+          </Routes>
+        </Router>
+      </QueryClientProvider>
+    </SplashScreen>
   );
 }
 
