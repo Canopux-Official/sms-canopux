@@ -2,8 +2,6 @@ import crypto from 'crypto';
 import { DeleteObjectCommand, ListObjectsV2Command, ObjectCannedACL, PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import { StorageProvider } from './types';
 
-// Works with AWS S3, Cloudflare R2, DigitalOcean Spaces, Backblaze B2, Wasabi, MinIO
-
 const EXTENSIONS: Record<string, string> = {
     'image/jpeg': 'jpg',
     'image/png': 'png',
@@ -27,7 +25,6 @@ const s3 = (): S3Client => {
             accessKeyId: required('S3_ACCESS_KEY_ID'),
             secretAccessKey: required('S3_SECRET_ACCESS_KEY'),
         },
-        // Some S3-compatible providers reject the SDK's extra checksums
         requestChecksumCalculation: 'WHEN_REQUIRED',
         responseChecksumValidation: 'WHEN_REQUIRED',
     });
@@ -47,7 +44,6 @@ export const s3Provider: StorageProvider = {
             Key: key,
             Body: buffer,
             ContentType: contentType,
-            // Only for providers that need each file marked public (S3_ACL=public-read)
             ACL: (process.env.S3_ACL as ObjectCannedACL) || undefined,
             CacheControl: 'public, max-age=31536000, immutable',
         }));

@@ -37,7 +37,6 @@ import studentFeeRoutes from './routes/student/studentFeeRoutes';
 import landingPageController from './controllers/landingPageController';
 import resolveTenant from './middlewares/resolveTenant';
 
-
 import platformAuthRoutes from './routes/platform/platformAuthRoutes';
 import platformOrganizationRoutes from './routes/platform/organizationRoutes';
 import { bookDemo, findInstitute } from './controllers/publicController';
@@ -140,8 +139,6 @@ app.use('/student/fee', studentFeeRoutes);
 
 app.use('/api/cron', cronRoutes);
 
-
-
 app.use('/platform/auth', platformAuthRoutes);
 app.use('/platform/organizations', platformOrganizationRoutes);
 app.use('/platform/plans', platformPlanRoutes);
@@ -149,7 +146,6 @@ app.use('/platform/demo-requests', platformDemoRequestRoutes);
 app.use('/platform/invoices', platformInvoiceRoutes);
 
 app.use('/admin/billing', adminBillingRoutes);
-
 
 app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
   if (err?.status >= 400 && err.status < 500) {

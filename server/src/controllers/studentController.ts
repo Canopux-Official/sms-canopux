@@ -281,7 +281,6 @@ export const uploadStudentProfilePhoto = async (req: AuthRequest, res: Response)
         const folder = `students/${organizationId}/profiles`;
         const uploaded = await uploadImage(req.file, folder);
 
-        // Removes an earlier upload that was never saved. A saved photo is kept until the form is saved.
         await deleteImageIfUnused(organizationId, req.body?.previousUrl, req.body?.previousPublicId);
 
         return res.status(200).json({
@@ -424,8 +423,6 @@ export const deleteStudent = async (req: AuthRequest, res: Response) => {
         const { id } = req.params;
         if (!id) return res.status(400).json({ success: false, message: 'ID required' });
         const deletedStudent = await Student.findOneAndDelete({ _id: id, organizationId: req.user?.organizationId });
-
-
 
         if (!deletedStudent) return res.status(404).json({ success: false, message: 'Not found' });
 

@@ -24,6 +24,10 @@ import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
 import type { Branding, BrandingResponse } from './types';
 import { brandingService } from './services/adminBranding';
 
+const serverMessage = (err: unknown, fallback: string): string =>
+    (err as { response?: { data?: { message?: string } } })?.response?.data?.message || fallback;
+
+
 const FALLBACK_DEFAULTS: Branding = {
     logoUrl: '',
     logoPublicId: '',
@@ -186,8 +190,8 @@ const AdminBrandingPage = () => {
                     : { ...prev, faviconUrl: uploaded.url, faviconPublicId: uploaded.publicId }
             );
             showSnackbar(`${target === 'logo' ? 'Logo' : 'Favicon'} uploaded`, 'success');
-        } catch (err: any) {
-            showSnackbar(err?.response?.data?.message || 'Upload failed', 'error');
+        } catch (err) {
+            showSnackbar(serverMessage(err, 'Upload failed'), 'error');
         } finally {
             setUploadingTarget(null);
             setUploadProgress(0);
@@ -209,8 +213,8 @@ const AdminBrandingPage = () => {
                     : { ...prev, faviconUrl: '', faviconPublicId: '' }
             );
             showSnackbar(`${target === 'logo' ? 'Logo' : 'Favicon'} removed`, 'success');
-        } catch (err: any) {
-            showSnackbar(err?.response?.data?.message || 'Failed to remove image', 'error');
+        } catch (err) {
+            showSnackbar(serverMessage(err, 'Failed to remove image'), 'error');
         } finally {
             setUploadingTarget(null);
         }
@@ -218,7 +222,7 @@ const AdminBrandingPage = () => {
 
     const updateMutation = useMutation({
         mutationFn: () => brandingService.updateBranding({ name: name.trim(), branding: form }),
-        onSuccess: (updatedResponse: any) => {
+        onSuccess: (updatedResponse: { data?: { branding?: Partial<typeof FALLBACK_DEFAULTS>; name?: string } }) => {
             if (updatedResponse?.data?.branding) {
                 setForm({ ...FALLBACK_DEFAULTS, ...updatedResponse.data.branding });
                 setName(updatedResponse.data.name ?? name.trim());
@@ -226,8 +230,8 @@ const AdminBrandingPage = () => {
             showSnackbar('Branding updated successfully', 'success');
             queryClient.invalidateQueries({ queryKey: ['branding'] });
         },
-        onError: (err: any) =>
-            showSnackbar(err?.response?.data?.message || 'Failed to update branding', 'error'),
+        onError: (err) =>
+            showSnackbar(serverMessage(err, 'Failed to update branding'), 'error'),
     });
 
     const handleDiscard = () => {

@@ -1,4 +1,3 @@
-
 import express from 'express';
 import LandingPage from '../models/LandingPage';
 import Organization from '../models/Organization';
@@ -6,7 +5,6 @@ import connectDB from '../config/db';
 import { TenantRequest } from '../middlewares/resolveTenant';
 import { AuthRequest } from '../middlewares/verifyAuth';
 import { deleteImageIfUnused, publicIdFromUrl, StoredImage, uploadImage } from '../services/storage';
-
 
 const SAMPLE_TEXT = /Example Coaching Center|^Transform Your Academic Excellence$/;
 const withoutSample = (text?: string | null) => (text && SAMPLE_TEXT.test(text) ? '' : text || '');
@@ -31,7 +29,6 @@ const parseMaybeJson = <T>(value: unknown, fallback: T): T => {
     return (value as T) ?? fallback;
 };
 
-// Every image a landing page points to
 const imagesOf = (page: any): { url?: string; publicId?: string }[] => [
     { url: page?.hero?.image, publicId: page?.hero?.imagePublicId },
     ...[...(page?.faculty || []), ...(page?.results || [])].map((item: any) => ({
@@ -128,7 +125,6 @@ const updateLandingPage = async (req: AuthRequest, res: express.Response): Promi
         const footer = parseMaybeJson<any>(req.body.footer, existing?.footer || {});
         const seo = parseMaybeJson<any>(req.body.seo, existing?.seo || {});
 
-        // Optional single hero file if sent via multipart/form-data
         const filesMap = (req.files as Record<string, Express.Multer.File[]> | undefined) || {};
         const heroFile = req.file || filesMap.heroImage?.[0];
 
@@ -172,7 +168,6 @@ const updateLandingPage = async (req: AuthRequest, res: express.Response): Promi
             { returnDocument: 'after', upsert: true, runValidators: true }
         );
 
-        // Delete removed or replaced images only after the database save succeeds
         const kept = new Set(imagesOf(updatedLandingPage).map((image) => image.url));
         await Promise.all(
             imagesOf(existing)
@@ -186,7 +181,6 @@ const updateLandingPage = async (req: AuthRequest, res: express.Response): Promi
             data: updatedLandingPage,
         });
     } catch (error: any) {
-        // Remove the file uploaded by this failed request
         if (uploadedHero) {
             await deleteImageIfUnused(req.user?.organizationId, uploadedHero.url, uploadedHero.publicId);
         }
@@ -221,7 +215,6 @@ const uploadLandingImage = async (req: AuthRequest, res: express.Response): Prom
 
         const uploaded = await uploadImage(req.file, `landing-page/${orgId}/${section}`);
 
-        // Removes an earlier upload that was never saved
         await deleteImageIfUnused(orgId, req.body.previousUrl, req.body.previousPublicId);
 
         res.status(200).json({

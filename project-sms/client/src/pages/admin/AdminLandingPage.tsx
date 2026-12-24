@@ -48,8 +48,6 @@ import CollectionsIcon from '@mui/icons-material/Collections'
 import BrowseImageModal from './BrowseImageModal';
 import { hasOwnContent, landingSeo, type SeoOrg } from '../../seo/instituteSeo';
 
-
-
 interface Stat {
     target: number;
     label: string;
@@ -311,50 +309,6 @@ const AdminLandingPage: React.FC = () => {
         setLandingData(newData as unknown as LandingData);
     };
 
-    // const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    //     const file = e.target.files?.[0];
-    //     if (!file) return;
-
-    //     if (!file.type.startsWith('image/')) {
-    //         setError('Please select a valid image file');
-    //         return;
-    //     }
-
-    //     const reader = new FileReader();
-    //     reader.onload = (event) => {
-    //         const img = new Image();
-    //         img.onload = async () => {
-    //             if (img.width < 500 || img.height < 500) {
-    //                 setError(`Image is too small (${img.width}x${img.height}). Minimum dimensions are 500x500 pixels.`);
-    //                 return;
-    //             }
-    //             if (Math.abs(img.width - img.height) > 10) {
-    //                 setError(`Please upload a square image. Uploaded image is ${img.width}x${img.height}.`);
-    //                 return;
-    //             }
-    //             handleNestedChange('hero.image', event.target?.result);
-    //             setError(null);
-    //             setImageUploading(true);
-    //             setImageUploadProgress(0);
-
-    //             try {
-    //                 const imageUrl = await uploadImageToCloudinary(file, (progress) => {
-    //                     setImageUploadProgress(progress);
-    //                 });
-    //                 handleNestedChange('hero.image', imageUrl);
-    //             } catch (err: any) {
-    //                 setError(`Upload failed: ${err.message}`);
-    //             } finally {
-    //                 setImageUploading(false);
-    //                 setImageUploadProgress(0);
-    //             }
-    //         };
-    //         img.src = event.target?.result as string;
-    //     };
-    //     reader.readAsDataURL(file);
-    // };
-
-
     const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
         const inputEl = e.currentTarget;
         const file = e.target.files?.[0];
@@ -411,8 +365,8 @@ const AdminLandingPage: React.FC = () => {
                             }
                             : prev
                     );
-                } catch (err: any) {
-                    setError(`Upload failed: ${err.message}`);
+                } catch (err) {
+                    setError(`Upload failed: ${err instanceof Error ? err.message : 'please try again'}`);
                 } finally {
                     setImageUploading(false);
                     setImageUploadProgress(0);
@@ -423,7 +377,6 @@ const AdminLandingPage: React.FC = () => {
         };
         reader.readAsDataURL(file);
     };
-
 
     const handleArrayItemChange = (section: keyof LandingData, index: number, field: string, value: unknown) => {
         if (!landingData) return;
@@ -958,8 +911,8 @@ const AdminLandingPage: React.FC = () => {
                                                                                         return { ...prev, results: updated };
                                                                                     });
                                                                                     setError(null);
-                                                                                } catch (err: any) {
-                                                                                    setError(`Upload failed: ${err.message}`);
+                                                                                } catch (err) {
+                                                                                    setError(`Upload failed: ${err instanceof Error ? err.message : 'please try again'}`);
                                                                                 } finally {
                                                                                     setImageUploading(false);
                                                                                     setImageUploadProgress(0);
@@ -1201,8 +1154,8 @@ const AdminLandingPage: React.FC = () => {
                                                                                     return { ...prev, faculty: updated };
                                                                                 });
                                                                                 setError(null);
-                                                                            } catch (err: any) {
-                                                                                setError(`Upload failed: ${err.message}`);
+                                                                            } catch (err) {
+                                                                                setError(`Upload failed: ${err instanceof Error ? err.message : 'please try again'}`);
                                                                             } finally {
                                                                                 setImageUploading(false);
                                                                                 setImageUploadProgress(0);
@@ -1336,8 +1289,8 @@ const AdminLandingPage: React.FC = () => {
                                                                 : prev
                                                         );
                                                         setError(null);
-                                                    } catch (err: any) {
-                                                        setError(`Upload failed: ${err.message}`);
+                                                    } catch (err) {
+                                                        setError(`Upload failed: ${err instanceof Error ? err.message : 'please try again'}`);
                                                     } finally {
                                                         setImageUploading(false);
                                                         setImageUploadProgress(0);
@@ -1528,9 +1481,6 @@ const AdminLandingPage: React.FC = () => {
 
                             </Stack>
                         )}
-
-
-
 
                         {activeTab === 7 && org && (() => {
                             const listing = landingSeo(org, landingData);

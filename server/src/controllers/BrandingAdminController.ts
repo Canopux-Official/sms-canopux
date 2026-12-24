@@ -3,8 +3,6 @@ import { AuthRequest } from '../middlewares/verifyAuth';
 import Organization from '../models/Organization';
 import { deleteImageIfUnused } from '../services/storage';
 
-
-
 const DEFAULT_BRANDING = {
     logoUrl: '',
     logoPublicId: '',
@@ -133,7 +131,6 @@ export const updateBranding = async (req: AuthRequest, res: Response): Promise<v
                     }
                 }
 
-                // If URL is explicitly cleared without passing publicId, clear the publicId too
                 if (logoUrl === '' && logoPublicId === undefined) {
                     updates['branding.logoPublicId'] = '';
                 }
@@ -200,7 +197,6 @@ export const updateBranding = async (req: AuthRequest, res: Response): Promise<v
             return;
         }
 
-        // Delete the old files only after the new values are saved
         for (const target of ['logo', 'favicon'] as const) {
             const next = updates[`branding.${target}Url`];
             const previous = existingOrg.branding?.[`${target}Url`];

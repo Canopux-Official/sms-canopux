@@ -8,7 +8,6 @@ import { cloudinaryProvider } from './CloudinaryProvider';
 
 export type { StorageProvider, StoredImage };
 
-// To add a provider: write one file like s3Provider.ts and add it here
 export const providers: Record<string, StorageProvider> = {
     cloudinary: cloudinaryProvider,
     s3: s3Provider,
@@ -20,15 +19,12 @@ export const getProvider = (name = process.env.STORAGE_PROVIDER || 'cloudinary')
     return provider;
 };
 
-// Every folder that holds an institute's images. vidyorbit/ is from the old direct upload.
 const orgFolders = (orgId: string) =>
     ['students', 'landing-page', 'branding', 'vidyorbit'].map((root) => `${root}/${orgId}`);
 
-/** New uploads always go to the provider chosen in STORAGE_PROVIDER. */
 export const uploadImage = (file: { buffer: Buffer; mimetype: string }, folder: string): Promise<StoredImage> =>
     getProvider().upload(file.buffer, folder, file.mimetype);
 
-/** Finds which provider holds an image, so images from an old provider can still be deleted. */
 const locate = (url?: string | null, publicId?: string | null) => {
     if (url) {
         for (const provider of Object.values(providers)) {
@@ -68,11 +64,6 @@ const isUsed = async (orgId: string, publicId: string): Promise<boolean> => {
     return found.some(Boolean);
 };
 
-/**
- * The only way the app deletes an image. It deletes only when the file
- * belongs to this institute AND nothing saved in the database still uses it.
- * A failure is logged and never breaks the request.
- */
 export const deleteImageIfUnused = async (
     orgId: unknown,
     url?: string | null,
@@ -93,7 +84,6 @@ export const deleteImageIfUnused = async (
     }
 };
 
-/** For deleting a whole institute. Cleans every provider that is set up. */
 export const deleteOrgImages = async (orgId: unknown): Promise<void> => {
     const organizationId = String(orgId || '');
     if (!/^[0-9a-fA-F]{24}$/.test(organizationId)) return;

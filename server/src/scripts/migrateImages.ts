@@ -1,10 +1,3 @@
-/**
- * Copies images from one provider to another and updates the database.
- * Old files are NOT deleted.
- *
- *   npx ts-node src/scripts/migrateImages.ts --from cloudinary --to s3           (dry run)
- *   npx ts-node src/scripts/migrateImages.ts --from cloudinary --to s3 --apply   (really do it)
- */
 import dotenv from 'dotenv';
 dotenv.config();
 
@@ -32,7 +25,7 @@ const run = async () => {
     const apply = process.argv.includes('--apply');
     const logFile = `image-migration-${Date.now()}.log`;
 
-    const copies = new Map<string, StoredImage>(); // one image used in two places is copied once
+    const copies = new Map<string, StoredImage>();
     let moved = 0;
     let failed = 0;
 
@@ -67,7 +60,6 @@ const run = async () => {
 
     await connectDB();
 
-    // Students first, so a student photo reused on the landing page stays in the students folder
     for await (const s of Student.find().select('organizationId profilePhoto').lean().cursor()) {
         const old = s.profilePhoto;
         await move(old, `students/${s.organizationId}/profiles`, (image) =>

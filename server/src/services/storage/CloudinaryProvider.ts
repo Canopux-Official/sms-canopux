@@ -33,7 +33,6 @@ export const cloudinaryProvider: StorageProvider = {
     },
 
     async removeFolder(folder) {
-        // Cloudinary deletes a limited number per call and sets "partial" when more remain
         let cursor: string | undefined;
         do {
             const result = await configure().api.delete_resources_by_prefix(`${folder}/`, { next_cursor: cursor });

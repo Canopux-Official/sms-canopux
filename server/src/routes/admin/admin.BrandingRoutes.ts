@@ -29,7 +29,6 @@ router.post(
 
             const uploaded = await uploadImage(req.file, folder);
 
-            // Removes an earlier upload that was never saved. The saved logo is kept until "Save".
             await deleteImageIfUnused(orgId, req.body?.previousUrl, req.body?.previousPublicId);
 
             res.status(200).json({
@@ -61,7 +60,6 @@ router.delete(
                 return;
             }
 
-            // A saved image is not touched here. It is deleted when the branding is saved.
             await deleteImageIfUnused(req.user?.organizationId, url, publicId);
             res.status(200).json({ success: true, message: 'Branding image deleted' });
         } catch (error: any) {
