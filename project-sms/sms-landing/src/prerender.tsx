@@ -21,6 +21,7 @@ const canopux = {
     postalCode: '751003',
     addressCountry: 'IN',
   },
+  sameAs: ['https://www.linkedin.com/company/canopux', 'https://twitter.com/canopux', 'https://github.com/Canopux-Official'],
 };
 
 export const jsonLd = {
