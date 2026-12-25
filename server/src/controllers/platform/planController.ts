@@ -20,6 +20,7 @@ interface ParsedPlan {
     monthlyPrice: number;
     currency: string;
     maxDiscountPercent: number;
+    setupFee: number;
 }
 
 const parsePlanInput = (body: any, existing?: any): { error?: string; data?: ParsedPlan } => {
@@ -66,11 +67,14 @@ const parsePlanInput = (body: any, existing?: any): { error?: string; data?: Par
     if (!/^[A-Z]{3}$/.test(currency)) return { error: 'Currency must be a 3-letter code such as INR' };
 
     const maxDiscountPercent = has('maxDiscountPercent')
-        ? Number(isBlank(body.maxDiscountPercent) ? 100 : body.maxDiscountPercent)
+        ? Number(isBlank(body.maxDiscountPercent) ? 0 : body.maxDiscountPercent)
         : base.maxDiscountPercent;
     if (!Number.isFinite(maxDiscountPercent) || maxDiscountPercent < 0 || maxDiscountPercent > 100) {
         return { error: 'Max discount must be between 0 and 100 percent' };
     }
+
+    const setupFee = has('setupFee') ? Number(isBlank(body.setupFee) ? 0 : body.setupFee) : base.setupFee;
+    if (!Number.isFinite(setupFee) || setupFee < 0) return { error: 'Setup fee must be a number, 0 or more' };
 
     return {
         data: {
@@ -82,6 +86,7 @@ const parsePlanInput = (body: any, existing?: any): { error?: string; data?: Par
             monthlyPrice: roundMoney(monthlyMaintenance),
             currency,
             maxDiscountPercent: roundMoney(maxDiscountPercent),
+            setupFee: roundMoney(setupFee),
         },
     };
 };

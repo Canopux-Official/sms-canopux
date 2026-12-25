@@ -21,11 +21,13 @@ export default function AssignPlanDialog({ open, organizationId, organizationNam
   const [plansLoading, setPlansLoading] = useState(true);
   const [planId, setPlanId] = useState('');
 
-  const [discountPercent, setDiscountPercent] = useState(0);
   const [taxPercent, setTaxPercent] = useState(0);
   const [notes, setNotes] = useState('');
   const [carryOver, setCarryOver] = useState(false);
   const [createInvoice, setCreateInvoice] = useState(true);
+  const [custom, setCustom] = useState(false);
+  const [customStudents, setCustomStudents] = useState('');
+  const [customPrice, setCustomPrice] = useState('');
 
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -35,11 +37,13 @@ export default function AssignPlanDialog({ open, organizationId, organizationNam
     // eslint-disable-next-line react-hooks/set-state-in-effect -- resetting form state on dialog open
     setError(null);
     setSaving(false);
-    setDiscountPercent(0);
     setTaxPercent(0);
     setNotes('');
     setCarryOver(false);
     setCreateInvoice(true);
+    setCustom(false);
+    setCustomStudents('');
+    setCustomPrice('');
 
     (async () => {
       setPlansLoading(true);
@@ -53,19 +57,25 @@ export default function AssignPlanDialog({ open, organizationId, organizationNam
   }, [open]);
 
   const selectedPlan = plans.find((p) => p.id === planId);
-  const discountCap = selectedPlan?.maxDiscountPercent ?? 100;
+  const monthlyBilled = (selectedPlan?.monthlyMaintenance ?? 0) > 0;
+  const listPrice = monthlyBilled ? selectedPlan?.monthlyMaintenance ?? 0 : selectedPlan?.oneTimePrice ?? 0;
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setError(null);
 
     if (!planId) return setError('Select a plan');
-    if (discountPercent > discountCap) return setError(`${selectedPlan?.name ?? 'This plan'} allows at most ${discountCap}% off`);
+    const students = Number(customStudents);
+    const price = Number(customPrice);
+    if (custom) {
+      if (!Number.isInteger(students) || students < 1) return setError('Enter the student limit for this deal');
+      if (!(price >= listPrice)) return setError(`The price can't be lower than ${selectedPlan?.currency} ${listPrice}`);
+    }
 
     setSaving(true);
     const result = await assignPlanToOrganization(organizationId, {
       planId,
-      discountPercent: discountPercent || undefined,
+      ...(custom ? { maxStudents: students, ...(monthlyBilled ? { monthlyMaintenance: price } : { oneTimePrice: price }) } : {}),
       taxPercent: taxPercent || undefined,
       notes: notes.trim() || undefined,
       carryOverRemainingDays: carryOver,
@@ -125,19 +135,35 @@ export default function AssignPlanDialog({ open, organizationId, organizationNam
               />
             )}
 
-            <Stack direction="row" spacing={2}>
-              <TextField
-                label="Discount %" type="number" fullWidth value={discountPercent}
-                onChange={(e) => setDiscountPercent(Number(e.target.value))} slotProps={{ htmlInput: { min: 0, max: discountCap } }}
-                error={discountPercent > discountCap}
-                helperText={discountCap < 100 ? `Up to ${discountCap}% on this plan` : ' '}
-              />
-              <TextField
-                label="Tax %" type="number" fullWidth value={taxPercent}
-                onChange={(e) => setTaxPercent(Number(e.target.value))} slotProps={{ htmlInput: { min: 0, max: 100 } }}
-                helperText="18% once Canopux is GST registered"
-              />
-            </Stack>
+            <FormControlLabel
+              control={<Switch checked={custom} onChange={(e) => setCustom(e.target.checked)} />}
+              label="Custom deal (more students than the plan allows)"
+            />
+            {custom && (
+              <Stack direction="row" spacing={2}>
+                <TextField
+                  label="Student limit" type="number" fullWidth value={customStudents}
+                  onChange={(e) => setCustomStudents(e.target.value)} slotProps={{ htmlInput: { min: 1 } }}
+                />
+                <TextField
+                  label={monthlyBilled ? 'Price per month' : 'Price for the plan'} type="number" fullWidth value={customPrice}
+                  onChange={(e) => setCustomPrice(e.target.value)} slotProps={{ htmlInput: { min: listPrice } }}
+                  helperText={`At least ${selectedPlan?.currency ?? ''} ${listPrice}, including GST`}
+                />
+              </Stack>
+            )}
+
+            {(selectedPlan?.setupFee ?? 0) > 0 && (
+              <Alert severity="info" variant="outlined">
+                If this is {organizationName}'s first paid plan, a one-time setup fee of {selectedPlan?.currency} {selectedPlan?.setupFee} is added as its own invoice.
+              </Alert>
+            )}
+
+            <TextField
+              label="GST %" type="number" fullWidth value={taxPercent}
+              onChange={(e) => setTaxPercent(Number(e.target.value))} slotProps={{ htmlInput: { min: 0, max: 100 } }}
+              helperText="Prices already include GST, so this only shows the GST part on the invoice. Set 18 once Canopux is GST registered."
+            />
 
             <TextField label="Internal notes (optional)" value={notes} onChange={(e) => setNotes(e.target.value)} fullWidth multiline minRows={2} />
 

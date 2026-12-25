@@ -13,13 +13,14 @@ type Banner = { key: string; severity: 'info' | 'warning' | 'error'; title: stri
 
 const bannerFor = (plan: PlanStatus): Banner | null => {
   const what = plan.isTrial ? 'free trial' : 'plan';
-  const contact = `To renew, write to ${plan.support.email} or call ${plan.support.phone}.`;
+  const contact = `To ${plan.isTrial ? 'pick a plan' : 'renew'}, write to ${plan.support.email} or call ${plan.support.phone}.`;
+  const until = plan.isTrial ? 'you pick a plan' : 'you renew';
   switch (plan.state) {
     case 'read_only':
       return {
         key: 'read_only', severity: 'error', canHide: false,
-        title: 'View only: your plan has ended',
-        text: `Your ${what} ended on ${date(plan.endDate)}. You can still view everything, but nothing can be changed until you renew. Nothing has been deleted. If it isn't renewed, the account closes for everyone, students included, on ${date(plan.blockedFrom)}. ${contact}`,
+        title: `View only: your ${what} has ended`,
+        text: `Your ${what} ended on ${date(plan.endDate)}. You can still view everything, but nothing can be changed until ${until}. Nothing has been deleted. If ${plan.isTrial ? 'no plan is picked' : "it isn't renewed"}, the account closes for everyone, students included, on ${date(plan.blockedFrom)}. ${contact}`,
       };
     case 'grace':
       return {
@@ -31,7 +32,7 @@ const bannerFor = (plan: PlanStatus): Banner | null => {
       return {
         key: `ending-${plan.endDate}`, severity: 'warning', canHide: true,
         title: `Your ${what} ends in ${days(plan.daysLeft)}`,
-        text: `It ends on ${date(plan.endDate)}. ${plan.isTrial ? `To pick a plan, write to ${plan.support.email} or call ${plan.support.phone}.` : contact}`,
+        text: `It ends on ${date(plan.endDate)}.${plan.isTrial ? ' After that, admins can only view data until you pick a plan.' : ''} ${contact}`,
       };
     default:
       break;

@@ -1,11 +1,12 @@
 import Subscription from '../models/Subscription';
-import { DAY_MS, EXPIRING_SOON_DAYS, addDays, daysRemaining } from '../utils/billing';
+import { DAY_MS, addDays, daysRemaining, soonDaysFor } from '../utils/billing';
 import { SUPPORT_EMAIL, SUPPORT_PHONE } from '../utils/support';
 
-export const TRIAL_DAYS = 30;
+export const TRIAL_DAYS = 7;
 export const TRIAL_MAX_STUDENTS = 100;
 export const GRACE_DAYS = 7;
 export const READ_ONLY_DAYS = 21;
+export const graceDaysFor = (isTrial?: boolean) => (isTrial ? 0 : GRACE_DAYS);
 
 export type PlanAccessState = 'none' | 'active' | 'expiring_soon' | 'grace' | 'read_only' | 'blocked';
 
@@ -34,7 +35,7 @@ const NO_PLAN: PlanAccess = {
 export const planAccessFromSubscription = (sub: any, now: Date = new Date()): PlanAccess => {
     if (!sub) return NO_PLAN;
     const endDate = new Date(sub.endDate);
-    const readOnlyFrom = addDays(endDate, GRACE_DAYS);
+    const readOnlyFrom = addDays(endDate, graceDaysFor(sub.isTrial));
     const blockedFrom = addDays(readOnlyFrom, READ_ONLY_DAYS);
     const t = now.getTime();
 
@@ -50,7 +51,7 @@ export const planAccessFromSubscription = (sub: any, now: Date = new Date()): Pl
         state = 'grace';
         until = readOnlyFrom;
     } else {
-        state = daysRemaining(endDate, now) <= EXPIRING_SOON_DAYS ? 'expiring_soon' : 'active';
+        state = daysRemaining(endDate, now) <= soonDaysFor(sub.isTrial) ? 'expiring_soon' : 'active';
         until = endDate;
     }
 
@@ -96,8 +97,9 @@ export const formatPlanDate = (date: Date) =>
 
 const contactLine = `write to ${SUPPORT_EMAIL} or call ${SUPPORT_PHONE}`;
 
-export const readOnlyMessage = (access: PlanAccess) =>
-    `Your Vidyorbit plan ended on ${formatPlanDate(access.endDate!)}, so your account can only be viewed right now. Nothing has been deleted. To renew, ${contactLine}. If it isn't renewed, the account will be closed for everyone on ${formatPlanDate(access.blockedFrom!)}.`;
+export const readOnlyMessage = (access: PlanAccess) => access.isTrial
+    ? `Your free trial ended on ${formatPlanDate(access.endDate!)}, so your account can only be viewed until you pick a plan. Nothing has been deleted. To pick a plan, ${contactLine}. If no plan is picked, the account will be closed for everyone on ${formatPlanDate(access.blockedFrom!)}.`
+    : `Your Vidyorbit plan ended on ${formatPlanDate(access.endDate!)}, so your account can only be viewed right now. Nothing has been deleted. To renew, ${contactLine}. If it isn't renewed, the account will be closed for everyone on ${formatPlanDate(access.blockedFrom!)}.`;
 
 export const blockedMessage = (role: string) =>
     role === 'student'

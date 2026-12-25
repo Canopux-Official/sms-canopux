@@ -98,8 +98,8 @@ export default function AdminBilling() {
       <Stack spacing={3}>
         {plan?.state === 'read_only' && (
           <Alert severity="error">
-            Your plan ended on {date(plan.endDate)}. The account is view only: nothing can be changed until you renew, and nothing has been deleted.
-            If it isn't renewed, it closes for everyone on {date(plan.blockedFrom)}. To renew, write to {SUPPORT.email} or call {SUPPORT.phone}.
+            Your {plan.isTrial ? 'free trial' : 'plan'} ended on {date(plan.endDate)}. The account is view only: nothing can be changed until you {plan.isTrial ? 'pick a plan' : 'renew'}, and nothing has been deleted.
+            If {plan.isTrial ? 'no plan is picked' : "it isn't renewed"}, it closes for everyone on {date(plan.blockedFrom)}. To {plan.isTrial ? 'pick a plan' : 'renew'}, write to {SUPPORT.email} or call {SUPPORT.phone}.
           </Alert>
         )}
         {plan?.state === 'grace' && (

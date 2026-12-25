@@ -110,7 +110,7 @@ export default function PlansPage() {
                   <TableCell>Duration</TableCell>
                   <TableCell>One-time fee</TableCell>
                   <TableCell>Monthly maintenance</TableCell>
-                  <TableCell>Max discount</TableCell>
+                  <TableCell>Setup fee</TableCell>
                   <TableCell>Institutes</TableCell>
                   <TableCell align="right">Actions</TableCell>
                 </TableRow>
@@ -137,7 +137,7 @@ export default function PlansPage() {
                       <TableCell>{plan.durationDays === 30 ? 'Monthly' : plan.durationDays === 365 ? 'Yearly' : `${plan.durationDays} days`}</TableCell>
                       <TableCell>{money(plan.oneTimePrice, plan.currency)}</TableCell>
                       <TableCell>{money(plan.monthlyMaintenance, plan.currency)} / month</TableCell>
-                      <TableCell>{(plan.maxDiscountPercent ?? 100) >= 100 ? 'No limit' : `${plan.maxDiscountPercent}%`}</TableCell>
+                      <TableCell>{plan.setupFee ? money(plan.setupFee, plan.currency) : 'None'}</TableCell>
                       <TableCell>{plan.organizationsCount ?? 0}</TableCell>
                       <TableCell align="right">
                         <Stack direction="row" spacing={0.5} justifyContent="flex-end">

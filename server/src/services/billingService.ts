@@ -80,6 +80,7 @@ export const serializePlan = (plan: any, organizationsCount?: number) => {
         monthlyMaintenance: p.monthlyMaintenance,
         currency: p.currency,
         maxDiscountPercent: p.maxDiscountPercent,
+        setupFee: p.setupFee,
         ...(organizationsCount !== undefined ? { organizationsCount } : {}),
         createdAt: plan.createdAt,
         updatedAt: plan.updatedAt,
@@ -289,7 +290,9 @@ export const assignPlanToOrganization = async (o: AssignPlanOptions) => {
     const charged = roundMoney(priceInfo.subtotal * (1 - (o.discountPercent ?? 0) / 100));
     if (charged + PAYMENT_EPSILON < lowestAllowed) {
         throw new BillingError(
-            `${plan.name} allows at most ${plan.maxDiscountPercent}% off, so the lowest price is ${plan.currency} ${lowestAllowed.toLocaleString('en-IN')} before tax. Lower the discount or pick another plan.`
+            plan.maxDiscountPercent > 0
+                ? `${plan.name} allows at most ${plan.maxDiscountPercent}% off, so the lowest price is ${plan.currency} ${lowestAllowed.toLocaleString('en-IN')}. Lower the discount or pick another plan.`
+                : `The price for ${plan.name} can't be lower than ${plan.currency} ${lowestAllowed.toLocaleString('en-IN')}.`
         );
     }
 
@@ -361,6 +364,9 @@ export const assignPlanToOrganization = async (o: AssignPlanOptions) => {
     }
     const toVoid = canCarryCredit ? [...unpaidOld, ...prepaidOld] : unpaidOld;
 
+    const chargeSetup = o.createInvoice !== false && plan.setupFee > 0
+        && !(await Subscription.exists({ organizationId: org._id, isTrial: { $ne: true } }));
+
     const subId = new mongoose.Types.ObjectId();
     const createdInvoices: any[] = [];
     let subscription: any = null;
@@ -392,6 +398,23 @@ export const assignPlanToOrganization = async (o: AssignPlanOptions) => {
                     status: 'issued',
                     dueDate: l.dueDate,
                     installment: { kind: l.kind, sequence: l.sequence, label: l.label },
+                })
+            );
+        }
+
+        if (chargeSetup) {
+            createdInvoices.push(
+                await createInvoiceDocument({
+                    organization: org,
+                    subscriptionId: subId,
+                    items: [{ description: 'One-time setup', quantity: 1, unitPrice: plan.setupFee }],
+                    discountPercent: 0,
+                    taxPercent,
+                    currency,
+                    createdBy: o.createdBy,
+                    now,
+                    status: 'issued',
+                    dueDate: start,
                 })
             );
         }

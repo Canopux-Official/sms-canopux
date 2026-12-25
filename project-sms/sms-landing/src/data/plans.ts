@@ -6,17 +6,27 @@ export interface Plan {
   students: number;
   monthly: number;
   yearly: number;
-  support: string;
-  extra?: string;
+  note?: string;
   popular?: boolean;
 }
 
 export const PLANS: Plan[] = [
-  { id: 'starter', name: 'Starter', students: 100, monthly: 1299, yearly: 12990, support: 'In-app guide and WhatsApp help' },
-  { id: 'growth', name: 'Growth', students: 300, monthly: 1999, yearly: 19990, support: 'Priority help and an onboarding call', popular: true },
-  { id: 'pro', name: 'Pro', students: 800, monthly: 3999, yearly: 39990, support: 'Priority help, and we import your students for you' },
-  { id: 'enterprise', name: 'Enterprise', students: 1500, monthly: 5999, yearly: 59990, support: 'One person at Canopux looks after you', extra: '₹4 a month for each student above 1,500' },
+  { id: 'starter', name: 'Starter', students: 100, monthly: 799, yearly: 8599 },
+  {
+    id: 'growth',
+    name: 'Growth',
+    students: 300,
+    monthly: 1199,
+    yearly: 12799,
+    note: 'Under 100 students today but growing? This plan gives you room to grow.',
+    popular: true,
+  },
+  { id: 'pro', name: 'Pro', students: 500, monthly: 1499, yearly: 15999 },
 ];
+
+export const YEARLY_MONTHS = 12;
+
+export const yearlyFull = (plan: Plan) => plan.monthly * (YEARLY_MONTHS - 1);
 
 export interface FeatureGroup {
   title: string;
@@ -83,8 +93,8 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
 ];
 
 export const OFFERS = {
-  trialDays: 30,
-  setupFeeMonthly: 1999,
+  trialDays: 7,
+  setupFeeMonthly: 99,
 };
 
 export const rupees = (n: number) => `₹${n.toLocaleString('en-IN')}`;

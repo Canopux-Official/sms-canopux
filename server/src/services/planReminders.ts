@@ -5,7 +5,7 @@ import { mailFrom, sendMail } from '../config/mailer';
 import { emailBrandFooter, escapeHtml, loginUrl } from '../utils/emailBrand';
 import { SUPPORT_EMAIL, SUPPORT_PHONE } from '../utils/support';
 import { EXPIRING_SOON_DAYS, addDays } from '../utils/billing';
-import { GRACE_DAYS, READ_ONLY_DAYS, PlanAccess, PlanAccessState, formatPlanDate, planAccessFromSubscription } from './planAccess';
+import { READ_ONLY_DAYS, graceDaysFor, PlanAccess, PlanAccessState, formatPlanDate, planAccessFromSubscription } from './planAccess';
 
 type Stage = 'ending_soon' | 'ended' | 'read_only' | 'blocked';
 
@@ -34,7 +34,7 @@ const content = (stage: Stage, access: PlanAccess, orgName: string) => {
                 lines: [
                     `Your ${what(access)} ends on <strong>${end}</strong>.`,
                     access.isTrial
-                        ? 'To keep using Vidyorbit without a break, pick a plan before then.'
+                        ? 'After that, admins can only view data until you pick a plan. To keep everything running without a break, pick a plan before then.'
                         : 'Renew before then to keep everything running without a break.',
                 ],
             };
@@ -50,16 +50,20 @@ const content = (stage: Stage, access: PlanAccess, orgName: string) => {
             return {
                 subject: `${orgName}: your Vidyorbit account is now view only`,
                 lines: [
-                    'Your plan was not renewed, so admins can now only view data. Students can still log in. Nothing has been deleted.',
-                    `If it is not renewed by <strong>${closed}</strong>, the account will be closed for everyone, students included.`,
+                    access.isTrial
+                        ? `Your free trial ended on <strong>${end}</strong>, so admins can now only view data until you pick a plan. Students can still log in. Nothing has been deleted.`
+                        : 'Your plan was not renewed, so admins can now only view data. Students can still log in. Nothing has been deleted.',
+                    `If ${access.isTrial ? 'no plan is picked' : 'it is not renewed'} by <strong>${closed}</strong>, the account will be closed for everyone, students included.`,
                 ],
             };
         case 'blocked':
             return {
                 subject: `${orgName}: your Vidyorbit account is closed`,
                 lines: [
-                    `Your plan was not renewed in the ${GRACE_DAYS + READ_ONLY_DAYS} days after it ended, so the account is now closed for admins and students.`,
-                    'Your data is safe. Renew and everything opens again straight away.',
+                    access.isTrial
+                        ? `No plan was picked in the ${READ_ONLY_DAYS} days after your free trial ended, so the account is now closed for admins and students.`
+                        : `Your plan was not renewed in the ${graceDaysFor(false) + READ_ONLY_DAYS} days after it ended, so the account is now closed for admins and students.`,
+                    `Your data is safe. ${access.isTrial ? 'Pick a plan' : 'Renew'} and everything opens again straight away.`,
                 ],
             };
     }

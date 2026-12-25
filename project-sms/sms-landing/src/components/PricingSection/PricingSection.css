@@ -34,21 +34,48 @@
   color: var(--ink);
   font-variant-numeric: tabular-nums;
 }
-.price-plans li.is-popular { box-shadow: 0 0 0 4px var(--yellow); }
-.price-tag { position: absolute; top: -0.85rem; left: 1.5rem; padding: 0.15rem 0.7rem; border-radius: 999px; background: var(--yellow); font-size: 0.9rem; font-weight: 700; }
+.price-plans li.is-popular { box-shadow: 0 0 0 4px var(--yellow); animation: popular-glow 3s ease-in-out infinite; }
+.price-tag { position: absolute; top: -0.85rem; left: 1.5rem; overflow: hidden; padding: 0.15rem 0.7rem; border-radius: 999px; background: var(--yellow); font-size: 0.9rem; font-weight: 700; animation: tag-bob 3s ease-in-out infinite; }
+.price-tag::after { content: ''; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 30%, rgb(255 255 255 / 0.8) 50%, transparent 70%); transform: translateX(-120%); animation: price-shine 3s ease-in-out 0.6s infinite; }
+@keyframes popular-glow { 0%, 100% { box-shadow: 0 0 0 4px var(--yellow), 0 0 0 0 rgb(247 203 69 / 0.45); } 50% { box-shadow: 0 0 0 4px var(--yellow), 0 0 28px 6px rgb(247 203 69 / 0.45); } }
+@keyframes tag-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
 .price-students { margin-top: 0.25rem; color: var(--ink-soft); }
 .price-amount { display: flex; align-items: baseline; gap: 0.3rem; margin-top: 1.25rem; }
 .price-amount strong { font-size: clamp(2.2rem, 3.2vw, 2.8rem); font-weight: 700; font-stretch: 112%; line-height: 1; letter-spacing: -0.02em; }
 .price-amount span { color: var(--ink-soft); }
+.price-was { display: flex; align-items: center; gap: 0.5rem; margin-top: 1.25rem; font-size: 1.05rem; color: var(--ink-soft); }
+.price-was s { position: relative; text-decoration: none; }
+.price-was s::after { content: ''; position: absolute; left: -2px; right: -2px; top: 52%; height: 2px; border-radius: 2px; background: #d64545; transform-origin: left; animation: price-strike 0.5s ease-out 0.15s both; }
+.price-was span {
+  position: relative;
+  overflow: hidden;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  background: var(--yellow);
+  color: var(--ink);
+  font-size: 0.85rem;
+  font-weight: 700;
+  box-shadow: 0 0 0 0 rgb(247 203 69 / 0.7);
+  animation: price-pop 0.4s ease-out 0.55s both, price-glow 2.4s ease-in-out 1s infinite;
+}
+.price-was span::after { content: ''; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 30%, rgb(255 255 255 / 0.75) 50%, transparent 70%); transform: translateX(-120%); animation: price-shine 2.4s ease-in-out 1s infinite; }
+@keyframes price-strike { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes price-pop { from { opacity: 0; transform: scale(0.6); } 70% { transform: scale(1.12); } to { opacity: 1; transform: scale(1); } }
+@keyframes price-glow { 0%, 100% { box-shadow: 0 0 0 0 rgb(247 203 69 / 0.7); } 50% { box-shadow: 0 0 0 6px rgb(247 203 69 / 0); } }
+@keyframes price-shine { 0%, 55% { transform: translateX(-120%); } 85%, 100% { transform: translateX(120%); } }
+@media (prefers-reduced-motion: reduce) { .price-was s::after, .price-was span, .price-was span::after, .price-plans li.is-popular, .price-tag, .price-tag::after { animation: none; } }
+.price-amount.is-yearly { margin-top: 0.35rem; }
+.price-plan-note { margin-top: 1rem; padding: 0.6rem 0.75rem; border-radius: 8px; background: rgb(247 203 69 / 0.22); font-size: 0.95rem; }
+.price-custom .price-amount strong { font-size: clamp(1.8rem, 2.6vw, 2.2rem); }
 .price-note { margin-top: 0.35rem; font-size: 1rem; color: var(--ink-soft); }
 .price-students strong { color: var(--ink); }
 .price-facts { display: grid; gap: 0.5rem; margin-top: 1.25rem; padding-top: 1.1rem; border-top: 1px solid var(--rule); font-size: 1rem; }
 .price-facts div { display: flex; justify-content: space-between; gap: 1rem; }
-.price-facts dt { color: var(--ink-soft); }
+.price-facts dt { color: var(--ink-soft); white-space: nowrap; }
+.price-facts dd span { display: block; font-weight: 500; color: var(--ink-soft); white-space: nowrap; }
 .price-facts dd { font-weight: 650; text-align: right; }
-.price-support { flex: 1; margin: 1.1rem 0 1.5rem; padding-top: 1.1rem; border-top: 1px solid var(--rule); font-size: 1rem; }
-.price-support span { display: block; margin-bottom: 0.2rem; color: var(--ink-soft); font-size: 0.9rem; }
-.price-plans .btn { width: 100%; }
+.price-plans .btn { width: 100%; margin-top: auto; }
+.price-plans li > :nth-last-child(2) { margin-bottom: 1.5rem; }
 .btn-line { background: transparent; color: var(--board); box-shadow: inset 0 0 0 2px var(--board); }
 @media (hover: hover) { .btn-line:hover { background: var(--mist); } }
 .price-plans :focus-visible { outline-color: var(--pen-blue); }

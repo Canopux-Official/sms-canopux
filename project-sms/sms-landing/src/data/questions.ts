@@ -11,7 +11,7 @@ export const QUESTIONS = [
   },
   {
     q: 'What does it cost?',
-    a: 'Plans start at ₹1,299 a month for up to 100 students, or ₹12,990 a year. Every plan has every feature; you pick by the number of students. Try it free for 30 days first. No GST is added today, so the price you see is what you pay.',
+    a: 'Plans start at ₹799 a month for up to 100 students, ₹1,199 for up to 300 and ₹1,499 for up to 500. Monthly plans have a one-time setup of ₹99 with the first month. Pay yearly and you get 1 month free: pay for 11 months, get 12. Every plan has every feature; you pick by the number of students. For more than 500 students, talk to us. Try it free for 7 days first.',
   },
   {
     q: 'Can teachers and parents log in?',

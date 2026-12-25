@@ -1,5 +1,7 @@
 export const DAY_MS = 24 * 60 * 60 * 1000;
 export const EXPIRING_SOON_DAYS = 7;
+export const TRIAL_SOON_DAYS = 2;
+export const soonDaysFor = (isTrial?: boolean) => (isTrial ? TRIAL_SOON_DAYS : EXPIRING_SOON_DAYS);
 
 export const toNumber = (value: unknown, fallback = 0): number => {
     if (value === null || value === undefined || value === '') return fallback;
@@ -29,6 +31,7 @@ export interface PlanLike {
     pricingModel?: string;
     pricePerStudent?: number;
     maxDiscountPercent?: number | null;
+    setupFee?: number | null;
 }
 
 export interface NormalizedPlan {
@@ -41,6 +44,7 @@ export interface NormalizedPlan {
     monthlyMaintenance: number;
     currency: string;
     maxDiscountPercent: number;
+    setupFee: number;
 }
 
 export const normalizePlan = (plan: PlanLike): NormalizedPlan => {
@@ -72,7 +76,8 @@ export const normalizePlan = (plan: PlanLike): NormalizedPlan => {
         oneTimePrice: roundMoney(oneTimePrice),
         monthlyMaintenance: roundMoney(monthlyMaintenance),
         currency: plan.currency || 'INR',
-        maxDiscountPercent: clamp(toNumber(plan.maxDiscountPercent, 100), 0, 100),
+        maxDiscountPercent: clamp(toNumber(plan.maxDiscountPercent, 0), 0, 100),
+        setupFee: Math.max(0, roundMoney(toNumber(plan.setupFee, 0))),
     };
 };
 
@@ -143,9 +148,8 @@ export const computePricing = (subtotalInput: number, discountPercentInput = 0, 
     const discountPercent = clamp(toNumber(discountPercentInput, 0), 0, 100);
     const taxPercent = clamp(toNumber(taxPercentInput, 0), 0, 100);
     const discountAmount = roundMoney((subtotal * discountPercent) / 100);
-    const taxable = roundMoney(subtotal - discountAmount);
-    const taxAmount = roundMoney((taxable * taxPercent) / 100);
-    const total = roundMoney(taxable + taxAmount);
+    const total = roundMoney(subtotal - discountAmount);
+    const taxAmount = roundMoney(total - total / (1 + taxPercent / 100));
     return { subtotal, discountPercent, discountAmount, taxPercent, taxAmount, total };
 };
 
@@ -192,7 +196,7 @@ export interface SubscriptionTimeline {
 }
 
 export const getSubscriptionTimeline = (
-    sub: { status: string; startDate: Date; endDate: Date },
+    sub: { status: string; startDate: Date; endDate: Date; isTrial?: boolean },
     now: Date = new Date()
 ): SubscriptionTimeline => {
     const start = new Date(sub.startDate);
@@ -206,7 +210,7 @@ export const getSubscriptionTimeline = (
     if (sub.status === 'replaced') state = 'replaced';
     else if (sub.status === 'cancelled') state = 'cancelled';
     else if (expired) state = 'expired';
-    else if (remaining <= EXPIRING_SOON_DAYS) state = 'expiring_soon';
+    else if (remaining <= soonDaysFor(sub.isTrial)) state = 'expiring_soon';
     else state = 'active';
 
     const progressPercent = expired ? 100 : clamp(Math.round((elapsedDays / totalDays) * 100), 0, 100);

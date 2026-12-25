@@ -168,7 +168,7 @@ export const renderInvoicePdf = (invoice: InvoicePdfData): Promise<Buffer> =>
                 totalsRows.push([`Discount (${invoice.discountPercent}%)`, `- ${money(invoice.discountAmount)}`]);
             }
             if (invoice.taxAmount > 0 || invoice.taxPercent > 0) {
-                totalsRows.push([`Tax (${invoice.taxPercent}%)`, money(invoice.taxAmount)]);
+                totalsRows.push([`GST included (${invoice.taxPercent}%)`, money(invoice.taxAmount)]);
             }
             const totalsHeight = totalsRows.length * 20 + 48;
             if (y + totalsHeight + 20 > bottomLimit()) {

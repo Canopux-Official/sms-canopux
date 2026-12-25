@@ -139,6 +139,7 @@ export interface PlanSummary {
   monthlyMaintenance: number;
   currency: string;
   maxDiscountPercent?: number;
+  setupFee?: number;
   organizationsCount?: number;
 }
 
@@ -170,6 +171,7 @@ export interface PlanFormInput {
   monthlyMaintenance: number;
   currency?: string;
   maxDiscountPercent?: number;
+  setupFee?: number;
 }
 
 export async function createPlan(payload: PlanFormInput): Promise<ApiResponse<{ plan: PlanSummary }>> {

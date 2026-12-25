@@ -2,10 +2,12 @@ import { useState } from 'react';
 import { Check } from 'lucide-react';
 import './PricingSection.css';
 import { PRODUCT, whatsappUrl } from '../../data/site';
-import { FEATURE_GROUPS, OFFERS, PLANS, rupees, type Billing, type Plan } from '../../data/plans';
+import { FEATURE_GROUPS, OFFERS, PLANS, YEARLY_MONTHS, rupees, yearlyFull, type Billing, type Plan } from '../../data/plans';
 
 const trialMessage = (plan: Plan, billing: Billing) =>
   `Hello, I run a coaching institute and would like to start the ${OFFERS.trialDays}-day free trial of ${PRODUCT.name} on the ${plan.name} plan (${billing}).`;
+
+const largeMessage = `Hello, my coaching institute has more than ${PLANS[PLANS.length - 1].students} students. I would like to know the ${PRODUCT.name} price for us.`;
 
 export default function PricingSection() {
   const [billing, setBilling] = useState<Billing>('monthly');
@@ -24,7 +26,7 @@ export default function PricingSection() {
           <div className="price-switch" role="group" aria-label="Pay monthly or yearly">
             <button type="button" aria-pressed={!yearly} onClick={() => setBilling('monthly')}>Pay monthly</button>
             <button type="button" aria-pressed={yearly} onClick={() => setBilling('yearly')}>
-              Pay yearly <span>2 months free</span>
+              Pay yearly <span>1 month free</span>
             </button>
           </div>
         </div>
@@ -32,41 +34,49 @@ export default function PricingSection() {
         <ul className="price-plans">
           {PLANS.map((plan) => (
             <li key={plan.id} className={plan.popular ? 'is-popular' : undefined}>
-              {plan.popular && <p className="price-tag">Most institutes pick this</p>}
+              {plan.popular && <p className="price-tag">Best choice</p>}
               <h3>{plan.name}</h3>
               <p className="price-students">For up to <strong>{plan.students.toLocaleString('en-IN')}</strong> active students</p>
-              <p className="price-amount">
+              {yearly && <p className="price-was"><s>{rupees(yearlyFull(plan))}</s> <span>Save {rupees(yearlyFull(plan) - plan.yearly)}</span></p>}
+              <p className={`price-amount${yearly ? ' is-yearly' : ''}`}>
                 <strong>{rupees(yearly ? plan.yearly : plan.monthly)}</strong>
                 <span>{yearly ? 'a year' : 'a month'}</span>
               </p>
-              <p className="price-note">
-                {yearly
-                  ? `Same as ${rupees(Math.round(plan.yearly / 12))} a month, paid once a year`
-                  : `Or ${rupees(plan.yearly)} a year, which is 2 months free`}
-              </p>
+              {yearly && <p className="price-note">Pay for {YEARLY_MONTHS - 1} months, get {YEARLY_MONTHS}</p>}
 
-              <dl className="price-facts">
-                <div>
-                  <dt>Setup</dt>
-                  <dd>{yearly ? 'Free' : `${rupees(OFFERS.setupFeeMonthly)}, once`}</dd>
-                </div>
-                <div>
-                  <dt>First payment</dt>
-                  <dd>{rupees(yearly ? plan.yearly : plan.monthly + OFFERS.setupFeeMonthly)}</dd>
-                </div>
-                <div>
-                  <dt>After that</dt>
-                  <dd>{yearly ? `${rupees(plan.yearly)} each year` : `${rupees(plan.monthly)} each month`}</dd>
-                </div>
-                {plan.extra && (
+              {yearly ? (
+                <dl className="price-facts">
                   <div>
-                    <dt>More students</dt>
-                    <dd>{plan.extra}</dd>
+                    <dt>You pay</dt>
+                    <dd>{rupees(plan.yearly)}</dd>
                   </div>
-                )}
-              </dl>
+                  <div>
+                    <dt>You get</dt>
+                    <dd>{YEARLY_MONTHS - 1} + 1 months</dd>
+                  </div>
+                  <div>
+                    <dt>Setup</dt>
+                    <dd>Free</dd>
+                  </div>
+                </dl>
+              ) : (
+                <dl className="price-facts">
+                  <div>
+                    <dt>Setup</dt>
+                    <dd>{rupees(OFFERS.setupFeeMonthly)}, once</dd>
+                  </div>
+                  <div>
+                    <dt>First payment</dt>
+                    <dd>{rupees(plan.monthly + OFFERS.setupFeeMonthly)} <span>({rupees(plan.monthly)} + {rupees(OFFERS.setupFeeMonthly)})</span></dd>
+                  </div>
+                  <div>
+                    <dt>From month 2</dt>
+                    <dd>{rupees(plan.monthly)} / month</dd>
+                  </div>
+                </dl>
+              )}
 
-              <p className="price-support"><span>Help you get:</span> {plan.support}</p>
+              {plan.note && <p className="price-plan-note">{plan.note}</p>}
               <a
                 className={`btn ${plan.popular ? 'btn-yellow' : 'btn-line'}`}
                 href={whatsappUrl(trialMessage(plan, billing))}
@@ -77,12 +87,21 @@ export default function PricingSection() {
               </a>
             </li>
           ))}
+          <li className="price-custom">
+            <h3>More than {PLANS[PLANS.length - 1].students.toLocaleString('en-IN')} students?</h3>
+            <p className="price-students">Every feature, for as many students as you have.</p>
+            <p className="price-amount"><strong>Talk to us</strong></p>
+            <p className="price-note">We will work out a price that fits the size of your institute.</p>
+            <a className="btn btn-line" href={whatsappUrl(largeMessage)} target="_blank" rel="noopener noreferrer">
+              Talk to us
+            </a>
+          </li>
         </ul>
 
         <ul className="price-clear">
           <li>
-            <strong>No GST added today.</strong>
-            <span>The price you see is the full price you pay. If GST ever applies, we will tell you before your next payment.</span>
+            <strong>No hidden charges.</strong>
+            <span>Monthly plans have a one-time setup of {rupees(OFFERS.setupFeeMonthly)} with the first month; yearly plans have none.</span>
           </li>
           <li>
             <strong>Free for {OFFERS.trialDays} days.</strong>
