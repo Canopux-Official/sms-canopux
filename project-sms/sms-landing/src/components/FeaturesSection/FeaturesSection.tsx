@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import { Check } from 'lucide-react';
 import './FeaturesSection.css';
 import { demosFor, posterSrc, posterSrcSet, type DemoRole, type DemoVideo } from '../../data/videoManifest';
+import { MODULE_PAGES } from '../../data/pages';
 import { DemoPlayer } from '../common/DemoPlayer/DemoPlayer';
 
 const DEMO_LISTS: Record<DemoRole, DemoVideo[]> = {
@@ -180,6 +181,12 @@ export default function FeaturesSection() {
             </div>
           ))}
         </dl>
+        <p className="fx-pages">
+          Read more about
+          {MODULE_PAGES.map((page) => (
+            <a key={page.path} href={page.path}>{page.label.toLowerCase()}</a>
+          ))}
+        </p>
       </div>
     </section>
   );

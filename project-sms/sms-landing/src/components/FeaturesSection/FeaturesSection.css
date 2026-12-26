@@ -123,3 +123,5 @@
   .fx-caption { grid-template-columns: minmax(0, 1fr); gap: 1rem; min-height: 250px; align-content: start; }
   .fx-more { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
 }
+.fx-pages { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.25rem; margin-top: 1.75rem; color: var(--ink-soft); }
+.fx-pages a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 650; color: var(--board); text-underline-offset: 5px; }

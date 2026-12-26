@@ -1,8 +1,9 @@
 import './Footer.css';
 import { CONTACT, PRODUCT, SECTIONS } from '../../data/site';
+import { MODULE_PAGES } from '../../data/pages';
 import { CanopuxWordmark } from '../common/Brand/Brand';
 
-export default function Footer() {
+export default function Footer({ base = '' }: { base?: string }) {
   return (
     <footer className="foot on-board" id="contact">
       <div className="wrap">
@@ -21,7 +22,10 @@ export default function Footer() {
           </ul>
           <nav aria-label="Footer">
             {SECTIONS.map((s) => (
-              <a key={s.id} href={`#${s.id}`}>{s.label}</a>
+              <a key={s.id} href={`${base}#${s.id}`}>{s.label}</a>
+            ))}
+            {MODULE_PAGES.map((page) => (
+              <a key={page.path} href={page.path}>{page.label}</a>
             ))}
           </nav>
         </div>

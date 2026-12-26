@@ -14,7 +14,7 @@ export default function HeroSection() {
     <section className="hero on-board" id="top">
       <div className="wrap">
         <div className="hero-head">
-          <h1>Run your coaching institute from one register.</h1>
+          <h1><span className="hero-name">{PRODUCT.name}</span> Run your coaching institute from one register.</h1>
           <div className="hero-side">
             <p>
               {PRODUCT.name} is student management software for coaching institutes. Attendance, marks, fees, notices and

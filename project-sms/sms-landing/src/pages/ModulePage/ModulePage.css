@@ -1,0 +1,17 @@
+.mod-hero { padding: clamp(2.5rem, 5vw, 4.5rem) 0 clamp(3.5rem, 7vw, 6rem); background: var(--board); color: var(--chalk); }
+.mod-trail { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; margin-bottom: 1.25rem; color: var(--chalk-soft); }
+.mod-trail a { display: inline-flex; align-items: center; min-height: 44px; text-underline-offset: 5px; }
+.mod-hero h1 { max-width: 17ch; font-size: clamp(2.5rem, 5.4vw, 4.8rem); font-weight: 750; font-stretch: 118%; line-height: 1; letter-spacing: -0.03em; }
+.mod-lead { max-width: 54ch; margin-top: 1.5rem; font-size: 1.25rem; color: var(--chalk-soft); }
+.mod-cta { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.75rem; }
+.mod-points ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.5rem clamp(2.5rem, 6vw, 6rem); margin-top: 2.75rem; list-style: none; }
+.mod-points li { padding-top: 1.25rem; border-top: 2px solid var(--board); }
+.mod-points p { max-width: 52ch; margin-top: 0.6rem; color: var(--ink-soft); }
+.mod-more { padding-block: clamp(3rem, 6vw, 5rem); background: var(--mist); }
+.mod-more ul { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.5rem; list-style: none; }
+.mod-more a { display: inline-flex; align-items: center; min-height: 52px; padding: 0 1.4rem; border-radius: 8px; background: var(--page); font-weight: 650; text-decoration: none; }
+@media (hover: hover) { .mod-more a:hover { text-decoration: underline; text-underline-offset: 5px; } }
+@media (max-width: 720px) {
+  .mod-points ul { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
+  .mod-cta .btn { flex: 1 1 240px; }
+}
