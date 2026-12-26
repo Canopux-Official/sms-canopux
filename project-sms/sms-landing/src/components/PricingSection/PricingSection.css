@@ -103,3 +103,4 @@
   .price-switch button { flex: 1; justify-content: center; padding: 0 0.6rem; }
   .price-switch button span { font-size: 0.75rem; }
 }
+@media (max-width: 350px) { .price-switch button { padding-inline: 0.6rem; font-size: 1rem; } }
